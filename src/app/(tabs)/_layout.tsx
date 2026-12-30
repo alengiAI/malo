@@ -4,12 +4,12 @@ import type { ComponentProps } from 'react';
 import { useWindowDimensions } from 'react-native';
 
 import { strings } from '@/strings/en';
-import { colors, layout } from '@/theme/tokens';
+import { colors, fonts, layout } from '@/theme/tokens';
 
 type IconName = ComponentProps<typeof Ionicons>['name'];
 
 const tabs: { name: string; title: string; icon: IconName }[] = [
-  { name: 'index', title: strings.tabs.home, icon: 'home-outline' },
+  { name: 'index', title: strings.tabs.home, icon: 'search-outline' },
   { name: 'saved', title: strings.tabs.saved, icon: 'heart-outline' },
   { name: 'requests', title: strings.tabs.requests, icon: 'calendar-outline' },
   { name: 'profile', title: strings.tabs.profile, icon: 'person-outline' },
@@ -25,6 +25,7 @@ export default function TabLayout() {
         tabBarPosition: width >= layout.tabletBreakpoint ? 'left' : 'bottom',
         tabBarActiveTintColor: colors.primary,
         tabBarInactiveTintColor: colors['text-muted'],
+        tabBarLabelStyle: { fontFamily: fonts.semibold },
       }}
     >
       {tabs.map(({ name, title, icon }) => (

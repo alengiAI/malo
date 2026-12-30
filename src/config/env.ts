@@ -40,3 +40,12 @@ export function getEnv() {
     EXPO_PUBLIC_APP_URL: process.env.EXPO_PUBLIC_APP_URL,
   });
 }
+
+/** False while .env is missing or still holds the placeholders from .env.example. */
+export function isSupabaseConfigured() {
+  const url = process.env.EXPO_PUBLIC_SUPABASE_URL ?? '';
+  const key = process.env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY ?? '';
+  return (
+    url !== '' && key !== '' && !url.includes('your-project-ref') && !key.includes('replace_me')
+  );
+}

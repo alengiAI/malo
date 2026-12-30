@@ -12,12 +12,13 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#0F6B5C",
+          "backgroundColor": "#2347D9",
           "image": "./assets/images/splash-icon.png",
           "imageWidth": 76
         }
       ],
-      "expo-sqlite"
+      "expo-sqlite",
+      "expo-image"
     ],
     "experiments": {
       "typedRoutes": true,
@@ -30,7 +31,7 @@
     },
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#E3F1EE",
+        "backgroundColor": "#E9EEFF",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
