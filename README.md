@@ -34,7 +34,7 @@ Settings live in `.env`, which Git ignores. `.env.example` explains each one.
 
 Every `EXPO_PUBLIC_` value is built into the app and is readable by anyone who installs it. Never put a Supabase secret or `service_role` key there. Access is controlled by Row Level Security in the database.
 
-The app opens with the placeholder values, but nothing can be saved or loaded until a real Supabase project is connected.
+With the placeholder values, the app shows sample listings and keeps everything in memory. Follow [supabase/README.md](supabase/README.md) to connect a real project.
 
 ## Checks
 
@@ -43,20 +43,22 @@ npm run format:check
 npm run lint
 npm run typecheck
 npm test
+npm run test:db
 ```
 
-`npm test` runs every test twice, once as iOS and once as Android. `npm run format` fixes formatting.
+`npm test` runs every app test twice, once as iOS and once as Android. `npm run test:db` runs the database migration in memory and checks the access rules. `npm run format` fixes formatting.
 
 ## Where things are
 
-| Path             | Contents                                                      |
-| ---------------- | ------------------------------------------------------------- |
-| `src/app`        | Screens and navigation (Expo Router; each file is a screen)   |
-| `src/components` | Shared components                                             |
-| `src/theme`      | Design tokens: colors, status colors, type, spacing and radii |
-| `src/strings`    | All text shown in the app, ready for Chichewa later           |
-| `src/config`     | Environment settings                                          |
-| `src/lib`        | Supabase client                                               |
-| `src/__tests__`  | Tests                                                         |
+| Path                       | Contents                                                                    |
+| -------------------------- | --------------------------------------------------------------------------- |
+| `src/app`                  | Screens and navigation (Expo Router; each file is a screen)                 |
+| `src/components`           | Shared components                                                           |
+| `src/data`                 | Listing types, sample data, and the Supabase and sample versions of the API |
+| `src/hooks`, `src/context` | Loading data, the signed-in person and the current filters                  |
+| `src/lib`                  | Prices, dates, phone numbers and the Supabase client                        |
+| `src/theme`                | Design tokens: colors, status colors, fonts, type, spacing and radii        |
+| `src/strings`              | All text shown in the app, ready for Chichewa later                         |
+| `supabase`                 | Database migrations, access tests and setup steps                           |
 
 Styling uses [NativeWind](https://www.nativewind.dev). Use the token class names, such as `bg-surface` or `text-title`, instead of raw values.

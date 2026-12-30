@@ -11,31 +11,37 @@ import {
 } from 'react-native';
 
 import { strings } from '@/strings/en';
-import { colors } from '@/theme/tokens';
+import { colors, statusColors } from '@/theme/tokens';
 
 export type IconName = ComponentProps<typeof Ionicons>['name'];
 
 const variants = {
-  display: 'font-bold text-display text-text',
-  title: 'font-bold text-title text-text',
-  subtitle: 'font-bold text-subtitle text-text',
-  strong: 'font-semibold text-body text-text',
-  body: 'font-regular text-body text-text',
-  muted: 'font-regular text-label text-text-muted',
-  label: 'font-semibold text-label text-text',
-  caption: 'font-medium text-caption text-text-muted',
-  error: 'font-medium text-label text-danger',
+  display: { type: 'font-bold text-display', color: 'text-text' },
+  title: { type: 'font-bold text-title', color: 'text-text' },
+  subtitle: { type: 'font-bold text-subtitle', color: 'text-text' },
+  strong: { type: 'font-semibold text-body', color: 'text-text' },
+  body: { type: 'font-regular text-body', color: 'text-text' },
+  muted: { type: 'font-regular text-label', color: 'text-text-muted' },
+  label: { type: 'font-semibold text-label', color: 'text-text' },
+  caption: { type: 'font-medium text-caption', color: 'text-text-muted' },
+  error: { type: 'font-medium text-label', color: 'text-danger' },
 };
+
+/** When two color classes are present, the order in the stylesheet decides, so only send one. */
+const COLOR_CLASS = new RegExp(
+  `(^|\\s)text-(${[...Object.keys(colors), ...Object.keys(statusColors)].join('|')})(\\s|$)`,
+);
 
 type TxtProps = TextProps & { variant?: keyof typeof variants };
 
 /** All text goes through here, so size, weight and font stay consistent. */
 export function Txt({ variant = 'body', className = '', ...props }: TxtProps) {
   const heading = variant === 'display' || variant === 'title' || variant === 'subtitle';
+  const { type, color } = variants[variant];
   return (
     <Text
       accessibilityRole={heading ? 'header' : undefined}
-      className={`${variants[variant]} ${className}`}
+      className={`${type} ${COLOR_CLASS.test(className) ? '' : color} ${className}`}
       {...props}
     />
   );
