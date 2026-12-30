@@ -7,15 +7,6 @@
     "icon": "./assets/images/icon.png",
     "scheme": "malo",
     "userInterfaceStyle": "light",
-    "android": {
-      "adaptiveIcon": {
-        "backgroundColor": "#E3F1EE",
-        "foregroundImage": "./assets/images/android-icon-foreground.png",
-        "monochromeImage": "./assets/images/android-icon-monochrome.png"
-      },
-      "predictiveBackGestureEnabled": false,
-      "package": "com.alengiai.malo"
-    },
     "plugins": [
       "expo-router",
       [
@@ -32,6 +23,19 @@
       "typedRoutes": true,
       "reactCompiler": true
     },
-    "platforms": ["android", "ios"]
+    "platforms": ["android", "ios"],
+    "ios": {
+      "bundleIdentifier": "com.alengiai.malo",
+      "supportsTablet": true
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#E3F1EE",
+        "foregroundImage": "./assets/images/android-icon-foreground.png",
+        "monochromeImage": "./assets/images/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false,
+      "package": "com.alengiai.malo"
+    }
   }
 }

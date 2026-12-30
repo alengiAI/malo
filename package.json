@@ -40,6 +40,7 @@
   "scripts": {
     "start": "expo start",
     "android": "expo start --android",
+    "ios": "expo start --ios",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "lint": "expo lint",
@@ -48,11 +49,22 @@
   },
   "private": true,
   "jest": {
-    "preset": "jest-expo/android",
-    "moduleNameMapper": {
-      "^@/(.*)\\.css$": "<rootDir>/jest/empty.js",
-      "^@/(.*)$": "<rootDir>/src/$1"
-    },
-    "testTimeout": 20000
+    "testTimeout": 20000,
+    "projects": [
+      {
+        "preset": "jest-expo/ios",
+        "moduleNameMapper": {
+          "^@/(.*)\\.css$": "<rootDir>/jest/empty.js",
+          "^@/(.*)$": "<rootDir>/src/$1"
+        }
+      },
+      {
+        "preset": "jest-expo/android",
+        "moduleNameMapper": {
+          "^@/(.*)\\.css$": "<rootDir>/jest/empty.js",
+          "^@/(.*)$": "<rootDir>/src/$1"
+        }
+      }
+    ]
   }
 }

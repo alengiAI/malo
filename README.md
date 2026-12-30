@@ -2,23 +2,21 @@
 
 A mobile marketplace for finding short stays and long-term rentals in Lilongwe.
 
-The app is built with [Expo](https://docs.expo.dev) (React Native) and TypeScript, for Android first, with [Supabase](https://supabase.com/docs) as the backend.
+The app is built with [Expo](https://docs.expo.dev) (React Native) and TypeScript, for Android and iOS, with [Supabase](https://supabase.com/docs) as the backend.
 
 ## Planning
 
-- `PLANNING.md`: product goal, scope, data model and decisions.
-- `TASKS.md`: the MVP 1 task list, in phases. Work through it in order.
-
-These two files are not in this repository yet, because it is public. Ask the project owner for them and place them in this folder.
+- [PLANNING.md](PLANNING.md): product goal, scope, data model and decisions.
+- [TASKS.md](TASKS.md): the MVP 1 task list, in phases. Work through it in order.
 
 ## Run the app
 
-You need Node.js 22 and either an Android phone with [Expo Go](https://expo.dev/go) or an Android emulator.
+You need Node.js 22 and one of: a phone with [Expo Go](https://expo.dev/go), an Android emulator, or an iOS simulator (Mac only).
 
 ```bash
 npm install
 cp .env.example .env
-npm run android
+npm run android   # or: npm run ios
 ```
 
 To use a phone, run `npm start` and scan the QR code with Expo Go.
@@ -47,7 +45,7 @@ npm run typecheck
 npm test
 ```
 
-`npm run format` fixes formatting.
+`npm test` runs every test twice, once as iOS and once as Android. `npm run format` fixes formatting.
 
 ## Where things are
 
