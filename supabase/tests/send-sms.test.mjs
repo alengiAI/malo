@@ -67,6 +67,18 @@ test('accepts either secret while one is being replaced', async () => {
   assert.equal((await call()).status, 200);
 });
 
+test('accepts a secret pasted with quotes or spaces', async () => {
+  env.SEND_SMS_HOOK_SECRET = ` "${secret}"\n`;
+  assert.equal((await call()).status, 200);
+});
+
+test('explains a wrong secret without showing it', async () => {
+  env.SEND_SMS_HOOK_SECRET = 'mk_live_somethingelse';
+  assert.equal((await call()).status, 401);
+  assert.match(logged.join(), /Signature check failed.*unexpected/);
+  assert.doesNotMatch(logged.join(), /somethingelse/);
+});
+
 test('does not pay for numbers outside Malawi', async () => {
   assert.equal((await call({ phone: '447700900123' })).status, 422);
   assert.equal(sent.length, 0);

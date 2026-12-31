@@ -24,7 +24,10 @@ function readEvent(body: string, headers: Record<string, string>, secrets: strin
   let failure: unknown = new Error('No hook secret');
   for (const secret of secrets.split('|')) {
     try {
-      return new Webhook(secret.trim().replace('v1,whsec_', '')).verify(body, headers) as SmsEvent;
+      return new Webhook(secret.replace(/[\s"']/g, '').replace('v1,whsec_', '')).verify(
+        body,
+        headers,
+      ) as SmsEvent;
     } catch (error) {
       failure = error;
     }
@@ -44,7 +47,14 @@ Deno.serve(async (request) => {
   let event: SmsEvent;
   try {
     event = readEvent(await request.text(), headers, hookSecret);
-  } catch {
+  } catch (error) {
+    // Says why without showing the secret. The format is wrong when another value was pasted.
+    const format = hookSecret.includes('v1,whsec_') ? 'expected' : 'unexpected';
+    console.error(
+      'Signature check failed:',
+      (error as Error).message,
+      `(secret format: ${format})`,
+    );
     return reply(401, 'Invalid signature');
   }
 
