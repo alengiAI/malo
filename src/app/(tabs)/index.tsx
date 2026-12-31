@@ -309,6 +309,8 @@ export default function ExploreScreen() {
             <CardSkeleton />
           ) : isError ? (
             <ErrorMessage onRetry={refetch} />
+          ) : browsing ? (
+            <Message icon="home" title={t.nothingYet} body={t.nothingYetBody} />
           ) : (
             <Message icon="search" title={t.emptyTitle} body={t.emptyBody}>
               <Button

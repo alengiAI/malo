@@ -42,6 +42,8 @@ export const strings = {
     showMap: 'Map',
     filters: 'Filters',
     results: (count: number) => plural(count, 'place'),
+    nothingYet: 'No places listed yet',
+    nothingYetBody: 'New places appear here as soon as they are approved.',
     emptyTitle: 'No places match',
     emptyBody: 'Try another area or remove some filters.',
     clear: 'Clear filters',
