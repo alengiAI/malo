@@ -1,6 +1,6 @@
 import type { Listing, Pricing } from './types';
 
-const photo = (id: string) =>
+export const photo = (id: string) =>
   `https://images.unsplash.com/photo-${id}?w=1200&q=70&auto=format&fit=crop`;
 
 const price = (changes: Partial<Pricing>): Pricing => ({
@@ -16,7 +16,7 @@ const price = (changes: Partial<Pricing>): Pricing => ({
   ...changes,
 });
 
-const daysAgo = (days: number) => new Date(Date.now() - days * 86_400_000).toISOString();
+export const daysAgo = (days: number) => new Date(Date.now() - days * 86_400_000).toISOString();
 
 /** Invented listings, shown until a Supabase project is connected. */
 export const sampleListings: Listing[] = [

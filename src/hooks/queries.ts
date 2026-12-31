@@ -12,6 +12,10 @@ const keys = {
   saved: (userId: string | null) => ['me', userId, 'saved'] as const,
   requests: (userId: string | null) => ['me', userId, 'requests'] as const,
   profile: (userId: string | null) => ['me', userId, 'profile'] as const,
+  swapHomes: (userId: string | null) => ['me', userId, 'swap-homes'] as const,
+  swapHome: (id: string) => ['me', 'swap-home', id] as const,
+  mySwapHome: (userId: string | null) => ['me', userId, 'my-swap-home'] as const,
+  swapProposals: (userId: string | null) => ['me', userId, 'swap-proposals'] as const,
 };
 
 export const useListings = (filters: Filters) =>
@@ -21,8 +25,8 @@ export const useListings = (filters: Filters) =>
     placeholderData: keepPreviousData,
   });
 
-export const useListing = (id: string) =>
-  useQuery({ queryKey: keys.listing(id), queryFn: () => api.getListing(id) });
+export const useListing = (id: string, enabled = true) =>
+  useQuery({ queryKey: keys.listing(id), queryFn: () => api.getListing(id), enabled });
 
 export function useSavedListings() {
   const { userId } = useAuth();
@@ -79,6 +83,37 @@ export function useProfile() {
     queryKey: keys.profile(userId),
     queryFn: () => api.getProfile(),
     enabled: userId !== null,
+  });
+}
+
+export function useSwapHomes() {
+  const { userId } = useAuth();
+  return useQuery({ queryKey: keys.swapHomes(userId), queryFn: () => api.getSwapHomes() });
+}
+
+export const useSwapHome = (id: string, enabled = true) =>
+  useQuery({ queryKey: keys.swapHome(id), queryFn: () => api.getSwapHome(id), enabled });
+
+export function useMySwapHome() {
+  const { userId } = useAuth();
+  return useQuery({
+    queryKey: keys.mySwapHome(userId),
+    queryFn: () => api.getMySwapHome(),
+    enabled: userId !== null,
+  });
+}
+
+export function useSwapProposals() {
+  const { userId } = useAuth();
+  return useQuery({
+    queryKey: keys.swapProposals(userId),
+    queryFn: () => api.getSwapProposals(),
+    enabled: userId !== null,
+    // Look for an answer while one is expected, until push notifications do this.
+    refetchInterval: ({ state }) =>
+      state.data?.some((item) => item.status === 'pending' || item.status === 'accepted')
+        ? 8000
+        : false,
   });
 }
 

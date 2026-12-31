@@ -4,7 +4,6 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { RefreshControl, ScrollView, useWindowDimensions, View } from 'react-native';
 import Animated, {
-  FadeIn,
   FadeInDown,
   useAnimatedScrollHandler,
   useAnimatedStyle,
@@ -18,6 +17,7 @@ import { Icon, isIcon, type IconName } from '@/components/icon';
 import { FeatureCard, ListingCard } from '@/components/listing-card';
 import { PressableScale } from '@/components/pressable-scale';
 import { TAB_SPACE } from '@/components/screen';
+import { SwapBanner } from '@/components/swap-banner';
 import { Button, ErrorMessage, Message, Segmented, Skeleton, Txt } from '@/components/ui';
 import { useFilters } from '@/context/filters';
 import { api } from '@/data/api';
@@ -52,7 +52,7 @@ function SearchBar({ filters }: { filters: Filters }) {
       onPress={() => router.push('/filters')}
       scaleTo={0.98}
       style={{ boxShadow: shadows.card }}
-      className="h-[68px] flex-row items-center gap-[14px] rounded-full bg-background pl-[22px] pr-[10px]"
+      className="h-[64px] flex-row items-center gap-[14px] rounded-full bg-background pl-[22px] pr-[10px]"
     >
       <Icon name="search" size={24} weight="bold" />
       <View className="flex-1">
@@ -63,7 +63,7 @@ function SearchBar({ filters }: { filters: Filters }) {
           {searchSummary(filters)}
         </Txt>
       </View>
-      <View className="h-[48px] w-[48px] items-center justify-center rounded-full bg-ink">
+      <View className="h-[46px] w-[46px] items-center justify-center rounded-full bg-ink">
         {count > 0 ? (
           <Txt variant="label" className="text-on-primary">
             {count}
@@ -249,26 +249,30 @@ export default function ExploreScreen() {
   }
 
   const header = (
-    <View className="gap-lg pb-lg">
-      <Animated.View key={mode} entering={FadeIn.duration(260)}>
-        <Txt variant="display" className="text-[46px] leading-[47px]">
-          {t.title[mode]}
+    <View className="gap-[20px] pb-lg">
+      <View className="flex-row items-center justify-between gap-md">
+        <Txt variant="title" numberOfLines={1} className="flex-1">
+          {t.city}
         </Txt>
-      </Animated.View>
-      <Segmented
-        value={mode}
-        // Prices per night and per month are not comparable, so the limit does not carry over.
-        onChange={(next) => setFilters({ ...filters, mode: next, maxPrice: null })}
-        options={[
-          { value: 'stay', label: strings.modes.stay, icon: 'bed' },
-          { value: 'rent', label: strings.modes.rent, icon: 'key' },
-        ]}
-      />
+        <View className="w-[188px]">
+          <Segmented
+            compact
+            value={mode}
+            // Prices per night and per month are not comparable, so the limit does not carry over.
+            onChange={(next) => setFilters({ ...filters, mode: next, maxPrice: null })}
+            options={[
+              { value: 'stay', label: strings.modes.stay, icon: 'bed' },
+              { value: 'rent', label: strings.modes.rent, icon: 'key' },
+            ]}
+          />
+        </View>
+      </View>
       <SearchBar filters={filters} />
       <TypeRail
         value={filters.propertyType}
         onChange={(propertyType) => setFilters({ ...filters, propertyType })}
       />
+      {browsing && <SwapBanner />}
       {browsing && visited.length > 0 && <Featured listings={visited} mode={mode} />}
       {browsing && listings.length > 0 && (
         <View className="pt-sm">
@@ -327,7 +331,7 @@ export default function ExploreScreen() {
           />
         }
         contentContainerStyle={{
-          paddingTop: insets.top + 20,
+          paddingTop: insets.top + 12,
           paddingHorizontal: GUTTER,
           paddingBottom: TAB_SPACE + 50,
           width: '100%',
@@ -335,7 +339,7 @@ export default function ExploreScreen() {
           alignSelf: 'center',
         }}
       />
-      <CollapsingBar scrollY={scrollY} from={190} to={240}>
+      <CollapsingBar scrollY={scrollY} from={90} to={130}>
         <PressableScale
           accessibilityRole="button"
           accessibilityLabel={t.search}

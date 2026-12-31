@@ -48,6 +48,13 @@ import { WallIcon } from 'phosphor-react-native/src/icons/Wall';
 import { WhatsappLogoIcon } from 'phosphor-react-native/src/icons/WhatsappLogo';
 import { WifiHighIcon } from 'phosphor-react-native/src/icons/WifiHigh';
 import { WifiSlashIcon } from 'phosphor-react-native/src/icons/WifiSlash';
+import { ArrowsLeftRightIcon } from 'phosphor-react-native/src/icons/ArrowsLeftRight';
+import { CameraIcon } from 'phosphor-react-native/src/icons/Camera';
+import { HandshakeIcon } from 'phosphor-react-native/src/icons/Handshake';
+import { MapPinIcon } from 'phosphor-react-native/src/icons/MapPin';
+import { PencilSimpleIcon } from 'phosphor-react-native/src/icons/PencilSimple';
+import { PaperPlaneTiltIcon } from 'phosphor-react-native/src/icons/PaperPlaneTilt';
+import { LockKeyOpenIcon } from 'phosphor-react-native/src/icons/LockKeyOpen';
 import { XIcon } from 'phosphor-react-native/src/icons/X';
 
 import { colors } from '@/theme/tokens';
@@ -85,6 +92,13 @@ const icons = {
   morning: SunHorizonIcon,
   afternoon: SunIcon,
   evening: MoonIcon,
+  swap: ArrowsLeftRightIcon,
+  camera: CameraIcon,
+  handshake: HandshakeIcon,
+  pin: MapPinIcon,
+  edit: PencilSimpleIcon,
+  send: PaperPlaneTiltIcon,
+  unlocked: LockKeyOpenIcon,
   all: SquaresFourIcon,
   house: HouseLineIcon,
   apartment: BuildingApartmentIcon,

@@ -207,6 +207,8 @@ type SegmentedProps<T extends string | number> = {
   options: { value: T; label: string; icon?: IconName }[];
   value: T;
   onChange: (value: T) => void;
+  /** Shorter, for the top of a page. */
+  compact?: boolean;
 };
 
 /** A row of choices with a thumb that slides to the selected one. */
@@ -214,6 +216,7 @@ export function Segmented<T extends string | number>({
   options,
   value,
   onChange,
+  compact = false,
 }: SegmentedProps<T>) {
   const [width, setWidth] = useState(0);
   const step = width / options.length;
@@ -228,7 +231,7 @@ export function Segmented<T extends string | number>({
   }));
 
   return (
-    <View className="rounded-full bg-surface p-[4px]">
+    <View className={`rounded-full bg-surface ${compact ? 'p-[3px]' : 'p-[4px]'}`}>
       <View className="flex-row" onLayout={(event) => setWidth(event.nativeEvent.layout.width)}>
         {width > 0 && (
           <Animated.View
@@ -257,12 +260,13 @@ export function Segmented<T extends string | number>({
                 haptics.select();
                 onChange(option.value);
               }}
-              className="h-[44px] flex-1 flex-row items-center justify-center gap-sm"
+              className={`flex-1 flex-row items-center justify-center ${compact ? 'h-[36px] gap-[6px]' : 'h-[44px] gap-sm'}`}
+              hitSlop={compact ? 6 : 0}
             >
               {option.icon && (
                 <Icon
                   name={option.icon}
-                  size={19}
+                  size={compact ? 16 : 19}
                   weight={selected ? 'fill' : 'regular'}
                   color={selected ? colors.text : colors['text-muted']}
                 />
@@ -278,6 +282,45 @@ export function Segmented<T extends string | number>({
   );
 }
 
+type StepperProps = {
+  label: string;
+  note?: string;
+  value: number;
+  min: number;
+  max: number;
+  onChange: (value: number) => void;
+  fewer: string;
+  more: string;
+};
+
+export function Stepper({ label, note, value, min, max, onChange, fewer, more }: StepperProps) {
+  return (
+    <View className="flex-row items-center justify-between">
+      <View className="flex-1">
+        <Txt variant="strong">{label}</Txt>
+        {note && <Txt variant="muted">{note}</Txt>}
+      </View>
+      <View className="flex-row items-center gap-sm">
+        <IconButton
+          icon="minus"
+          label={fewer}
+          disabled={value <= min}
+          onPress={() => onChange(value - 1)}
+        />
+        <Txt variant="subtitle" accessibilityRole="text" className="w-[40px] text-center">
+          {value}
+        </Txt>
+        <IconButton
+          icon="plus"
+          label={more}
+          disabled={value >= max}
+          onPress={() => onChange(value + 1)}
+        />
+      </View>
+    </View>
+  );
+}
+
 export function Field({ label, ...props }: TextInputProps & { label: string }) {
   return (
     <View className="gap-sm">
@@ -286,7 +329,8 @@ export function Field({ label, ...props }: TextInputProps & { label: string }) {
         accessibilityLabel={label}
         placeholderTextColor={colors['text-muted']}
         selectionColor={colors.primary}
-        className="h-[60px] rounded-md border-2 border-surface bg-surface px-md font-medium text-[18px] text-text focus:border-ink focus:bg-background"
+        textAlignVertical={props.multiline ? 'top' : 'center'}
+        className={`rounded-md border-2 border-surface bg-surface px-md font-medium text-text focus:border-ink focus:bg-background ${props.multiline ? 'h-[132px] py-[14px] text-body' : 'h-[60px] text-[18px]'}`}
         {...props}
       />
     </View>

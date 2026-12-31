@@ -1,15 +1,6 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { useState, type ReactNode } from 'react';
-import {
-  Alert,
-  Linking,
-  Platform,
-  ScrollView,
-  Share,
-  useWindowDimensions,
-  View,
-} from 'react-native';
-import MapView, { Circle } from 'react-native-maps';
+import { useState } from 'react';
+import { ScrollView, Share, useWindowDimensions, View } from 'react-native';
 import Animated, {
   Extrapolation,
   FadeIn,
@@ -19,12 +10,12 @@ import Animated, {
   useSharedValue,
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { toast } from 'sonner-native';
 
 import { CollapsingBar, Frost } from '@/components/collapsing-bar';
-import { Icon, isIcon, type IconName } from '@/components/icon';
+import { Icon, isIcon } from '@/components/icon';
 import { TileCard, VerificationBadge } from '@/components/listing-card';
 import { PhotoCarousel } from '@/components/photo-carousel';
+import { Checks, Fact, Section, Where } from '@/components/place-details';
 import { SaveButton } from '@/components/save-button';
 import { goBack } from '@/components/sheet';
 import { Button, ErrorMessage, IconButton, Loading, Message, Txt } from '@/components/ui';
@@ -34,8 +25,7 @@ import { defaultFilters } from '@/data/filter-listings';
 import { areaName } from '@/data/reference';
 import type { Listing, SearchMode } from '@/data/types';
 import { useListing, useListings } from '@/hooks/queries';
-import { formatDay } from '@/lib/dates';
-import { approximatePoint } from '@/lib/location';
+import { askReport, openContact } from '@/lib/contact';
 import {
   formatMoney,
   headlinePrice,
@@ -47,24 +37,6 @@ import { strings } from '@/strings/en';
 import { colors } from '@/theme/tokens';
 
 const t = strings.listing;
-
-const Section = ({ title, children }: { title: string; children: ReactNode }) => (
-  <View className="gap-md">
-    <Txt variant="subtitle">{title}</Txt>
-    {children}
-  </View>
-);
-
-function Fact({ icon, value }: { icon: IconName; value: string }) {
-  return (
-    <View className="flex-1 gap-sm rounded-md bg-surface p-[14px]">
-      <Icon name={icon} size={26} weight="duotone" />
-      <Txt variant="label" numberOfLines={1} adjustsFontSizeToFit>
-        {value}
-      </Txt>
-    </View>
-  );
-}
 
 /** Longer stays, with how much each one saves. */
 function StayPrices({ listing }: { listing: Listing }) {
@@ -177,97 +149,16 @@ function Amenities({ ids }: { ids: string[] }) {
   );
 }
 
-/** The checks in the order the team does them, joined by a line that stops where they stopped. */
-function Checks({ listing }: { listing: Listing }) {
-  const steps = t.levels.slice(1);
-  return (
-    <Section title={t.trust}>
-      <View>
-        {steps.map((label, i) => {
-          const done = listing.verificationLevel > i;
-          const last = i === steps.length - 1;
-          return (
-            <View key={label} className="flex-row gap-md">
-              <View className="items-center">
-                <View
-                  className={`h-[28px] w-[28px] items-center justify-center rounded-full ${done ? 'bg-success' : 'border-2 border-border'}`}
-                >
-                  {done && <Icon name="check" size={15} weight="bold" color="#FFFFFF" />}
-                </View>
-                {!last && (
-                  <View
-                    className={`w-[2px] flex-1 ${listing.verificationLevel > i + 1 ? 'bg-success' : 'bg-border'}`}
-                  />
-                )}
-              </View>
-              <Txt
-                variant={done ? 'label' : 'muted'}
-                className={`flex-1 pt-[3px] ${last ? '' : 'pb-[22px]'}`}
-              >
-                {label}
-              </Txt>
-            </View>
-          );
-        })}
-      </View>
-      <Txt variant="caption">
-        {listing.lastVerifiedAt && `${t.lastChecked(formatDay(listing.lastVerifiedAt))}. `}
-        {t.trustNote}
-      </Txt>
-    </Section>
-  );
-}
-
-function Where({ listing }: { listing: Listing }) {
-  const point = approximatePoint(listing);
-  if (!point) return null;
-  return (
-    <Section title={t.where}>
-      <View className="h-[220px] overflow-hidden rounded-lg bg-surface" pointerEvents="none">
-        <MapView
-          style={{ flex: 1 }}
-          mapType={Platform.OS === 'ios' ? 'mutedStandard' : 'standard'}
-          liteMode={Platform.OS === 'android'}
-          initialRegion={{ ...point, latitudeDelta: 0.032, longitudeDelta: 0.032 }}
-        >
-          <Circle
-            center={point}
-            radius={650}
-            strokeWidth={2}
-            strokeColor={colors.primary}
-            fillColor="rgba(35,71,217,0.16)"
-          />
-        </MapView>
-      </View>
-      <View className="gap-[2px]">
-        <Txt variant="strong">
-          {[areaName(listing.area), listing.landmark].filter(Boolean).join(', ')}
-        </Txt>
-        <Txt variant="muted">{t.whereBody}</Txt>
-      </View>
-    </Section>
-  );
-}
-
 function Contact({ listing }: { listing: Listing }) {
   const { userId } = useAuth();
 
-  async function contact(method: 'whatsapp' | 'call') {
-    if (!userId) return router.push('/sign-in');
-    try {
-      const { phone } = await api.getContact(listing.id);
-      if (!phone) {
-        return Alert.alert(api.isSample ? t.contactSample : t.contactUnavailable);
-      }
-      const digits = phone.replace(/\D/g, '');
-      const message = encodeURIComponent(t.whatsappMessage(listing.title, listing.reference));
-      await Linking.openURL(
-        method === 'call' ? `tel:+${digits}` : `https://wa.me/${digits}?text=${message}`,
-      );
-    } catch {
-      Alert.alert(strings.common.errorTitle, t.contactFailed);
-    }
-  }
+  const contact = (method: 'whatsapp' | 'call') =>
+    userId
+      ? openContact(method, () => api.getContact(listing.id), {
+          message: t.whatsappMessage(listing.title, listing.reference),
+          missing: api.isSample ? t.contactSample : t.contactUnavailable,
+        })
+      : router.push('/sign-in');
 
   return (
     <Section title={t.contact}>
@@ -317,27 +208,10 @@ function Similar({ listing, mode }: { listing: Listing; mode: SearchMode }) {
 function ReportButton({ listing }: { listing: Listing }) {
   const { userId } = useAuth();
 
-  function report() {
-    if (!userId) return router.push('/sign-in');
-    const send = async (category: string) => {
-      try {
-        await api.reportListing(listing.id, category);
-        toast(t.reported);
-      } catch {
-        Alert.alert(strings.common.errorTitle, strings.common.errorBody);
-      }
-    };
-    // Android shows at most three buttons; tapping outside closes the dialog there.
-    Alert.alert(
-      t.reportTitle,
-      undefined,
-      Object.entries(t.reportOptions).map(([category, text]) => ({
-        text,
-        onPress: () => send(category),
-      })),
-      { cancelable: true },
-    );
-  }
+  const report = () =>
+    userId
+      ? askReport((category) => api.reportListing(listing.id, category))
+      : router.push('/sign-in');
 
   return <Button title={t.report} icon="flag" kind="plain" onPress={report} />;
 }
@@ -420,8 +294,8 @@ function ListingPage({ listing, mode }: { listing: Listing; mode: SearchMode }) 
             {listing.description !== '' && <Txt>{listing.description}</Txt>}
             {mode === 'rent' ? <MoveInCosts listing={listing} /> : <StayPrices listing={listing} />}
             <Amenities ids={listing.amenities} />
-            <Checks listing={listing} />
-            <Where listing={listing} />
+            <Checks place={listing} />
+            <Where place={listing} note={t.whereBody} />
             <Contact listing={listing} />
             <Similar listing={listing} mode={mode} />
             <ReportButton listing={listing} />

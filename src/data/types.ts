@@ -80,6 +80,44 @@ export type Profile = {
 
 export type Contact = { name: string | null; phone: string | null };
 
+export type SwapHome = {
+  id: string;
+  reference: string;
+  area: string;
+  landmark: string | null;
+  propertyType: string;
+  bedrooms: number;
+  bathrooms: number;
+  description: string;
+  tenure: 'owner' | 'tenant';
+  /** What a tenant pays now. */
+  monthlyRent: number | null;
+  photos: string[];
+  /** Areas the resident wants to move to. */
+  wantedAreas: string[];
+  minBedrooms: number;
+  status: 'pending' | 'approved' | 'rejected' | 'paused' | 'swapped';
+  verificationLevel: number;
+  lastVerifiedAt: string | null;
+};
+
+export type SwapHomeInput = Omit<
+  SwapHome,
+  'id' | 'reference' | 'status' | 'verificationLevel' | 'lastVerifiedAt'
+>;
+
+export type SwapProposal = {
+  id: string;
+  reference: string;
+  direction: 'sent' | 'received';
+  theirs: SwapHome;
+  message: string;
+  status: Exclude<RequestStatus, 'rescheduled'>;
+  iConfirmed: boolean;
+  theyConfirmed: boolean;
+  createdAt: string;
+};
+
 /** Everything the screens need. One version talks to Supabase, the other holds sample data. */
 export type MaloApi = {
   isSample: boolean;
@@ -98,6 +136,20 @@ export type MaloApi = {
   getRequests(): Promise<MaloRequest[]>;
   cancelRequest(id: string): Promise<void>;
   reportListing(listingId: string, category: string): Promise<void>;
+  /** Homes other residents have open to swap. */
+  getSwapHomes(): Promise<SwapHome[]>;
+  getSwapHome(id: string): Promise<SwapHome | null>;
+  getMySwapHome(): Promise<SwapHome | null>;
+  /** New photos are files on the phone, kept ones are the addresses already in use. */
+  saveSwapHome(input: SwapHomeInput): Promise<void>;
+  setSwapPaused(paused: boolean): Promise<void>;
+  getSwapProposals(): Promise<SwapProposal[]>;
+  proposeSwap(homeId: string, message: string): Promise<string>;
+  answerSwap(proposalId: string, accept: boolean): Promise<void>;
+  cancelSwap(proposalId: string): Promise<void>;
+  confirmSwap(proposalId: string): Promise<void>;
+  getSwapContact(proposalId: string): Promise<Contact>;
+  reportSwapHome(homeId: string, category: string): Promise<void>;
   /** Calls back with the signed-in user's id now and on every change. */
   onAuthChange(callback: (userId: string | null) => void): () => void;
   sendCode(phone: string): Promise<void>;

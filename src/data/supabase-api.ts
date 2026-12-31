@@ -3,7 +3,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import { headlinePrice } from '@/lib/pricing';
 
 import { VERIFIED_LEVEL } from './filter-listings';
-import type { Listing, MaloApi, MaloRequest, Profile } from './types';
+import type { Listing, MaloApi, MaloRequest, Profile, SwapHome, SwapProposal } from './types';
 
 const LISTING_COLUMNS = `id, reference, title, mode, property_type, area, landmark, description,
   bedrooms, bathrooms, max_guests, listed_by, available_from, verification_level, last_verified_at,
@@ -60,8 +60,49 @@ function check<T>({ data, error }: { data: T; error: { message: string } | null 
   return data;
 }
 
+const SWAP_BUCKET = 'swap-media';
+/** Undoes getPublicUrl(), so a photo that is already uploaded keeps its place. */
+const swapPath = (url: string) => url.split(`/public/${SWAP_BUCKET}/`)[1];
+const imageTypes: Record<string, string> = { png: 'image/png', webp: 'image/webp' };
+
 export function createSupabaseApi(db: SupabaseClient): MaloApi {
   const userId = async () => (await db.auth.getSession()).data.session?.user.id ?? null;
+  const media = db.storage.from(SWAP_BUCKET);
+
+  const toSwapHome = (row: Row): SwapHome => ({
+    id: row.id,
+    reference: row.reference,
+    area: row.area,
+    landmark: row.landmark,
+    propertyType: row.property_type,
+    bedrooms: row.bedrooms,
+    bathrooms: row.bathrooms,
+    description: row.description,
+    tenure: row.tenure,
+    monthlyRent: row.monthly_rent,
+    photos: row.photos.map((path: string) => media.getPublicUrl(path).data.publicUrl),
+    wantedAreas: row.wanted_areas,
+    minBedrooms: row.min_bedrooms,
+    status: row.status,
+    verificationLevel: row.verification_level,
+    lastVerifiedAt: row.last_verified_at,
+  });
+
+  async function mySwapRow(): Promise<Row | null> {
+    const id = await userId();
+    if (!id) return null;
+    return check(await db.from('swap_homes').select('*').eq('owner_id', id).maybeSingle());
+  }
+
+  async function uploadSwapPhoto(uri: string, owner: string, index: number) {
+    const kept = swapPath(uri);
+    if (kept) return kept;
+    const extension = uri.split('.').pop()?.toLowerCase() ?? '';
+    const contentType = imageTypes[extension] ?? 'image/jpeg';
+    const file = await (await fetch(uri)).arrayBuffer();
+    const path = `${owner}/${Date.now()}-${index}.${contentType.split('/')[1]}`;
+    return (check(await media.upload(path, file, { contentType })) as { path: string }).path;
+  }
 
   return {
     isSample: false,
@@ -187,6 +228,123 @@ export function createSupabaseApi(db: SupabaseClient): MaloApi {
     async reportListing(listingId, category) {
       check(
         await db.from('reports').insert({ target_type: 'listing', target_id: listingId, category }),
+      );
+    },
+
+    async getSwapHomes() {
+      const id = await userId();
+      let query = db.from('swap_homes').select('*').eq('status', 'approved');
+      if (id) query = query.neq('owner_id', id);
+      const rows = check(await query.order('created_at', { ascending: false }).limit(200));
+      return (rows as Row[]).map(toSwapHome);
+    },
+
+    async getSwapHome(id) {
+      const row = check(await db.from('swap_homes').select('*').eq('id', id).maybeSingle());
+      return row ? toSwapHome(row) : null;
+    },
+
+    async getMySwapHome() {
+      const row = await mySwapRow();
+      return row ? toSwapHome(row) : null;
+    },
+
+    async saveSwapHome(input) {
+      const owner = await userId();
+      if (!owner) throw new Error('Not signed in');
+      const photos = await Promise.all(
+        input.photos.map((uri, index) => uploadSwapPhoto(uri, owner, index)),
+      );
+      const values = {
+        area: input.area,
+        landmark: input.landmark,
+        property_type: input.propertyType,
+        bedrooms: input.bedrooms,
+        bathrooms: input.bathrooms,
+        description: input.description,
+        tenure: input.tenure,
+        monthly_rent: input.monthlyRent,
+        photos,
+        wanted_areas: input.wantedAreas,
+        min_bedrooms: input.minBedrooms,
+      };
+      const mine = await mySwapRow();
+      if (!mine) {
+        check(await db.from('swap_homes').insert(values));
+        return;
+      }
+      // Someone who has swapped or was turned down is asking to be listed again.
+      const again = mine.status === 'swapped' || mine.status === 'rejected';
+      const changes = again ? { ...values, status: 'pending' } : values;
+      check(await db.from('swap_homes').update(changes).eq('id', mine.id));
+      const unused = (mine.photos as string[]).filter((path) => !photos.includes(path));
+      // Left-over files do no harm, so a failure here is not worth stopping for.
+      if (unused.length > 0) await media.remove(unused);
+    },
+
+    async setSwapPaused(paused) {
+      const mine = await mySwapRow();
+      check(
+        await db
+          .from('swap_homes')
+          .update({ status: paused ? 'paused' : 'approved' })
+          .eq('id', mine?.id ?? ''),
+      );
+    },
+
+    async getSwapProposals() {
+      const mine = await mySwapRow();
+      if (!mine) return [];
+      const rows = check(
+        await db
+          .from('swap_proposals')
+          .select(
+            `*, from:swap_homes!swap_proposals_from_home_fkey (*),
+             to:swap_homes!swap_proposals_to_home_fkey (*)`,
+          )
+          .or(`from_home.eq.${mine.id},to_home.eq.${mine.id}`)
+          .order('created_at', { ascending: false }),
+      ) as Row[];
+      return rows.map((row): SwapProposal => {
+        const sent = row.from_home === mine.id;
+        return {
+          id: row.id,
+          reference: row.reference,
+          direction: sent ? 'sent' : 'received',
+          theirs: toSwapHome(sent ? row.to : row.from),
+          message: row.message,
+          status: row.status,
+          iConfirmed: sent ? row.from_confirmed : row.to_confirmed,
+          theyConfirmed: sent ? row.to_confirmed : row.from_confirmed,
+          createdAt: row.created_at,
+        };
+      });
+    },
+
+    async proposeSwap(homeId, message) {
+      return check(await db.rpc('propose_swap', { to_home: homeId, message })) as string;
+    },
+
+    async answerSwap(proposalId, accept) {
+      check(await db.rpc('answer_swap', { proposal_id: proposalId, accept }));
+    },
+
+    async cancelSwap(proposalId) {
+      check(await db.rpc('cancel_swap', { proposal_id: proposalId }));
+    },
+
+    async confirmSwap(proposalId) {
+      check(await db.rpc('confirm_swap', { proposal_id: proposalId }));
+    },
+
+    async getSwapContact(proposalId) {
+      const rows = check(await db.rpc('swap_contact', { proposal_id: proposalId })) as Row[];
+      return { name: rows[0]?.name ?? null, phone: rows[0]?.phone ?? null };
+    },
+
+    async reportSwapHome(homeId, category) {
+      check(
+        await db.from('reports').insert({ target_type: 'swap_home', target_id: homeId, category }),
       );
     },
 

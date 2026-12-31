@@ -1,17 +1,23 @@
 import { nightsBetween } from '@/lib/dates';
 import { stayTotal } from '@/lib/pricing';
+import { isDirectMatch } from '@/lib/swap';
 
 import { filterListings } from './filter-listings';
 import { sampleListings } from './sample-listings';
-import type { Listing, MaloApi, MaloRequest, Profile } from './types';
+import { sampleSwapHomes } from './sample-swaps';
+import type { Listing, MaloApi, MaloRequest, Profile, SwapHome, SwapProposal } from './types';
 
 export const SAMPLE_CODE = '123456';
+/** How long an invented resident takes to answer a proposal. */
+export const SAMPLE_REPLY_MS = 6000;
 
 /** Keeps everything in memory, so the whole app can be tried without a backend. */
 export function createSampleApi(): MaloApi {
   let profile: Profile | null = null;
   const saved = new Set<string>();
   let requests: MaloRequest[] = [];
+  let myHome: SwapHome | null = null;
+  let proposals: SwapProposal[] = [];
   const listeners = new Set<(userId: string | null) => void>();
   const notify = () => listeners.forEach((listener) => listener(profile?.id ?? null));
 
@@ -33,6 +39,27 @@ export function createSampleApi(): MaloApi {
       status: 'pending' as const,
       createdAt: new Date().toISOString(),
     };
+  }
+
+  function addProposal(direction: SwapProposal['direction'], theirs: SwapHome, message: string) {
+    const number = 1001 + proposals.length;
+    const proposal: SwapProposal = {
+      id: `sample-proposal-${number}`,
+      reference: `SW-${number}`,
+      direction,
+      theirs,
+      message,
+      status: 'pending',
+      iConfirmed: false,
+      theyConfirmed: false,
+      createdAt: new Date().toISOString(),
+    };
+    proposals = [proposal, ...proposals];
+    return proposal;
+  }
+
+  function changeProposal(id: string, change: (item: SwapProposal) => Partial<SwapProposal>) {
+    proposals = proposals.map((item) => (item.id === id ? { ...item, ...change(item) } : item));
   }
 
   return {
@@ -64,6 +91,62 @@ export function createSampleApi(): MaloApi {
       requests = requests.map((item) => (item.id === id ? { ...item, status: 'cancelled' } : item));
     },
     reportListing: async () => {},
+    getSwapHomes: async () =>
+      sampleSwapHomes.filter(
+        (home) =>
+          !proposals.some((item) => item.theirs.id === home.id && item.status === 'completed'),
+      ),
+    getSwapHome: async (id) => sampleSwapHomes.find((home) => home.id === id) ?? null,
+    getMySwapHome: async () => myHome,
+    saveSwapHome: async (input) => {
+      const first = myHome === null;
+      myHome = {
+        id: 'sample-swap-mine',
+        reference: 'SH-2000',
+        verificationLevel: 1,
+        lastVerifiedAt: null,
+        ...input,
+        status: 'approved',
+      };
+      // Let the person see what it is like when someone writes to them.
+      const match = sampleSwapHomes.find((home) => isDirectMatch(myHome!, home));
+      if (first && match) {
+        addProposal('received', match, 'Your place looks right for us. Could we visit this week?');
+      }
+    },
+    setSwapPaused: async (paused) => {
+      if (myHome) myHome = { ...myHome, status: paused ? 'paused' : 'approved' };
+    },
+    getSwapProposals: async () => {
+      proposals = proposals.map((item) =>
+        item.direction === 'sent' &&
+        item.status === 'pending' &&
+        Date.now() - Date.parse(item.createdAt) > SAMPLE_REPLY_MS
+          ? { ...item, status: 'accepted' }
+          : item,
+      );
+      return proposals;
+    },
+    proposeSwap: async (homeId, message) => {
+      const theirs = sampleSwapHomes.find((home) => home.id === homeId);
+      if (!theirs) throw new Error('Home not found');
+      return addProposal('sent', theirs, message).reference;
+    },
+    answerSwap: async (id, accept) =>
+      changeProposal(id, () => ({ status: accept ? 'accepted' : 'rejected' })),
+    cancelSwap: async (id) => changeProposal(id, () => ({ status: 'cancelled' })),
+    // The invented resident agrees as soon as you do.
+    confirmSwap: async (id) => {
+      changeProposal(id, () => ({ status: 'completed', iConfirmed: true, theyConfirmed: true }));
+      proposals = proposals.map((item) =>
+        item.status === 'pending' || item.status === 'accepted'
+          ? { ...item, status: 'cancelled' }
+          : item,
+      );
+      if (myHome) myHome = { ...myHome, status: 'swapped' };
+    },
+    getSwapContact: async () => ({ name: 'Sample resident', phone: null }),
+    reportSwapHome: async () => {},
     onAuthChange: (callback) => {
       listeners.add(callback);
       callback(profile?.id ?? null);
@@ -92,6 +175,8 @@ export function createSampleApi(): MaloApi {
       profile = null;
       saved.clear();
       requests = [];
+      myHome = null;
+      proposals = [];
       notify();
     },
   };

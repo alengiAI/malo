@@ -3,6 +3,7 @@ import { sampleListings } from '@/data/sample-listings';
 import type { Pricing } from '@/data/types';
 import { addDays, monthGrid, nightsBetween, shiftMonth, todayInMalawi } from '@/lib/dates';
 import { displayPhone, normalizePhone } from '@/lib/phone';
+import { isDirectMatch } from '@/lib/swap';
 import { formatMoney, moveInTotal, stayTotal } from '@/lib/pricing';
 
 // The same prices and totals as supabase/tests/access.test.mjs, so the two stay in step.
@@ -71,4 +72,15 @@ test('filters listings by mode, price and checks', () => {
 
 test('phone numbers are spaced for reading', () => {
   expect(displayPhone('+265991234567')).toBe('+265 991 23 45 67');
+});
+
+test('a direct swap needs both areas and both sizes to fit', () => {
+  const mine = { area: 'area-18', bedrooms: 3, wantedAreas: ['area-12'], minBedrooms: 2 };
+  const theirs = { area: 'area-12', bedrooms: 3, wantedAreas: ['area-18'], minBedrooms: 3 };
+  expect(isDirectMatch(mine, theirs)).toBe(true);
+  expect(isDirectMatch(theirs, mine)).toBe(true);
+  expect(isDirectMatch(mine, { ...theirs, wantedAreas: ['area-10'] })).toBe(false);
+  expect(isDirectMatch(mine, { ...theirs, area: 'area-10' })).toBe(false);
+  expect(isDirectMatch(mine, { ...theirs, bedrooms: 1 })).toBe(false);
+  expect(isDirectMatch({ ...mine, bedrooms: 2 }, theirs)).toBe(false);
 });

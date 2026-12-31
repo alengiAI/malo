@@ -9,7 +9,7 @@ import { Icon } from '@/components/icon';
 import { PressableScale } from '@/components/pressable-scale';
 import { Sheet } from '@/components/sheet';
 import { SuccessCheck } from '@/components/success-check';
-import { Button, ErrorMessage, IconButton, Loading, Txt } from '@/components/ui';
+import { Button, ErrorMessage, Loading, Stepper, Txt } from '@/components/ui';
 import { useAuth } from '@/context/auth';
 import { api } from '@/data/api';
 import { areaName } from '@/data/reference';
@@ -128,29 +128,16 @@ function StayRequest({ listing }: { listing: Listing }) {
       }
     >
       <Summary listing={listing} />
-      <View className="flex-row items-center justify-between">
-        <View>
-          <Txt variant="strong">{t.guests}</Txt>
-          {listing.maxGuests && <Txt variant="muted">{t.maxGuests(listing.maxGuests)}</Txt>}
-        </View>
-        <View className="flex-row items-center gap-sm">
-          <IconButton
-            icon="minus"
-            label={t.fewer}
-            disabled={guests <= 1}
-            onPress={() => setGuests(guests - 1)}
-          />
-          <Txt variant="subtitle" accessibilityRole="text" className="w-[40px] text-center">
-            {guests}
-          </Txt>
-          <IconButton
-            icon="plus"
-            label={t.more}
-            disabled={guests >= (listing.maxGuests ?? 50)}
-            onPress={() => setGuests(guests + 1)}
-          />
-        </View>
-      </View>
+      <Stepper
+        label={t.guests}
+        note={listing.maxGuests ? t.maxGuests(listing.maxGuests) : undefined}
+        value={guests}
+        min={1}
+        max={listing.maxGuests ?? 50}
+        onChange={setGuests}
+        fewer={t.fewer}
+        more={t.more}
+      />
       <DateRangePicker value={range} onChange={setRange} minDate={todayInMalawi()} />
     </Sheet>
   );

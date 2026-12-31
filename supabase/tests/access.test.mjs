@@ -233,3 +233,94 @@ test('the demo listings load and are public', async () => {
   const { rows } = await as(null, `select 1 from properties where title like '% (demo)'`);
   assert.equal(rows.length, 8);
 });
+
+// ---------------------------------------------------------------- house swaps
+const addHome = (id, area, wanted) =>
+  as(
+    id,
+    `insert into swap_homes (area, property_type, bedrooms, bathrooms, tenure, wanted_areas)
+     values ($1, 'house', 3, 2, 'owner', $2) returning id, status, verification_level`,
+    [area, wanted],
+  ).then(({ rows }) => rows[0]);
+const swapStatus = async (table, id) =>
+  (await db.query(`select status from ${table} where id = $1`, [id])).rows[0].status;
+const homes = {};
+
+test('a swap home is hidden until an admin approves it', async () => {
+  homes.guest = await addHome(GUEST, 'area-18', ['area-12']);
+  homes.other = await addHome(OTHER, 'area-12', ['area-18', 'area-10']);
+  homes.admin = await addHome(ADMIN, 'area-10', ['area-12']);
+  assert.equal(homes.guest.status, 'pending');
+  const seen = async (id) => (await as(id, `select 1 from swap_homes`)).rows.length;
+  assert.deepEqual([await seen(null), await seen(GUEST), await seen(ADMIN)], [0, 1, 3]);
+  await rejects(as(GUEST, `update swap_homes set status = 'approved'`), /cannot go from/);
+  await rejects(as(GUEST, `update swap_homes set verification_level = 4`), /Only an admin/);
+  await rejects(as(GUEST, `select propose_swap($1)`, [homes.other.id]), /listed and checked/);
+  await as(ADMIN, `update swap_homes set status = 'approved'`);
+  assert.equal(await seen(null), 3);
+});
+
+test('swap homes need real areas, own photos and a different area to move to', async () => {
+  const edit = (sql) => as(GUEST, `update swap_homes set ${sql} where id = '${homes.guest.id}'`);
+  await rejects(edit(`wanted_areas = '{area-99}'`), /from the list/);
+  await rejects(edit(`wanted_areas = '{area-18}'`), /check constraint/);
+  await rejects(edit(`photos = '{${OTHER}/a.jpg}'`), /own photos/);
+  await rejects(edit(`owner_id = '${OTHER}'`), /permission denied/);
+  await rejects(addHome(GUEST, 'area-3', ['area-9']), /unique/);
+  await edit(`wanted_areas = '{area-12,area-10}'`);
+  assert.equal(await swapStatus('swap_homes', homes.guest.id), 'approved');
+  await edit(`bedrooms = 4`);
+  assert.equal(await swapStatus('swap_homes', homes.guest.id), 'pending');
+  await db.exec(`update swap_homes set status = 'approved'`);
+  const { rows } = await as(
+    OTHER,
+    `update swap_homes set bedrooms = 9 where id = $1 returning id`,
+    [homes.guest.id],
+  );
+  assert.equal(rows.length, 0);
+});
+
+test('phone numbers open only after a swap is accepted', async () => {
+  await as(GUEST, `select propose_swap($1, 'Shall we?')`, [homes.other.id]);
+  await rejects(as(OTHER, `select propose_swap($1)`, [homes.guest.id]), /already have an open/);
+  await rejects(as(GUEST, `select propose_swap($1)`, [homes.guest.id]), /your own home/);
+  homes.deal = (await as(GUEST, `select id from swap_proposals`)).rows[0].id;
+  const phone = async (id) =>
+    (await as(id, `select phone from swap_contact($1)`, [homes.deal])).rows[0]?.phone;
+  assert.equal(await phone(OTHER), undefined);
+  await rejects(as(GUEST, `select answer_swap($1, true)`, [homes.deal]), /cannot be answered/);
+  await rejects(as(HOST, `select answer_swap($1, true)`, [homes.deal]), /cannot be answered/);
+  await as(OTHER, `select answer_swap($1, true)`, [homes.deal]);
+  assert.deepEqual([await phone(GUEST), await phone(OTHER)], ['265991000003', '265991000001']);
+  assert.equal(await phone(ADMIN), undefined);
+  assert.equal((await as(HOST, `select 1 from swap_proposals`)).rows.length, 0);
+  await rejects(as(GUEST, `update swap_proposals set status = 'completed'`), /permission denied/);
+});
+
+test('a swap is final only when both sides confirm, and then both homes close', async () => {
+  await as(ADMIN, `select propose_swap($1)`, [homes.other.id]);
+  await as(GUEST, `select confirm_swap($1)`, [homes.deal]);
+  await as(GUEST, `select confirm_swap($1)`, [homes.deal]);
+  assert.equal(await swapStatus('swap_proposals', homes.deal), 'accepted');
+  await as(OTHER, `select confirm_swap($1)`, [homes.deal]);
+  assert.equal(await swapStatus('swap_proposals', homes.deal), 'completed');
+  assert.equal(await swapStatus('swap_homes', homes.guest.id), 'swapped');
+  assert.equal(await swapStatus('swap_homes', homes.other.id), 'swapped');
+  const { rows } = await db.query(`select status from swap_proposals where id <> $1`, [homes.deal]);
+  assert.deepEqual(rows, [{ status: 'cancelled' }]);
+  await rejects(as(ADMIN, `select propose_swap($1)`, [homes.other.id]), /no longer open/);
+  // Each side can still see the other's home.
+  const { rows: seen } = await as(GUEST, `select 1 from swap_homes where id = $1`, [
+    homes.other.id,
+  ]);
+  assert.equal(seen.length, 1);
+});
+
+test('swap photos can only go in your own folder', async () => {
+  const upload = (id, folder) =>
+    as(id, `insert into storage.objects (bucket_id, name) values ('swap-media', $1)`, [
+      `${folder}/a.jpg`,
+    ]);
+  await upload(GUEST, GUEST);
+  await rejects(upload(GUEST, OTHER), /row-level security/);
+});

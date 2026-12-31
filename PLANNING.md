@@ -8,13 +8,15 @@ Build a mobile-first local accommodation marketplace for Lilongwe that helps peo
 2. Discover long-term rental homes with transparent move-in costs.
 3. Request viewings for long-term properties.
 4. Contact trusted hosts, landlords, or authorised representatives.
+5. Swap homes with another resident who is moving the other way. This is the main feature.
 
-The first release should test whether verified local supply and transparent pricing create repeat usage and successful bookings. It is not a full Airbnb clone, property-management system, or automated house-swap platform.
+The first release should test whether verified local supply and transparent pricing create repeat usage and successful bookings. It is not a full Airbnb clone or property-management system.
 
 ## Primary users
 
 - **Guest:** books a short stay.
 - **Long-term renter:** searches for a monthly rental and requests a viewing.
+- **Swapping resident:** lists the home they live in and the areas they want, then agrees a swap with another resident.
 - **Host/landlord:** lists short-stay or long-term accommodation and manages inquiries.
 - **Admin:** verifies listings, moderates users, manages reports, and monitors bookings.
 
@@ -175,7 +177,10 @@ Use a relational model or equivalent structured store with these entities:
 - `VerificationLog`: id, propertyId, adminId, checks, notes, result, createdAt.
 - `Event`: userId, eventName, entityType, entityId, metadata, createdAt.
 
-Keep house swapping out of the core booking model. MVP 1 may store a simple `SwapRequest` or a manual admin form, but matching and approval remain operationally manual.
+- `SwapHome`: id, ownerId, area, type, rooms, tenure, monthlyRent, photos, wantedAreas, minBedrooms, status, verificationLevel.
+- `SwapProposal`: id, fromHome, toHome, message, status, fromConfirmed, toConfirmed.
+
+House swaps are separate from bookings, because no rent or booking changes hands. An admin approves each home. The app puts direct matches first, where each side wants the other's area and size. Phone numbers open after a proposal is accepted, and a swap is final when both sides confirm. Tenants are told that their landlord has to agree.
 
 ## Technical direction
 
@@ -191,7 +196,7 @@ Keep house swapping out of the core booking model. MVP 1 may store a simple `Swa
 
 ## Non-goals for MVP 1
 
-- Automated house-swap matching.
+- Swap chains between three or more homes.
 - Rent or deposit escrow.
 - Automated host payouts.
 - Full in-app chat.

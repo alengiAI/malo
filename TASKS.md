@@ -73,6 +73,17 @@ Use this list to keep the coding agent inside the agreed scope. Complete tasks i
 - [ ] Add booking/viewing reference numbers.
 - [ ] Do not implement escrow, deposit holding, or automated payouts in MVP 1.
 
+## Phase 5b — house swaps (main feature)
+
+- [x] List the home a resident lives in, with photos, tenure, and the areas they want.
+- [x] Show direct matches first, then homes in the wanted areas.
+- [x] Propose, accept, decline, take back, and confirm a swap from both sides.
+- [x] Keep phone numbers private until a proposal is accepted.
+- [x] Add the database tables, functions, access rules, and tests.
+- [ ] Run the migration on the real Supabase project and test with two accounts.
+- [ ] Add the admin review queue for swap homes.
+- [ ] Send a push notification for each proposal and answer.
+
 ## Phase 6 — verification, reports, and administration
 
 - [ ] Build admin authentication and admin layout.
@@ -114,8 +125,7 @@ Use this list to keep the coding agent inside the agreed scope. Complete tasks i
 
 ## Deferred backlog
 
-- [ ] Manual swap-request form.
-- [ ] Automated swap matching.
+- [ ] Swap chains between three or more homes.
 - [ ] In-app chat.
 - [ ] Mobile-money payment integration.
 - [ ] Escrow and host payouts.

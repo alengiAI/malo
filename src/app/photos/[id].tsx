@@ -10,7 +10,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { PressableScale } from '@/components/pressable-scale';
 import { goBack } from '@/components/sheet';
 import { IconButton, Txt } from '@/components/ui';
-import { useListing } from '@/hooks/queries';
+import { useListing, useSwapHome } from '@/hooks/queries';
 import { haptics } from '@/lib/haptics';
 import { strings } from '@/strings/en';
 
@@ -53,14 +53,20 @@ function ZoomPhoto({ url, label }: { url: string; label: string }) {
 }
 
 export default function PhotosScreen() {
-  const { id, index } = useLocalSearchParams<{ id: string; index?: string }>();
-  const { data: listing } = useListing(id);
+  const { id, index, kind } = useLocalSearchParams<{
+    id: string;
+    index?: string;
+    kind?: 'swap';
+  }>();
+  const swap = kind === 'swap';
+  const listing = useListing(id, !swap).data;
+  const home = useSwapHome(id, swap).data;
   const { width } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const first = Number(index) || 0;
   const [current, setCurrent] = useState(first);
   const pager = useRef<FlatList<string>>(null);
-  const photos = listing?.photos ?? [];
+  const photos = (swap ? home : listing)?.photos ?? [];
 
   return (
     <View style={{ flex: 1, backgroundColor: BLACK }}>
