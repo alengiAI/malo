@@ -4,7 +4,7 @@ Do these steps once. The free plan is enough for building and testing.
 
 1. **Create the project.** Go to [supabase.com/dashboard](https://supabase.com/dashboard), choose **New project**, name it `malo` and pick a region in Europe. Let Supabase generate the database password and keep it in a password manager. Nobody needs to send it to anyone.
 
-2. **Create the tables.** Open **SQL Editor**, paste everything from [`migrations/20261231000000_initial_schema.sql`](migrations/20261231000000_initial_schema.sql) and choose **Run**. This also creates the photo storage and the access rules.
+2. **Create the tables.** Open **SQL Editor**, paste everything from [`migrations/20261231000000_initial_schema.sql`](migrations/20261231000000_initial_schema.sql) and choose **Run**. Then do the same with [`migrations/20261231100000_house_swaps.sql`](migrations/20261231100000_house_swaps.sql), in that order. They also create the photo storage and the access rules.
 
 3. **Turn on phone login.** Go to **Authentication > Sign In / Providers > Phone** and enable it. Supabase asks for an SMS provider even for testing, so choose any and type `placeholder` in its fields: nothing is sent to test numbers. Under **Test Phone Numbers and OTPs**, add your number with a code you choose, in this form: `265991234567=123456`. Set a date for **Test OTPs Valid Until** and save. Remove the test numbers before launch.
 
@@ -25,15 +25,22 @@ Do these steps once. The free plan is enough for building and testing.
 
 6. **Optional: add demo listings.** Run [`demo-listings.sql`](demo-listings.sql) in **SQL Editor** to have something to look at. Do not use it on the live project.
 
+7. **Approve swap homes.** A home listed for swapping stays hidden until it is approved. The admin screens are not built yet, so for now run this in **SQL Editor** with the reference of the home you checked:
+
+   ```sql
+   update public.swap_homes set status = 'approved' where reference = 'SH-1001';
+   ```
+
 Real SMS codes will be sent by our own provider through Supabase's [Send SMS hook](https://supabase.com/docs/guides/auth/auth-hooks/send-sms-hook). That is not built yet.
 
 ## Who can do what
 
-Access is enforced in the database, so changing the app cannot get around it. `npm run test:db` checks these rules against the real migration:
+Access is enforced in the database, so changing the app cannot get around it. `npm run test:db` checks these rules against the real migrations:
 
 - The public sees only approved listings that have not expired and whose owner is active.
 - Hosts edit only their own listings, and cannot approve or verify them. Changing the price, photos or details sends a listing back for review.
 - Phone numbers are private. A signed-in person can ask for the contact of a public listing.
+- Swap homes are hidden until approved. Phone numbers open to the two sides only after a proposal is accepted, and a swap is final when both confirm.
 - Booking totals are worked out in the database, not taken from the app.
 - Nobody can change their own role or account status.
 
