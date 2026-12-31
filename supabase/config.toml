@@ -1,0 +1,3 @@
+# Supabase Auth calls this function before anyone is signed in. It checks the hook signature itself.
+[functions.send-sms]
+verify_jwt = false

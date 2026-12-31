@@ -31,7 +31,24 @@ Do these steps once. The free plan is enough for building and testing.
    update public.swap_homes set status = 'approved' where reference = 'SH-1001';
    ```
 
-Real SMS codes will be sent by our own provider through Supabase's [Send SMS hook](https://supabase.com/docs/guides/auth/auth-hooks/send-sms-hook). That is not built yet.
+## Sending real codes with Mithenga
+
+The function [`functions/send-sms`](functions/send-sms/index.ts) sends login codes through [Mithenga](https://mithenga.com/developers?tab=sms). Supabase calls it each time someone asks for a code. Each code is one SMS.
+
+1. **Deploy the function** with the name `send-sms` and with JWT verification off. It checks Supabase's signature itself.
+2. **Make an API key** in Mithenga under Settings > API keys.
+3. **Create the hook.** In Supabase, open **Authentication > Hooks**, add a **Send SMS** hook of type HTTPS with the address `https://<your project>.supabase.co/functions/v1/send-sms`, and generate a secret.
+4. **Save the secrets.** Open **Edge Functions > Secrets** and add:
+
+   | Name                   | Value                                                 |
+   | ---------------------- | ----------------------------------------------------- |
+   | `MITHENGA_API_KEY`     | the key from step 2                                   |
+   | `SEND_SMS_HOOK_SECRET` | the secret from step 3, starting with `v1,whsec_`     |
+   | `MITHENGA_SENDER_ID`   | your approved sender ID; leave this out while testing |
+
+   Keep these out of `.env`, the repository and chat messages.
+
+Without its own sender ID the app uses the shared "Mithenga" sender, which reaches only the five test numbers you verify in their account. To reach everyone, request a sender ID there with the business certificate.
 
 ## Who can do what
 
