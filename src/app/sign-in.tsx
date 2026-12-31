@@ -1,5 +1,8 @@
 import { useState } from 'react';
+import { ActivityIndicator, View } from 'react-native';
+import Animated, { FadeInRight } from 'react-native-reanimated';
 
+import { CodeInput } from '@/components/code-input';
 import { goBack, Sheet } from '@/components/sheet';
 import { Button, Field, Txt } from '@/components/ui';
 import { api } from '@/data/api';
@@ -20,8 +23,8 @@ export default function SignInScreen() {
     await api.sendCode(number);
     setPhone(number);
   });
-  const verify = useAction(async () => {
-    await api.verifyCode(phone!, code);
+  const verify = useAction(async (entered: string) => {
+    await api.verifyCode(phone!, entered);
     goBack();
   });
 
@@ -31,58 +34,60 @@ export default function SignInScreen() {
     if (number) send.mutate(number);
   }
 
+  /** The last digit sends the code, so there is no extra button to press. */
+  function enterCode(next: string) {
+    setCode(next);
+    if (verify.isError) verify.reset();
+    if (next.length === 6 && next !== code) verify.mutate(next);
+  }
+
   if (!phone) {
     return (
-      <Sheet title={strings.common.signIn}>
-        <Txt variant="title">{t.title}</Txt>
-        <Txt variant="muted">{t.body}</Txt>
-        <Field
-          label={t.phone}
-          placeholder={t.phonePlaceholder}
-          value={input}
-          onChangeText={setInput}
-          keyboardType="phone-pad"
-          autoComplete="tel"
-          textContentType="telephoneNumber"
-          autoFocus
-        />
-        {invalid && <Txt variant="error">{t.invalidPhone}</Txt>}
-        {send.isError && <Txt variant="error">{t.sendFailed}</Txt>}
-        <Button title={t.send} loading={send.isPending} onPress={submitPhone} />
+      <Sheet
+        title={t.title}
+        footer={<Button title={t.send} loading={send.isPending} onPress={submitPhone} />}
+      >
+        <Txt className="text-text-muted">{t.body}</Txt>
+        <View className="gap-sm">
+          <Field
+            label={t.phone}
+            placeholder={t.phonePlaceholder}
+            value={input}
+            onChangeText={setInput}
+            keyboardType="phone-pad"
+            autoComplete="tel"
+            textContentType="telephoneNumber"
+            autoFocus
+          />
+          {invalid && <Txt variant="error">{t.invalidPhone}</Txt>}
+          {send.isError && <Txt variant="error">{t.sendFailed}</Txt>}
+        </View>
       </Sheet>
     );
   }
 
   return (
-    <Sheet title={strings.common.signIn}>
-      <Txt variant="title">{t.codeTitle}</Txt>
-      <Txt variant="muted">{api.isSample ? t.sampleCode(SAMPLE_CODE) : t.codeBody(phone)}</Txt>
-      <Field
-        label={t.code}
-        value={code}
-        onChangeText={(text) => setCode(text.replace(/\D/g, ''))}
-        keyboardType="number-pad"
-        autoComplete="one-time-code"
-        textContentType="oneTimeCode"
-        maxLength={6}
-        autoFocus
-      />
-      {verify.isError && <Txt variant="error">{t.verifyFailed}</Txt>}
-      <Button
-        title={t.verify}
-        disabled={code.length !== 6}
-        loading={verify.isPending}
-        onPress={() => verify.mutate(undefined)}
-      />
-      <Button
-        title={t.change}
-        kind="plain"
-        onPress={() => {
-          setPhone(null);
-          setCode('');
-          verify.reset();
-        }}
-      />
+    <Sheet title={t.codeTitle}>
+      <Animated.View entering={FadeInRight.duration(240)} style={{ gap: 24 }}>
+        <Txt className="text-text-muted">
+          {api.isSample ? t.sampleCode(SAMPLE_CODE) : t.codeBody(phone)}
+        </Txt>
+        <CodeInput value={code} onChange={enterCode} failed={verify.isError} />
+        {verify.isError && <Txt variant="error">{t.verifyFailed}</Txt>}
+        {verify.isPending ? (
+          <ActivityIndicator />
+        ) : (
+          <Button
+            title={t.change}
+            kind="plain"
+            onPress={() => {
+              setPhone(null);
+              setCode('');
+              verify.reset();
+            }}
+          />
+        )}
+      </Animated.View>
     </Sheet>
   );
 }

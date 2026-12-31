@@ -1,45 +1,32 @@
-import Ionicons from '@expo/vector-icons/Ionicons';
-import { Tabs } from 'expo-router';
-import type { ComponentProps } from 'react';
-import { useWindowDimensions } from 'react-native';
+import { NativeTabs } from 'expo-router/native-tabs';
 
 import { strings } from '@/strings/en';
-import { colors, fonts, layout } from '@/theme/tokens';
+import { colors, fonts } from '@/theme/tokens';
 
-type IconName = ComponentProps<typeof Ionicons>['name'];
-
-const tabs: { name: string; title: string; icon: IconName }[] = [
-  { name: 'index', title: strings.tabs.home, icon: 'search-outline' },
-  { name: 'saved', title: strings.tabs.saved, icon: 'heart-outline' },
-  { name: 'requests', title: strings.tabs.requests, icon: 'calendar-outline' },
-  { name: 'profile', title: strings.tabs.profile, icon: 'person-outline' },
-];
-
+/** The phone's own tab bar: Liquid Glass on iOS 26, Material on Android. */
 export default function TabLayout() {
-  const { width } = useWindowDimensions();
-
   return (
-    <Tabs
-      screenOptions={{
-        headerShown: false,
-        tabBarPosition: width >= layout.tabletBreakpoint ? 'left' : 'bottom',
-        tabBarActiveTintColor: colors.primary,
-        tabBarInactiveTintColor: colors['text-muted'],
-        tabBarLabelStyle: { fontFamily: fonts.semibold },
-      }}
+    <NativeTabs
+      minimizeBehavior="onScrollDown"
+      tintColor={colors.primary}
+      labelStyle={{ fontFamily: fonts.semibold, fontSize: 11 }}
     >
-      {tabs.map(({ name, title, icon }) => (
-        <Tabs.Screen
-          key={name}
-          name={name}
-          options={{
-            title,
-            tabBarIcon: ({ color, size }) => (
-              <Ionicons name={icon} color={color as string} size={size} />
-            ),
-          }}
-        />
-      ))}
-    </Tabs>
+      <NativeTabs.Trigger name="index">
+        <NativeTabs.Trigger.Label>{strings.tabs.home}</NativeTabs.Trigger.Label>
+        <NativeTabs.Trigger.Icon sf="magnifyingglass" md="search" />
+      </NativeTabs.Trigger>
+      <NativeTabs.Trigger name="saved">
+        <NativeTabs.Trigger.Label>{strings.tabs.saved}</NativeTabs.Trigger.Label>
+        <NativeTabs.Trigger.Icon sf={{ default: 'heart', selected: 'heart.fill' }} md="favorite" />
+      </NativeTabs.Trigger>
+      <NativeTabs.Trigger name="requests">
+        <NativeTabs.Trigger.Label>{strings.tabs.requests}</NativeTabs.Trigger.Label>
+        <NativeTabs.Trigger.Icon sf="calendar" md="calendar_month" />
+      </NativeTabs.Trigger>
+      <NativeTabs.Trigger name="profile">
+        <NativeTabs.Trigger.Label>{strings.tabs.profile}</NativeTabs.Trigger.Label>
+        <NativeTabs.Trigger.Icon sf={{ default: 'person', selected: 'person.fill' }} md="person" />
+      </NativeTabs.Trigger>
+    </NativeTabs>
   );
 }

@@ -1,10 +1,15 @@
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
-import { Alert, Pressable, View } from 'react-native';
+import { useState } from 'react';
+import { Alert, View } from 'react-native';
+import Animated, { FadeInDown, LinearTransition } from 'react-native-reanimated';
+import { toast } from 'sonner-native';
 
+import { PressableScale } from '@/components/pressable-scale';
 import { Screen } from '@/components/screen';
+import { Showcase } from '@/components/showcase';
 import { SignedOut } from '@/components/signed-out';
-import { Button, ErrorMessage, Loading, Message, Txt } from '@/components/ui';
+import { Button, ErrorMessage, Loading, Segmented, Txt } from '@/components/ui';
 import { useAuth } from '@/context/auth';
 import { api } from '@/data/api';
 import type { MaloRequest, RequestStatus } from '@/data/types';
@@ -12,8 +17,10 @@ import { useAction, useRequests } from '@/hooks/queries';
 import { formatDate } from '@/lib/dates';
 import { formatMoney } from '@/lib/pricing';
 import { strings } from '@/strings/en';
+import { colors, shadows } from '@/theme/tokens';
 
 const t = strings.requests;
+const OPEN: RequestStatus[] = ['pending', 'accepted', 'rescheduled'];
 
 const statusStyle: Record<RequestStatus, [box: string, text: string]> = {
   pending: ['bg-warning-soft', 'text-warning'],
@@ -24,12 +31,31 @@ const statusStyle: Record<RequestStatus, [box: string, text: string]> = {
   completed: ['bg-success-soft', 'text-success'],
 };
 
-const OPEN: RequestStatus[] = ['pending', 'accepted', 'rescheduled'];
+/** Sent, host replies, confirmed. */
+function Progress({ status }: { status: RequestStatus }) {
+  const reached = status === 'accepted' ? 3 : status === 'rescheduled' ? 2 : 1;
+  return (
+    <View className="flex-row gap-[6px]">
+      {t.steps.map((step, i) => (
+        <View key={step} className="flex-1 gap-[7px]">
+          <View className={`h-[5px] rounded-full ${i < reached ? 'bg-primary' : 'bg-border'}`} />
+          <Txt variant="caption" className={i < reached ? 'text-text' : 'text-text-muted'}>
+            {step}
+          </Txt>
+        </View>
+      ))}
+    </View>
+  );
+}
 
 function RequestCard({ request }: { request: MaloRequest }) {
-  const cancel = useAction(() => api.cancelRequest(request.id));
+  const cancel = useAction(async () => {
+    await api.cancelRequest(request.id);
+    toast(t.cancelled);
+  });
   const [box, text] = statusStyle[request.status];
   const booking = request.kind === 'booking';
+  const open = OPEN.includes(request.status);
 
   const confirmCancel = () =>
     Alert.alert(t.cancelTitle, undefined, [
@@ -38,10 +64,11 @@ function RequestCard({ request }: { request: MaloRequest }) {
     ]);
 
   return (
-    <View className="gap-md rounded-lg border border-border p-md">
-      <Pressable
+    <View style={{ boxShadow: shadows.card }} className="rounded-lg bg-background">
+      <PressableScale
         accessibilityRole="button"
-        className="flex-row gap-md active:opacity-70"
+        accessibilityLabel={request.listingTitle}
+        scaleTo={0.98}
         onPress={() =>
           router.push({
             pathname: '/listing/[id]',
@@ -51,43 +78,74 @@ function RequestCard({ request }: { request: MaloRequest }) {
       >
         <Image
           source={request.photo}
-          style={{ width: 76, height: 76, borderRadius: 12 }}
+          style={{
+            width: '100%',
+            height: 168,
+            borderTopLeftRadius: 24,
+            borderTopRightRadius: 24,
+            backgroundColor: colors.surface,
+          }}
           contentFit="cover"
+          transition={220}
         />
-        <View className="flex-1 gap-[2px]">
-          <Txt variant="caption">
-            {booking ? t.booking : t.viewing} · {request.reference}
-          </Txt>
-          <Txt variant="strong" numberOfLines={1}>
-            {request.listingTitle}
-          </Txt>
-          <Txt variant="muted">
-            {request.kind === 'booking'
-              ? `${formatDate(request.checkIn)} – ${formatDate(request.checkOut)}`
-              : `${formatDate(request.date)}, ${strings.request.times[request.time].toLowerCase()}`}
-          </Txt>
-          {request.kind === 'booking' && (
-            <Txt variant="label">{formatMoney(request.quotedTotal)}</Txt>
-          )}
-        </View>
-      </Pressable>
-      <View className="min-h-[36px] flex-row items-center justify-between">
-        <View className={`rounded-full px-sm py-xs ${box}`}>
+        <View className={`absolute left-[14px] top-[14px] rounded-full px-[13px] py-[6px] ${box}`}>
           <Txt variant="caption" className={text}>
             {t.status[request.status]}
           </Txt>
         </View>
-        {OPEN.includes(request.status) && (
+        <View className="gap-[3px] px-[18px] pt-[16px]">
+          <Txt variant="caption">
+            {booking ? t.booking : t.viewing} {request.reference}
+          </Txt>
+          <Txt variant="subtitle" accessibilityRole="text" numberOfLines={1}>
+            {request.listingTitle}
+          </Txt>
+          <Txt variant="muted">
+            {request.kind === 'booking'
+              ? `${formatDate(request.checkIn)} – ${formatDate(request.checkOut)} · ${formatMoney(request.quotedTotal)}`
+              : `${formatDate(request.date)}, ${strings.request.times[request.time].toLowerCase()}`}
+          </Txt>
+        </View>
+      </PressableScale>
+      <View className="gap-sm px-[18px] pb-[10px] pt-[18px]">
+        {open && <Progress status={request.status} />}
+        {cancel.isError && <Txt variant="error">{strings.common.errorBody}</Txt>}
+        {open && (
           <Button
             title={t.cancel}
             kind="danger"
-            className="px-sm"
             loading={cancel.isPending}
             onPress={confirmCancel}
           />
         )}
       </View>
-      {cancel.isError && <Txt variant="error">{strings.common.errorBody}</Txt>}
+    </View>
+  );
+}
+
+function RequestList({ requests }: { requests: MaloRequest[] }) {
+  const [tab, setTab] = useState<'open' | 'past'>('open');
+  const shown = requests.filter((item) => OPEN.includes(item.status) === (tab === 'open'));
+  return (
+    <View className="gap-lg">
+      <Segmented
+        value={tab}
+        onChange={setTab}
+        options={[
+          { value: 'open', label: t.open },
+          { value: 'past', label: t.past },
+        ]}
+      />
+      {shown.length === 0 && <Txt variant="muted">{tab === 'open' ? t.noOpen : t.noPast}</Txt>}
+      {shown.map((request, i) => (
+        <Animated.View
+          key={request.id}
+          entering={FadeInDown.delay(i * 60)}
+          layout={LinearTransition}
+        >
+          <RequestCard request={request} />
+        </Animated.View>
+      ))}
     </View>
   );
 }
@@ -99,19 +157,19 @@ export default function RequestsScreen() {
   return (
     <Screen title={t.title}>
       {!userId ? (
-        <SignedOut icon="calendar-outline" title={t.emptyTitle} body={t.signedOut} />
+        <SignedOut title={t.signedOutTitle} body={t.signedOut} />
       ) : isPending ? (
         <Loading />
       ) : isError ? (
         <ErrorMessage onRetry={refetch} />
       ) : data.length === 0 ? (
-        <Message icon="calendar-outline" title={t.emptyTitle} body={t.emptyBody} />
+        <Showcase
+          title={t.emptyTitle}
+          body={t.emptyBody}
+          action={{ title: strings.saved.browse, onPress: () => router.navigate('/') }}
+        />
       ) : (
-        <View className="gap-md">
-          {data.map((request) => (
-            <RequestCard key={request.id} request={request} />
-          ))}
-        </View>
+        <RequestList requests={data} />
       )}
     </Screen>
   );

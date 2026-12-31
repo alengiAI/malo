@@ -5,6 +5,19 @@ export const formatMoney = (amount: number) =>
     .toString()
     .replace(/\B(?=(\d{3})+(?!\d))/g, ',')}`;
 
+/** Short form for map pins: 65k, 2.2m. */
+export function shortMoney(amount: number) {
+  const trim = (value: number) => value.toFixed(1).replace(/\.0$/, '');
+  return amount >= 1_000_000 ? `${trim(amount / 1_000_000)}m` : `${trim(amount / 1000)}k`;
+}
+
+/** How much cheaper a longer stay is per night, as a whole percentage. */
+export function longStaySaving(p: Pricing, unit: 'weekly' | 'monthly') {
+  const total = p[unit];
+  if (!p.nightly || !total) return 0;
+  return Math.max(0, Math.round((1 - total / (unit === 'weekly' ? 7 : 30) / p.nightly) * 100));
+}
+
 /**
  * Estimate shown before sending a request. The server works out the real total:
  * keep this in step with stay_total() in the first database migration.

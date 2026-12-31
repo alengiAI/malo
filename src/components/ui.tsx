@@ -1,24 +1,33 @@
-import Ionicons from '@expo/vector-icons/Ionicons';
-import type { ComponentProps, ReactNode } from 'react';
+import { GlassView, isLiquidGlassAvailable } from 'expo-glass-effect';
+import { useEffect, useState, type ReactNode } from 'react';
 import {
   ActivityIndicator,
-  Pressable,
   Text,
   TextInput,
   View,
   type TextInputProps,
   type TextProps,
+  type ViewStyle,
 } from 'react-native';
+import Animated, {
+  useAnimatedStyle,
+  useSharedValue,
+  withRepeat,
+  withSpring,
+  withTiming,
+} from 'react-native-reanimated';
 
+import { haptics } from '@/lib/haptics';
 import { strings } from '@/strings/en';
-import { colors, statusColors } from '@/theme/tokens';
+import { colors, shadows, statusColors } from '@/theme/tokens';
 
-export type IconName = ComponentProps<typeof Ionicons>['name'];
+import { Icon, type IconName } from './icon';
+import { PressableScale } from './pressable-scale';
 
 const variants = {
-  display: { type: 'font-bold text-display', color: 'text-text' },
-  title: { type: 'font-bold text-title', color: 'text-text' },
-  subtitle: { type: 'font-bold text-subtitle', color: 'text-text' },
+  display: { type: 'font-heading text-display', color: 'text-text' },
+  title: { type: 'font-heading text-title', color: 'text-text' },
+  subtitle: { type: 'font-heading text-subtitle', color: 'text-text' },
   strong: { type: 'font-semibold text-body', color: 'text-text' },
   body: { type: 'font-regular text-body', color: 'text-text' },
   muted: { type: 'font-regular text-label', color: 'text-text-muted' },
@@ -41,6 +50,7 @@ export function Txt({ variant = 'body', className = '', ...props }: TxtProps) {
   return (
     <Text
       accessibilityRole={heading ? 'header' : undefined}
+      maxFontSizeMultiplier={1.4}
       className={`${type} ${COLOR_CLASS.test(className) ? '' : color} ${className}`}
       {...props}
     />
@@ -48,11 +58,11 @@ export function Txt({ variant = 'body', className = '', ...props }: TxtProps) {
 }
 
 const buttons = {
-  primary: { box: 'bg-primary active:bg-primary-dark', text: 'text-on-primary' },
-  secondary: { box: 'bg-primary-soft active:opacity-70', text: 'text-primary' },
-  outline: { box: 'border border-border bg-background active:bg-surface', text: 'text-text' },
-  plain: { box: 'active:opacity-60', text: 'text-text-muted' },
-  danger: { box: 'active:opacity-60', text: 'text-danger' },
+  primary: { box: 'bg-primary', text: 'text-on-primary', tint: colors['on-primary'] },
+  ink: { box: 'bg-ink', text: 'text-on-primary', tint: colors['on-primary'] },
+  outline: { box: 'bg-surface', text: 'text-text', tint: colors.text },
+  plain: { box: '', text: 'text-text-muted', tint: colors['text-muted'] },
+  danger: { box: '', text: 'text-danger', tint: statusColors.danger.text },
 };
 
 type ButtonProps = {
@@ -74,27 +84,37 @@ export function Button({
   disabled = false,
   className = '',
 }: ButtonProps) {
-  const style = buttons[kind];
-  const off = disabled || loading;
-  const tint = kind === 'primary' ? colors['on-primary'] : colors.primary;
+  const { box, text, tint } = buttons[kind];
   return (
-    <Pressable
+    <PressableScale
       accessibilityRole="button"
       accessibilityLabel={title}
-      accessibilityState={{ disabled: off, busy: loading }}
-      disabled={off}
-      onPress={onPress}
-      className={`min-h-[50px] flex-row items-center justify-center gap-sm rounded-md px-lg ${style.box} ${off ? 'opacity-50' : ''} ${className}`}
+      accessibilityState={{ disabled: disabled || loading, busy: loading }}
+      disabled={disabled || loading}
+      onPress={() => {
+        haptics.tap();
+        onPress();
+      }}
+      className={`h-[56px] flex-row items-center justify-center gap-sm rounded-full px-lg ${disabled ? 'bg-border' : box} ${className}`}
     >
       {loading ? (
         <ActivityIndicator color={tint} />
       ) : (
-        icon && <Ionicons name={icon} size={18} color={kind === 'outline' ? colors.text : tint} />
+        <>
+          {icon && (
+            <Icon
+              name={icon}
+              size={20}
+              color={disabled ? colors['text-muted'] : tint}
+              weight="bold"
+            />
+          )}
+          <Txt variant="strong" numberOfLines={1} className={disabled ? 'text-text-muted' : text}>
+            {title}
+          </Txt>
+        </>
       )}
-      <Txt variant="strong" className={style.text}>
-        {title}
-      </Txt>
-    </Pressable>
+    </PressableScale>
   );
 }
 
@@ -102,17 +122,20 @@ type ChipProps = { label: string; selected: boolean; onPress: () => void };
 
 export function Chip({ label, selected, onPress }: ChipProps) {
   return (
-    <Pressable
+    <PressableScale
       accessibilityRole="button"
+      accessibilityLabel={label}
       accessibilityState={{ selected }}
-      onPress={onPress}
-      hitSlop={4}
-      className={`min-h-[40px] justify-center rounded-full border px-md ${selected ? 'border-primary bg-primary' : 'border-border bg-background'}`}
+      onPress={() => {
+        haptics.select();
+        onPress();
+      }}
+      className={`h-[44px] justify-center rounded-full px-[18px] ${selected ? 'bg-ink' : 'bg-surface'}`}
     >
       <Txt variant="label" className={selected ? 'text-on-primary' : 'text-text'}>
         {label}
       </Txt>
-    </Pressable>
+    </PressableScale>
   );
 }
 
@@ -121,76 +144,195 @@ type IconButtonProps = {
   label: string;
   onPress: () => void;
   color?: string;
+  filled?: boolean;
   disabled?: boolean;
+  /** Glass sits on photos and maps, flat sits on a plain page. */
+  look?: 'glass' | 'flat';
 };
 
-/** Round button that stays readable on top of a photo. */
-export function IconButton({ icon, label, onPress, color, disabled }: IconButtonProps) {
+const circle: ViewStyle = {
+  width: 44,
+  height: 44,
+  borderRadius: 22,
+  alignItems: 'center',
+  justifyContent: 'center',
+};
+const hasGlass = isLiquidGlassAvailable();
+
+export function IconButton({
+  icon,
+  label,
+  onPress,
+  color = colors.text,
+  filled = false,
+  disabled = false,
+  look = 'flat',
+}: IconButtonProps) {
+  const glyph = <Icon name={icon} size={21} color={color} weight={filled ? 'fill' : 'bold'} />;
   return (
-    <Pressable
+    <PressableScale
       accessibilityRole="button"
       accessibilityLabel={label}
       accessibilityState={{ disabled }}
       disabled={disabled}
-      onPress={onPress}
-      hitSlop={6}
-      className={`h-[40px] w-[40px] items-center justify-center rounded-full bg-background ${disabled ? 'opacity-40' : 'active:opacity-70'}`}
+      onPress={() => {
+        haptics.tap();
+        onPress();
+      }}
+      hitSlop={4}
+      scaleTo={0.88}
+      style={disabled ? { opacity: 0.35 } : undefined}
     >
-      <Ionicons name={icon} size={21} color={color ?? colors.text} />
-    </Pressable>
+      {look === 'glass' && hasGlass ? (
+        <GlassView style={circle} glassEffectStyle="regular" tintColor="rgba(255,255,255,0.55)">
+          {glyph}
+        </GlassView>
+      ) : (
+        <View
+          style={[
+            circle,
+            look === 'glass'
+              ? { backgroundColor: colors.background, boxShadow: shadows.card }
+              : { backgroundColor: colors.surface },
+          ]}
+        >
+          {glyph}
+        </View>
+      )}
+    </PressableScale>
+  );
+}
+
+type SegmentedProps<T extends string | number> = {
+  options: { value: T; label: string; icon?: IconName }[];
+  value: T;
+  onChange: (value: T) => void;
+};
+
+/** A row of choices with a thumb that slides to the selected one. */
+export function Segmented<T extends string | number>({
+  options,
+  value,
+  onChange,
+}: SegmentedProps<T>) {
+  const [width, setWidth] = useState(0);
+  const step = width / options.length;
+  const index = Math.max(
+    0,
+    options.findIndex((option) => option.value === value),
+  );
+  const thumb = useAnimatedStyle(() => ({
+    transform: [
+      { translateX: withSpring(index * step, { damping: 22, stiffness: 260, mass: 0.7 }) },
+    ],
+  }));
+
+  return (
+    <View className="rounded-full bg-surface p-[4px]">
+      <View className="flex-row" onLayout={(event) => setWidth(event.nativeEvent.layout.width)}>
+        {width > 0 && (
+          <Animated.View
+            style={[
+              {
+                position: 'absolute',
+                width: step,
+                height: '100%',
+                borderRadius: 999,
+                backgroundColor: colors.background,
+                boxShadow: shadows.card,
+              },
+              thumb,
+            ]}
+          />
+        )}
+        {options.map((option) => {
+          const selected = option.value === value;
+          return (
+            <PressableScale
+              key={option.value}
+              accessibilityRole="button"
+              accessibilityLabel={option.label}
+              accessibilityState={{ selected }}
+              onPress={() => {
+                haptics.select();
+                onChange(option.value);
+              }}
+              className="h-[44px] flex-1 flex-row items-center justify-center gap-sm"
+            >
+              {option.icon && (
+                <Icon
+                  name={option.icon}
+                  size={19}
+                  weight={selected ? 'fill' : 'regular'}
+                  color={selected ? colors.text : colors['text-muted']}
+                />
+              )}
+              <Txt variant="label" className={selected ? 'text-text' : 'text-text-muted'}>
+                {option.label}
+              </Txt>
+            </PressableScale>
+          );
+        })}
+      </View>
+    </View>
   );
 }
 
 export function Field({ label, ...props }: TextInputProps & { label: string }) {
   return (
-    <View className="gap-xs">
+    <View className="gap-sm">
       <Txt variant="label">{label}</Txt>
       <TextInput
         accessibilityLabel={label}
         placeholderTextColor={colors['text-muted']}
-        className="min-h-[52px] rounded-md border border-border bg-background px-md font-regular text-[16px] text-text focus:border-primary"
+        selectionColor={colors.primary}
+        className="h-[60px] rounded-md border-2 border-surface bg-surface px-md font-medium text-[18px] text-text focus:border-ink focus:bg-background"
         {...props}
       />
     </View>
   );
 }
 
-type MessageProps = { icon: IconName; title: string; body?: string; children?: ReactNode };
-
-/** Empty, error and signed-out states. */
-export function Message({ icon, title, body, children }: MessageProps) {
+/** Grey shape that breathes while the real content loads. */
+export function Skeleton({ style }: { style: ViewStyle }) {
+  const opacity = useSharedValue(1);
+  useEffect(() => {
+    opacity.set(withRepeat(withTiming(0.45, { duration: 750 }), -1, true));
+  }, [opacity]);
+  const animated = useAnimatedStyle(() => ({ opacity: opacity.get() }));
   return (
-    <View className="items-center gap-sm px-lg py-2xl">
-      <View className="mb-sm h-[72px] w-[72px] items-center justify-center rounded-full bg-primary-soft">
-        <Ionicons name={icon} size={32} color={colors.primary} />
-      </View>
-      <Txt variant="subtitle" className="text-center">
-        {title}
-      </Txt>
-      {body && (
-        <Txt variant="muted" className="text-center">
-          {body}
-        </Txt>
-      )}
-      {children && <View className="mt-md self-stretch">{children}</View>}
-    </View>
-  );
-}
-
-export function ErrorMessage({ onRetry }: { onRetry: () => void }) {
-  return (
-    <Message
-      icon="cloud-offline-outline"
-      title={strings.common.errorTitle}
-      body={strings.common.errorBody}
-    >
-      <Button title={strings.common.retry} kind="secondary" onPress={onRetry} />
-    </Message>
+    <Animated.View
+      style={[{ backgroundColor: colors.border, borderRadius: 12 }, style, animated]}
+    />
   );
 }
 
 export const Loading = () => (
-  <View className="items-center py-2xl">
-    <ActivityIndicator size="large" color={colors.primary} />
+  <View accessibilityLabel={strings.common.loading} className="gap-md">
+    <Skeleton style={{ height: 180, borderRadius: 24 }} />
+    <Skeleton style={{ height: 22, width: '70%' }} />
+    <Skeleton style={{ height: 18, width: '45%' }} />
   </View>
+);
+
+type MessageProps = { icon: IconName; title: string; body?: string; children?: ReactNode };
+
+/** Errors and empty results. Aligned left, like the rest of the page. */
+export function Message({ icon, title, body, children }: MessageProps) {
+  return (
+    <View className="gap-sm py-xl">
+      <Icon name={icon} size={44} weight="duotone" />
+      <Txt variant="subtitle" className="mt-sm">
+        {title}
+      </Txt>
+      {body && <Txt variant="muted">{body}</Txt>}
+      {children && <View className="mt-md flex-row">{children}</View>}
+    </View>
+  );
+}
+
+export const ErrorMessage = ({ onRetry }: { onRetry: () => void }) => (
+  <Message icon="offline" title={strings.common.errorTitle} body={strings.common.errorBody}>
+    <Button title={strings.common.retry} kind="ink" onPress={onRetry} />
+  </Message>
 );

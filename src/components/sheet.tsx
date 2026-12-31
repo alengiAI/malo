@@ -7,7 +7,7 @@ import { strings } from '@/strings/en';
 
 import { IconButton, Txt } from './ui';
 
-type SheetProps = { title: string; children: ReactNode; footer?: ReactNode };
+type SheetProps = { title?: string; children: ReactNode; footer?: ReactNode };
 
 export const goBack = () => (router.canGoBack() ? router.back() : router.replace('/'));
 
@@ -23,18 +23,21 @@ export function Sheet({ title, children, footer }: SheetProps) {
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         keyboardVerticalOffset={60}
       >
-        <View className="flex-row items-center justify-between border-b border-border px-md py-sm">
-          <Txt variant="subtitle">{title}</Txt>
+        <View className="flex-row items-center justify-between px-[20px] pb-sm pt-[20px]">
+          <Txt variant="title" className="flex-1">
+            {title}
+          </Txt>
           <IconButton icon="close" label={strings.common.close} onPress={goBack} />
         </View>
         <ScrollView
-          contentContainerClassName="items-center p-md pb-xl"
+          contentContainerClassName="items-center px-[20px] pt-md pb-xl"
           keyboardShouldPersistTaps="handled"
+          showsVerticalScrollIndicator={false}
         >
-          <View className="w-full max-w-content gap-lg">{children}</View>
+          <View className="w-full max-w-content gap-xl">{children}</View>
         </ScrollView>
         {footer && (
-          <View className="items-center border-t border-border bg-background p-md">
+          <View className="items-center bg-background px-[20px] pb-sm pt-md">
             <View className="w-full max-w-content">{footer}</View>
           </View>
         )}

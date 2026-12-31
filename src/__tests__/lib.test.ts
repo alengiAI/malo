@@ -2,7 +2,7 @@ import { defaultFilters, filterListings } from '@/data/filter-listings';
 import { sampleListings } from '@/data/sample-listings';
 import type { Pricing } from '@/data/types';
 import { addDays, monthGrid, nightsBetween, shiftMonth, todayInMalawi } from '@/lib/dates';
-import { normalizePhone } from '@/lib/phone';
+import { displayPhone, normalizePhone } from '@/lib/phone';
 import { formatMoney, moveInTotal, stayTotal } from '@/lib/pricing';
 
 // The same prices and totals as supabase/tests/access.test.mjs, so the two stay in step.
@@ -67,4 +67,8 @@ test('filters listings by mode, price and checks', () => {
     'sample-7',
   );
   expect(find({ area: 'area-3' })).toEqual([]);
+});
+
+test('phone numbers are spaced for reading', () => {
+  expect(displayPhone('+265991234567')).toBe('+265 991 23 45 67');
 });

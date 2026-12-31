@@ -8,11 +8,13 @@ export const colors = {
   'primary-dark': '#1A36A8',
   'primary-soft': '#E9EEFF',
   accent: '#FFB224',
+  /** Selected controls and map prices. Blue is kept for the one main action on a screen. */
+  ink: '#0E1220',
   background: '#FFFFFF',
-  surface: '#F5F6FA',
-  border: '#E3E6EF',
-  text: '#12172B',
-  'text-muted': '#5A6178',
+  surface: '#F3F4F7',
+  border: '#E6E8EE',
+  text: '#0E1220',
+  'text-muted': '#5C6274',
   'on-primary': '#FFFFFF',
   heart: '#E5304F',
 } as const;
@@ -28,23 +30,29 @@ export const statusColors = {
 
 export const spacing = { xs: 4, sm: 8, md: 16, lg: 24, xl: 32, '2xl': 48 } as const;
 
-export const radii = { sm: 6, md: 12, lg: 20, full: 9999 } as const;
+export const radii = { sm: 10, md: 16, lg: 24, xl: 32, full: 9999 } as const;
 
-/** Plus Jakarta Sans. Each weight is its own family so Android renders it correctly. */
+/** Bricolage Grotesque for headings and prices, Figtree for everything else. */
 export const fonts = {
-  regular: 'PlusJakartaSans_400Regular',
-  medium: 'PlusJakartaSans_500Medium',
-  semibold: 'PlusJakartaSans_600SemiBold',
-  bold: 'PlusJakartaSans_700Bold',
+  heading: 'BricolageGrotesque_700Bold',
+  regular: 'Figtree_400Regular',
+  medium: 'Figtree_500Medium',
+  semibold: 'Figtree_600SemiBold',
+  bold: 'Figtree_700Bold',
 } as const;
 
 export const typography = {
-  caption: { fontSize: 13, lineHeight: 18 },
-  label: { fontSize: 14, lineHeight: 20 },
-  body: { fontSize: 16, lineHeight: 24 },
-  subtitle: { fontSize: 18, lineHeight: 26 },
-  title: { fontSize: 24, lineHeight: 32 },
-  display: { fontSize: 30, lineHeight: 38 },
+  caption: { fontSize: 13, lineHeight: 18, letterSpacing: 0 },
+  label: { fontSize: 15, lineHeight: 21, letterSpacing: 0 },
+  body: { fontSize: 16, lineHeight: 25, letterSpacing: 0 },
+  subtitle: { fontSize: 21, lineHeight: 26, letterSpacing: -0.4 },
+  title: { fontSize: 29, lineHeight: 34, letterSpacing: -0.8 },
+  display: { fontSize: 38, lineHeight: 42, letterSpacing: -1.4 },
+} as const;
+
+export const shadows = {
+  card: '0px 1px 2px rgba(14,18,32,0.06), 0px 8px 24px rgba(14,18,32,0.10)',
+  floating: '0px 2px 6px rgba(14,18,32,0.16), 0px 12px 32px rgba(14,18,32,0.22)',
 } as const;
 
 export const layout = {

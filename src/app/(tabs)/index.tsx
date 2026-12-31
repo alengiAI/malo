@@ -1,181 +1,378 @@
-import Ionicons from '@expo/vector-icons/Ionicons';
+import { Image } from 'expo-image';
+import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
-import {
-  FlatList,
-  Pressable,
-  RefreshControl,
-  ScrollView,
-  useWindowDimensions,
-  View,
-} from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { useState } from 'react';
+import { RefreshControl, ScrollView, useWindowDimensions, View } from 'react-native';
+import Animated, {
+  FadeIn,
+  FadeInDown,
+  useAnimatedScrollHandler,
+  useAnimatedStyle,
+  useSharedValue,
+  withSpring,
+} from 'react-native-reanimated';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { ListingCard } from '@/components/listing-card';
-import { Button, Chip, ErrorMessage, Loading, Message, Txt } from '@/components/ui';
+import { CollapsingBar } from '@/components/collapsing-bar';
+import { Icon, isIcon, type IconName } from '@/components/icon';
+import { FeatureCard, ListingCard } from '@/components/listing-card';
+import { PressableScale } from '@/components/pressable-scale';
+import { TAB_SPACE } from '@/components/screen';
+import { Button, ErrorMessage, Message, Segmented, Skeleton, Txt } from '@/components/ui';
 import { useFilters } from '@/context/filters';
 import { api } from '@/data/api';
 import { countFilters, defaultFilters } from '@/data/filter-listings';
-import { areaName, areas } from '@/data/reference';
-import type { SearchMode } from '@/data/types';
+import { areaName, propertyTypes } from '@/data/reference';
+import type { Filters, Listing, SearchMode } from '@/data/types';
 import { useListings } from '@/hooks/queries';
+import { haptics } from '@/lib/haptics';
+import { formatMoney } from '@/lib/pricing';
 import { strings } from '@/strings/en';
-import { colors, layout } from '@/theme/tokens';
+import { colors, layout, shadows } from '@/theme/tokens';
 
-const MODES: { mode: SearchMode; icon: 'bed-outline' | 'key-outline' }[] = [
-  { mode: 'stay', icon: 'bed-outline' },
-  { mode: 'rent', icon: 'key-outline' },
-];
+const t = strings.home;
+const GUTTER = 20;
+const TYPE_WIDTH = 92;
+/** Level 3 means the team went there in person. */
+const VISITED = 3;
 
-function ModeSwitch() {
-  const { filters, setFilters } = useFilters();
-  return (
-    <View className="flex-row rounded-full bg-surface p-xs">
-      {MODES.map(({ mode, icon }) => {
-        const selected = filters.mode === mode;
-        return (
-          <Pressable
-            key={mode}
-            accessibilityRole="button"
-            accessibilityLabel={strings.modes[mode]}
-            accessibilityState={{ selected }}
-            // A nightly price limit means nothing for monthly rent, so it is dropped.
-            onPress={() => !selected && setFilters({ ...filters, mode, maxPrice: null })}
-            className={`min-h-[44px] flex-1 flex-row items-center justify-center gap-sm rounded-full ${selected ? 'bg-primary' : ''}`}
-          >
-            <Ionicons
-              name={icon}
-              size={18}
-              color={selected ? colors['on-primary'] : colors['text-muted']}
-            />
-            <Txt variant="strong" className={selected ? 'text-on-primary' : 'text-text-muted'}>
-              {strings.modes[mode]}
-            </Txt>
-          </Pressable>
-        );
-      })}
-    </View>
-  );
+function searchSummary(filters: Filters) {
+  return [
+    filters.maxPrice === null ? t.anyPrice : strings.filters.upTo(formatMoney(filters.maxPrice)),
+    filters.minBedrooms === 0 ? t.anySize : `${filters.minBedrooms}+ ${strings.filters.beds}`,
+  ].join(' · ');
 }
 
-function SearchBar() {
-  const { filters } = useFilters();
+function SearchBar({ filters }: { filters: Filters }) {
   const count = countFilters(filters);
   return (
-    <Pressable
+    <PressableScale
       accessibilityRole="button"
-      accessibilityLabel={strings.filters.title}
+      accessibilityLabel={t.search}
       onPress={() => router.push('/filters')}
-      className="min-h-[56px] flex-row items-center gap-sm rounded-full border border-border bg-background pl-md pr-sm active:bg-surface"
+      scaleTo={0.98}
+      style={{ boxShadow: shadows.card }}
+      className="h-[68px] flex-row items-center gap-[14px] rounded-full bg-background pl-[22px] pr-[10px]"
     >
-      <Ionicons name="search" size={20} color={colors.primary} />
-      <Txt variant="label" className="flex-1" numberOfLines={1}>
-        {filters.area ? areaName(filters.area) : strings.home.searchTitle[filters.mode]}
-      </Txt>
-      <View className="h-[40px] flex-row items-center gap-xs rounded-full bg-primary-soft px-sm">
-        <Ionicons name="options-outline" size={20} color={colors.primary} />
-        {count > 0 && (
-          <Txt variant="label" className="text-primary">
+      <Icon name="search" size={24} weight="bold" />
+      <View className="flex-1">
+        <Txt variant="strong" numberOfLines={1}>
+          {filters.area ? areaName(filters.area) : t.anywhere}
+        </Txt>
+        <Txt variant="caption" numberOfLines={1}>
+          {searchSummary(filters)}
+        </Txt>
+      </View>
+      <View className="h-[48px] w-[48px] items-center justify-center rounded-full bg-ink">
+        {count > 0 ? (
+          <Txt variant="label" className="text-on-primary">
             {count}
           </Txt>
+        ) : (
+          <Icon name="filters" size={21} weight="bold" color="#FFF" />
         )}
       </View>
-    </Pressable>
+    </PressableScale>
   );
 }
 
-function AreaChips() {
-  const { filters, setFilters } = useFilters();
+function TypeRail({
+  value,
+  onChange,
+}: {
+  value: string | null;
+  onChange: (v: string | null) => void;
+}) {
+  const items: { id: string | null; icon: IconName; label: string }[] = [
+    { id: null, icon: 'all', label: t.allTypes },
+    ...propertyTypes.map((id) => ({
+      id,
+      icon: isIcon(id) ? id : ('home' as const),
+      label: strings.propertyTypes[id],
+    })),
+  ];
+  const index = items.findIndex((item) => item.id === value);
+  const line = useAnimatedStyle(() => ({
+    transform: [{ translateX: withSpring(index * TYPE_WIDTH, { damping: 20, stiffness: 220 }) }],
+  }));
   return (
     <ScrollView
       horizontal
       showsHorizontalScrollIndicator={false}
-      className="-mx-md"
-      contentContainerClassName="gap-sm px-md"
+      style={{ marginHorizontal: -GUTTER }}
+      contentContainerStyle={{ paddingHorizontal: GUTTER - 12 }}
     >
-      <Chip
-        label={strings.home.allAreas}
-        selected={filters.area === null}
-        onPress={() => setFilters({ ...filters, area: null })}
+      {items.map(({ id, icon, label }) => {
+        const selected = id === value;
+        return (
+          <PressableScale
+            key={label}
+            accessibilityRole="button"
+            accessibilityLabel={label}
+            accessibilityState={{ selected }}
+            onPress={() => {
+              haptics.select();
+              onChange(id);
+            }}
+            style={{ width: TYPE_WIDTH }}
+            className="items-center gap-[7px] pb-[14px]"
+          >
+            <Icon
+              name={icon}
+              size={30}
+              weight="duotone"
+              color={selected ? colors.text : colors['text-muted']}
+            />
+            <Txt variant="caption" className={selected ? 'text-text' : 'text-text-muted'}>
+              {label}
+            </Txt>
+          </PressableScale>
+        );
+      })}
+      <Animated.View
+        style={[
+          {
+            position: 'absolute',
+            bottom: 0,
+            left: GUTTER - 12 + TYPE_WIDTH / 2 - 14,
+            width: 28,
+            height: 3,
+            borderRadius: 2,
+            backgroundColor: colors.ink,
+          },
+          line,
+        ]}
       />
-      {areas.map((area) => (
-        <Chip
-          key={area}
-          label={areaName(area)}
-          selected={filters.area === area}
-          onPress={() => setFilters({ ...filters, area })}
-        />
-      ))}
     </ScrollView>
   );
 }
 
+function Featured({ listings, mode }: { listings: Listing[]; mode: SearchMode }) {
+  const { width } = useWindowDimensions();
+  const card = Math.min(width - GUTTER * 2 - 36, 380);
+  return (
+    <View className="gap-md">
+      <View className="gap-[2px]">
+        <Txt variant="subtitle">{t.featured}</Txt>
+        <Txt variant="muted">{t.featuredBody}</Txt>
+      </View>
+      <ScrollView
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        decelerationRate="fast"
+        snapToInterval={card + 14}
+        style={{ marginHorizontal: -GUTTER }}
+        contentContainerStyle={{ paddingHorizontal: GUTTER, gap: 14 }}
+      >
+        {listings.map((listing) => (
+          <FeatureCard key={listing.id} listing={listing} mode={mode} width={card} />
+        ))}
+      </ScrollView>
+    </View>
+  );
+}
+
+function Areas({ listings, onPick }: { listings: Listing[]; onPick: (area: string) => void }) {
+  const groups = new Map<string, Listing[]>();
+  for (const item of listings) groups.set(item.area, [...(groups.get(item.area) ?? []), item]);
+  return (
+    <View className="gap-md">
+      <Txt variant="subtitle">{t.byArea}</Txt>
+      <ScrollView
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        style={{ marginHorizontal: -GUTTER }}
+        contentContainerStyle={{ paddingHorizontal: GUTTER, gap: 12 }}
+      >
+        {[...groups].map(([area, items]) => (
+          <PressableScale
+            key={area}
+            accessibilityRole="button"
+            accessibilityLabel={`${areaName(area)}, ${t.results(items.length)}`}
+            onPress={() => {
+              haptics.select();
+              onPick(area);
+            }}
+            className="h-[178px] w-[138px] overflow-hidden rounded-lg bg-surface"
+          >
+            <Image
+              source={items[0].photos[1] ?? items[0].photos[0]}
+              style={{ width: '100%', height: '100%' }}
+              contentFit="cover"
+              transition={220}
+            />
+            <LinearGradient
+              colors={['transparent', 'rgba(8,10,20,0.78)']}
+              locations={[0.4, 1]}
+              style={{ position: 'absolute', inset: 0 }}
+            />
+            <View className="absolute bottom-[14px] left-[14px]">
+              <Txt variant="subtitle" accessibilityRole="text" className="text-on-primary">
+                {areaName(area)}
+              </Txt>
+              <Txt variant="caption" className="text-on-primary">
+                {t.results(items.length)}
+              </Txt>
+            </View>
+          </PressableScale>
+        ))}
+      </ScrollView>
+    </View>
+  );
+}
+
+const CardSkeleton = () => (
+  <View accessibilityLabel={strings.common.loading} className="gap-[14px]">
+    <Skeleton style={{ height: 330, borderRadius: 24 }} />
+    <Skeleton style={{ height: 20, width: '72%' }} />
+    <Skeleton style={{ height: 16, width: '50%' }} />
+  </View>
+);
+
 export default function ExploreScreen() {
   const { filters, setFilters } = useFilters();
-  const { data, isPending, isError, isRefetching, refetch } = useListings(filters);
-  const columns = useWindowDimensions().width >= layout.tabletBreakpoint ? 2 : 1;
+  const { data, isPending, isError, refetch } = useListings(filters);
+  const [refreshing, setRefreshing] = useState(false);
+  const insets = useSafeAreaInsets();
+  const scrollY = useSharedValue(0);
+  const onScroll = useAnimatedScrollHandler((event) => scrollY.set(event.contentOffset.y));
+
+  const { mode } = filters;
+  const listings = data ?? [];
+  const browsing = !filters.area && countFilters(filters) === 0;
+  const visited = listings.filter((item) => item.verificationLevel >= VISITED);
+
+  async function refresh() {
+    setRefreshing(true);
+    await refetch();
+    setRefreshing(false);
+  }
+
+  const header = (
+    <View className="gap-lg pb-lg">
+      <Animated.View key={mode} entering={FadeIn.duration(260)}>
+        <Txt variant="display" className="text-[46px] leading-[47px]">
+          {t.title[mode]}
+        </Txt>
+      </Animated.View>
+      <Segmented
+        value={mode}
+        // Prices per night and per month are not comparable, so the limit does not carry over.
+        onChange={(next) => setFilters({ ...filters, mode: next, maxPrice: null })}
+        options={[
+          { value: 'stay', label: strings.modes.stay, icon: 'bed' },
+          { value: 'rent', label: strings.modes.rent, icon: 'key' },
+        ]}
+      />
+      <SearchBar filters={filters} />
+      <TypeRail
+        value={filters.propertyType}
+        onChange={(propertyType) => setFilters({ ...filters, propertyType })}
+      />
+      {browsing && visited.length > 0 && <Featured listings={visited} mode={mode} />}
+      {browsing && listings.length > 0 && (
+        <View className="pt-sm">
+          <Areas listings={listings} onPick={(area) => setFilters({ ...filters, area })} />
+        </View>
+      )}
+      {listings.length > 0 && (
+        <View className="gap-[2px] pt-sm">
+          <Txt variant="subtitle">{browsing ? t.everything[mode] : t.results(listings.length)}</Txt>
+          {api.isSample && <Txt variant="muted">{strings.sampleNotice}</Txt>}
+        </View>
+      )}
+    </View>
+  );
 
   return (
-    <SafeAreaView edges={['top', 'left', 'right']} style={{ flex: 1 }}>
-      <FlatList
-        key={columns}
-        numColumns={columns}
-        data={isError ? [] : data}
-        keyExtractor={(listing) => listing.id}
-        renderItem={({ item }) => (
-          <View style={{ flex: 1 / columns }}>
-            <ListingCard listing={item} mode={filters.mode} />
-          </View>
+    <View className="flex-1 bg-background">
+      <Animated.FlatList
+        data={listings}
+        keyExtractor={(item) => item.id}
+        renderItem={({ item, index }) => (
+          <Animated.View
+            entering={FadeInDown.delay(Math.min(index, 4) * 60)
+              .springify()
+              .damping(18)}
+          >
+            <ListingCard listing={item} mode={mode} />
+          </Animated.View>
         )}
-        contentContainerClassName="gap-lg p-md pb-2xl"
-        columnWrapperClassName={columns > 1 ? 'gap-md' : undefined}
-        initialNumToRender={3}
-        refreshControl={
-          <RefreshControl
-            refreshing={isRefetching}
-            onRefresh={() => void refetch()}
-            tintColor={colors.primary}
-            colors={[colors.primary]}
-          />
-        }
-        ListHeaderComponent={
-          <View className="gap-md">
-            <Txt variant="display">{strings.home.title}</Txt>
-            <ModeSwitch />
-            <SearchBar />
-            <AreaChips />
-            {api.isSample && (
-              <View className="flex-row items-center gap-sm rounded-md bg-warning-soft px-md py-sm">
-                <Ionicons name="information-circle-outline" size={18} color={colors.text} />
-                <Txt variant="caption" className="flex-1 text-warning">
-                  {strings.sampleNotice}
-                </Txt>
-              </View>
-            )}
-            {data && !isError && data.length > 0 && (
-              <Txt variant="label">{strings.home.results(data.length)}</Txt>
-            )}
-          </View>
-        }
+        ItemSeparatorComponent={() => <View style={{ height: 34 }} />}
+        ListHeaderComponent={header}
         ListEmptyComponent={
-          isError ? (
+          isPending ? (
+            <CardSkeleton />
+          ) : isError ? (
             <ErrorMessage onRetry={refetch} />
-          ) : isPending ? (
-            <Loading />
           ) : (
-            <Message
-              icon="search-outline"
-              title={strings.home.emptyTitle}
-              body={strings.home.emptyBody}
-            >
+            <Message icon="search" title={t.emptyTitle} body={t.emptyBody}>
               <Button
-                title={strings.home.clear}
-                kind="secondary"
-                onPress={() => setFilters({ ...defaultFilters, mode: filters.mode })}
+                title={t.clear}
+                kind="ink"
+                onPress={() => setFilters({ ...defaultFilters, mode })}
               />
             </Message>
           )
         }
+        onScroll={onScroll}
+        scrollEventThrottle={16}
+        contentInsetAdjustmentBehavior="never"
+        showsVerticalScrollIndicator={false}
+        refreshControl={
+          <RefreshControl
+            refreshing={refreshing}
+            onRefresh={refresh}
+            progressViewOffset={insets.top}
+          />
+        }
+        contentContainerStyle={{
+          paddingTop: insets.top + 20,
+          paddingHorizontal: GUTTER,
+          paddingBottom: TAB_SPACE + 50,
+          width: '100%',
+          maxWidth: layout.maxContentWidth,
+          alignSelf: 'center',
+        }}
       />
-    </SafeAreaView>
+      <CollapsingBar scrollY={scrollY} from={190} to={240}>
+        <PressableScale
+          accessibilityRole="button"
+          accessibilityLabel={t.search}
+          onPress={() => router.push('/filters')}
+          className="h-[42px] w-full max-w-content flex-row items-center gap-sm rounded-full bg-background px-md"
+          style={{ boxShadow: shadows.card }}
+        >
+          <Icon name="search" size={18} weight="bold" />
+          <Txt variant="label" numberOfLines={1} className="flex-1">
+            {filters.area ? areaName(filters.area) : t.anywhere}
+          </Txt>
+          <Txt variant="caption">{strings.modes[mode]}</Txt>
+        </PressableScale>
+      </CollapsingBar>
+      {listings.length > 0 && (
+        <View
+          pointerEvents="box-none"
+          style={{ bottom: insets.bottom + 14 }}
+          className="absolute w-full items-center"
+        >
+          <PressableScale
+            accessibilityRole="button"
+            accessibilityLabel={t.showMap}
+            onPress={() => {
+              haptics.tap();
+              router.push('/map');
+            }}
+            style={{ boxShadow: shadows.floating }}
+            className="h-[48px] flex-row items-center gap-sm rounded-full bg-ink pl-[18px] pr-[22px]"
+          >
+            <Icon name="map" size={20} weight="fill" color="#FFF" />
+            <Txt variant="label" className="text-on-primary">
+              {t.showMap}
+            </Txt>
+          </PressableScale>
+        </View>
+      )}
+    </View>
   );
 }

@@ -1,62 +1,51 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Switch, View } from 'react-native';
 
+import { Icon, isIcon } from '@/components/icon';
+import { PressableScale } from '@/components/pressable-scale';
+import { PriceCurve } from '@/components/price-curve';
 import { goBack, Sheet } from '@/components/sheet';
-import { Button, Chip, Txt } from '@/components/ui';
+import { Button, Chip, Segmented, Txt } from '@/components/ui';
 import { useFilters } from '@/context/filters';
 import { defaultFilters } from '@/data/filter-listings';
 import { areaName, areas, propertyTypes } from '@/data/reference';
-import { formatMoney } from '@/lib/pricing';
+import { useListings } from '@/hooks/queries';
+import { haptics } from '@/lib/haptics';
+import { headlinePrice } from '@/lib/pricing';
 import { strings } from '@/strings/en';
 import { colors } from '@/theme/tokens';
 
-const PRICES = {
-  stay: [50000, 75000, 100000, 200000],
-  rent: [100000, 250000, 500000, 1000000, 2500000],
-};
+const t = strings.filters;
 
-type Option<T> = { value: T; label: string };
-
-function Options<T>(props: {
-  title: string;
-  options: Option<T>[];
-  value: T;
-  onChange: (value: T) => void;
-}) {
-  return (
-    <View className="gap-sm">
-      <Txt variant="strong">{props.title}</Txt>
-      <View className="flex-row flex-wrap gap-sm">
-        {props.options.map(({ value, label }) => (
-          <Chip
-            key={label}
-            label={label}
-            selected={props.value === value}
-            onPress={() => props.onChange(value)}
-          />
-        ))}
-      </View>
-    </View>
-  );
-}
+const Group = ({ title, children }: { title: string; children: ReactNode }) => (
+  <View className="gap-md">
+    <Txt variant="subtitle">{title}</Txt>
+    {children}
+  </View>
+);
 
 export default function FiltersScreen() {
   const { filters, setFilters } = useFilters();
   const [draft, setDraft] = useState(filters);
-  const { any } = strings.filters;
+  const { data: matches } = useListings(draft);
+  const { data: everything } = useListings({ ...defaultFilters, mode: draft.mode });
+  const prices = (everything ?? []).flatMap(
+    (listing) => headlinePrice(listing.pricing, draft.mode)?.amount ?? [],
+  );
 
   return (
     <Sheet
-      title={strings.filters.title}
+      title={strings.home.filters}
       footer={
         <View className="flex-row gap-sm">
           <Button
-            title={strings.filters.clear}
+            title={t.clear}
             kind="outline"
             onPress={() => setDraft({ ...defaultFilters, mode: draft.mode })}
           />
           <Button
-            title={strings.filters.show}
+            title={t.show(matches?.length ?? 0)}
+            disabled={!matches?.length}
             className="flex-1"
             onPress={() => {
               setFilters(draft);
@@ -66,55 +55,75 @@ export default function FiltersScreen() {
         </View>
       }
     >
-      <Options
-        title={strings.filters.area}
-        options={[
-          { value: null, label: strings.home.allAreas },
-          ...areas.map((area) => ({ value: area as string | null, label: areaName(area) })),
-        ]}
-        value={draft.area}
-        onChange={(area) => setDraft({ ...draft, area })}
-      />
-      <Options
-        title={strings.filters.maxPrice[draft.mode]}
-        options={[
-          { value: null, label: any },
-          ...PRICES[draft.mode].map((price) => ({
-            value: price as number | null,
-            label: strings.filters.upTo(formatMoney(price)),
-          })),
-        ]}
-        value={draft.maxPrice}
-        onChange={(maxPrice) => setDraft({ ...draft, maxPrice })}
-      />
-      <Options
-        title={strings.filters.bedrooms}
-        options={[0, 1, 2, 3, 4].map((count) => ({
-          value: count,
-          label: count === 0 ? any : `${count}+`,
-        }))}
-        value={draft.minBedrooms}
-        onChange={(minBedrooms) => setDraft({ ...draft, minBedrooms })}
-      />
-      <Options
-        title={strings.filters.type}
-        options={[
-          { value: null, label: any },
-          ...propertyTypes.map((type) => ({
-            value: type as string | null,
-            label: strings.propertyTypes[type],
-          })),
-        ]}
-        value={draft.propertyType}
-        onChange={(propertyType) => setDraft({ ...draft, propertyType })}
-      />
+      {prices.length > 1 && (
+        <Group title={t.maxPrice[draft.mode]}>
+          <PriceCurve
+            prices={prices}
+            value={draft.maxPrice}
+            onChange={(maxPrice) => setDraft((now) => ({ ...now, maxPrice }))}
+          />
+        </Group>
+      )}
+      <Group title={t.type}>
+        <View className="flex-row flex-wrap gap-[10px]">
+          {propertyTypes.map((type) => {
+            const selected = draft.propertyType === type;
+            return (
+              <PressableScale
+                key={type}
+                accessibilityRole="button"
+                accessibilityLabel={strings.propertyTypes[type]}
+                accessibilityState={{ selected }}
+                onPress={() => {
+                  haptics.select();
+                  setDraft({ ...draft, propertyType: selected ? null : type });
+                }}
+                className={`h-[96px] w-[31%] justify-between rounded-md p-[14px] ${selected ? 'bg-ink' : 'bg-surface'}`}
+              >
+                <Icon
+                  name={isIcon(type) ? type : 'home'}
+                  size={28}
+                  weight="duotone"
+                  color={selected ? '#FFFFFF' : colors.text}
+                />
+                <Txt variant="caption" className={selected ? 'text-on-primary' : 'text-text'}>
+                  {strings.propertyTypes[type]}
+                </Txt>
+              </PressableScale>
+            );
+          })}
+        </View>
+      </Group>
+      <Group title={t.bedrooms}>
+        <Segmented
+          value={draft.minBedrooms}
+          onChange={(minBedrooms) => setDraft({ ...draft, minBedrooms })}
+          options={[0, 1, 2, 3, 4].map((count) => ({
+            value: count,
+            label: count === 0 ? t.any : `${count}+`,
+          }))}
+        />
+      </Group>
+      <Group title={t.area}>
+        <View className="flex-row flex-wrap gap-sm">
+          {areas.map((area) => (
+            <Chip
+              key={area}
+              label={areaName(area)}
+              selected={draft.area === area}
+              onPress={() => setDraft({ ...draft, area: draft.area === area ? null : area })}
+            />
+          ))}
+        </View>
+      </Group>
       <View className="flex-row items-center gap-md">
+        <Icon name="verified" size={30} weight="duotone" />
         <View className="flex-1">
-          <Txt variant="strong">{strings.filters.verified}</Txt>
-          <Txt variant="muted">{strings.filters.verifiedBody}</Txt>
+          <Txt variant="strong">{t.verified}</Txt>
+          <Txt variant="muted">{t.verifiedBody}</Txt>
         </View>
         <Switch
-          accessibilityLabel={strings.filters.verified}
+          accessibilityLabel={t.verified}
           value={draft.verifiedOnly}
           onValueChange={(verifiedOnly) => setDraft({ ...draft, verifiedOnly })}
           trackColor={{ true: colors.primary, false: colors.border }}

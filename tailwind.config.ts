@@ -34,9 +34,9 @@ export default {
       borderRadius: px(radii),
       maxWidth: { content: `${layout.maxContentWidth}px` },
       fontSize: Object.fromEntries(
-        Object.entries(typography).map(([name, { fontSize, lineHeight }]) => [
+        Object.entries(typography).map(([name, { fontSize, lineHeight, letterSpacing }]) => [
           name,
-          [`${fontSize}px`, `${lineHeight}px`],
+          [`${fontSize}px`, { lineHeight: `${lineHeight}px`, letterSpacing: `${letterSpacing}px` }],
         ]),
       ),
     },

@@ -1,80 +1,122 @@
-import Ionicons from '@expo/vector-icons/Ionicons';
 import { Image } from 'expo-image';
 import { useState } from 'react';
-import { Pressable, ScrollView, View } from 'react-native';
+import { Pressable, View } from 'react-native';
+import Animated, {
+  interpolate,
+  useAnimatedScrollHandler,
+  useAnimatedStyle,
+  useSharedValue,
+  type SharedValue,
+} from 'react-native-reanimated';
+import { scheduleOnRN } from 'react-native-worklets';
 
 import { strings } from '@/strings/en';
 import { colors } from '@/theme/tokens';
 
+import { Icon } from './icon';
 import { Txt } from './ui';
 
-type Props = { photos: string[]; aspectRatio: number; onPress?: () => void };
+function Dot({ index, page }: { index: number; page: SharedValue<number> }) {
+  const style = useAnimatedStyle(() => {
+    const distance = Math.min(1, Math.abs(page.get() - index));
+    return {
+      width: interpolate(distance, [0, 1], [18, 6]),
+      opacity: interpolate(distance, [0, 1], [1, 0.6]),
+    };
+  });
+  return <Animated.View style={[{ height: 6, borderRadius: 3, backgroundColor: '#FFF' }, style]} />;
+}
 
-export function PhotoCarousel({ photos, aspectRatio, onPress }: Props) {
-  const [width, setWidth] = useState(0);
+type Props = {
+  photos: string[];
+  /** Passed in, because measuring does not work while the page zooms open. */
+  width: number;
+  height: number;
+  onPress?: (index: number) => void;
+  onIndexChange?: (index: number) => void;
+  /** The listing page shows a counter instead of dots. */
+  dots?: boolean;
+};
+
+export function PhotoCarousel({
+  photos,
+  width,
+  height,
+  onPress,
+  onIndexChange,
+  dots = true,
+}: Props) {
   const [index, setIndex] = useState(0);
+  const page = useSharedValue(0);
+
+  function change(next: number) {
+    setIndex(next);
+    onIndexChange?.(next);
+  }
+
+  const onScroll = useAnimatedScrollHandler((event) => {
+    const before = Math.round(page.get());
+    page.set(event.contentOffset.x / width);
+    const after = Math.round(page.get());
+    if (after !== before) scheduleOnRN(change, after);
+  });
 
   if (photos.length === 0) {
     return (
-      <Pressable
-        onPress={onPress}
-        disabled={!onPress}
-        style={{ aspectRatio }}
-        className="w-full items-center justify-center gap-xs bg-surface"
-      >
-        <Ionicons name="image-outline" size={36} color={colors['text-muted']} />
+      <View style={{ height }} className="w-full items-center justify-center gap-sm bg-surface">
+        <Icon name="image" size={40} color={colors['text-muted']} weight="duotone" />
         <Txt variant="muted">{strings.listing.noPhoto}</Txt>
-      </Pressable>
+      </View>
     );
   }
 
   return (
-    <View
-      style={{ width: '100%', aspectRatio }}
-      className="bg-surface"
-      onLayout={(event) => setWidth(event.nativeEvent.layout.width)}
-    >
-      <ScrollView
+    <View style={{ width, height }} className="bg-surface">
+      <Animated.ScrollView
         horizontal
         pagingEnabled
+        nestedScrollEnabled
+        scrollEnabled={photos.length > 1}
         showsHorizontalScrollIndicator={false}
-        scrollEventThrottle={32}
-        onScroll={(event) =>
-          width > 0 && setIndex(Math.round(event.nativeEvent.contentOffset.x / width))
-        }
+        scrollEventThrottle={16}
+        onScroll={onScroll}
       >
-        {photos.map((url, i) => (
-          <Pressable
-            key={url}
-            onPress={onPress}
-            disabled={!onPress}
-            accessibilityRole="image"
-            accessibilityLabel={strings.listing.photo(i + 1, photos.length)}
-            style={{ width, height: width / aspectRatio }}
-          >
-            {/* Only load the photo on screen and the next one, to save mobile data. */}
-            {i <= index + 1 && (
-              <Image
-                source={url}
-                style={{ width: '100%', height: '100%' }}
-                contentFit="cover"
-                transition={150}
-                cachePolicy="disk"
-              />
-            )}
-          </Pressable>
-        ))}
-      </ScrollView>
-      {photos.length > 1 && (
+        {photos.map((url, i) => {
+          // Only load the photo on screen and the next one, to save mobile data.
+          const image = i <= index + 1 && (
+            <Image
+              source={url}
+              style={{ width, height }}
+              contentFit="cover"
+              transition={220}
+              cachePolicy="disk"
+              accessibilityLabel={strings.listing.photo(i + 1, photos.length)}
+            />
+          );
+          return onPress ? (
+            <Pressable
+              key={url}
+              accessibilityRole="imagebutton"
+              accessibilityLabel={strings.listing.photo(i + 1, photos.length)}
+              onPress={() => onPress(i)}
+              style={{ width, height }}
+            >
+              {image}
+            </Pressable>
+          ) : (
+            <View key={url} style={{ width, height }}>
+              {image}
+            </View>
+          );
+        })}
+      </Animated.ScrollView>
+      {dots && photos.length > 1 && (
         <View
           pointerEvents="none"
-          className="absolute bottom-sm w-full flex-row justify-center gap-xs"
+          className="absolute bottom-[14px] w-full flex-row justify-center gap-[5px]"
         >
           {photos.map((url, i) => (
-            <View
-              key={url}
-              className={`h-[7px] w-[7px] rounded-full ${i === index ? 'bg-background' : 'bg-background/50'}`}
-            />
+            <Dot key={url} index={i} page={page} />
           ))}
         </View>
       )}

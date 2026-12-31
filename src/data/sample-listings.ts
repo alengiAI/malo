@@ -1,7 +1,7 @@
 import type { Listing, Pricing } from './types';
 
 const photo = (id: string) =>
-  `https://images.unsplash.com/photo-${id}?w=900&q=60&auto=format&fit=crop`;
+  `https://images.unsplash.com/photo-${id}?w=1200&q=70&auto=format&fit=crop`;
 
 const price = (changes: Partial<Pricing>): Pricing => ({
   nightly: null,
