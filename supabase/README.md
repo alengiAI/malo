@@ -17,7 +17,7 @@ Do these steps once. The free plan is enough for building and testing.
 
    Never put a secret key in `.env`. Restart the app with `npm start`. The "Sample listings" notice disappears once it is connected.
 
-5. **Make yourself an admin.** Sign in to the app with your test number, then run this in **SQL Editor** with your own number:
+5. **Make yourself an admin.** Create an account in the app with your test number, then run this in **SQL Editor** with your own number:
 
    ```sql
    update public.profiles set role = 'admin' where phone = '265991234567';

@@ -1,4 +1,5 @@
 import { nightsBetween } from '@/lib/dates';
+import { codedError } from '@/lib/errors';
 import { stayTotal } from '@/lib/pricing';
 import { isDirectMatch } from '@/lib/swap';
 
@@ -23,6 +24,7 @@ export const SAMPLE_REPLY_MS = 6000;
 /** Keeps everything in memory, so the whole app can be tried without a backend. */
 export function createSampleApi(): MaloApi {
   let profile: Profile | null = null;
+  const passwords = new Map<string, string>();
   const saved = new Set<string>();
   let requests: MaloRequest[] = [];
   let myHome: SwapHome | null = null;
@@ -92,6 +94,18 @@ export function createSampleApi(): MaloApi {
 
   function changeProposal(id: string, change: (item: SwapProposal) => Partial<SwapProposal>) {
     proposals = proposals.map((item) => (item.id === id ? { ...item, ...change(item) } : item));
+  }
+
+  function enter(phone: string) {
+    profile = {
+      id: 'sample-user',
+      name: null,
+      phone,
+      preferredContact: 'whatsapp',
+      deletionRequested: false,
+      isAdmin: true,
+    };
+    notify();
   }
 
   return {
@@ -195,18 +209,23 @@ export function createSampleApi(): MaloApi {
       callback(profile?.id ?? null);
       return () => listeners.delete(callback);
     },
-    sendCode: async () => {},
+    signIn: async (phone, password) => {
+      if (passwords.get(phone) !== password) {
+        throw codedError('Invalid login credentials', 'invalid_credentials');
+      }
+      enter(phone);
+    },
+    sendCode: async (phone, purpose) => {
+      if (purpose === 'reset' && !passwords.has(phone)) {
+        throw codedError('Signups not allowed for otp', 'otp_disabled');
+      }
+    },
+    setPassword: async (password) => {
+      if (profile) passwords.set(profile.phone, password);
+    },
     verifyCode: async (phone, code) => {
-      if (code !== SAMPLE_CODE) throw new Error('Wrong code');
-      profile = {
-        id: 'sample-user',
-        name: null,
-        phone,
-        preferredContact: 'whatsapp',
-        deletionRequested: false,
-        isAdmin: true,
-      };
-      notify();
+      if (code !== SAMPLE_CODE) throw codedError('Wrong code', 'otp_expired');
+      enter(phone);
     },
     getProfile: async () => profile,
     updateProfile: async (changes) => {

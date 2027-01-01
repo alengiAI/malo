@@ -3,6 +3,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import { headlinePrice } from '@/lib/pricing';
 
 import { VERIFIED_LEVEL } from './filter-listings';
+import { codedError } from '@/lib/errors';
 import type {
   HomeToCheck,
   Listing,
@@ -66,8 +67,14 @@ export function toListing(row: Row): Listing {
   };
 }
 
-function check<T>({ data, error }: { data: T; error: { message: string } | null }): T {
-  if (error) throw new Error(error.message);
+function check<T>({
+  data,
+  error,
+}: {
+  data: T;
+  error: { message: string; code?: string } | null;
+}): T {
+  if (error) throw codedError(error.message, error.code);
   return data;
 }
 
@@ -453,12 +460,31 @@ export function createSupabaseApi(db: SupabaseClient): MaloApi {
       return () => data.subscription.unsubscribe();
     },
 
-    async sendCode(phone) {
-      check(await db.auth.signInWithOtp({ phone }));
+    async signIn(phone, password) {
+      const { error } = await db.auth.signInWithPassword({ phone, password });
+      if (error) throw codedError(error.message, error.code);
+    },
+
+    async sendCode(phone, purpose) {
+      // The password is not sent here. Supabase keeps the first password of an unfinished
+      // sign-up, so a stranger could choose the password for someone else's number. It is
+      // saved with setPassword() after the code has proved whose number it is.
+      check(
+        await db.auth.signInWithOtp({
+          phone,
+          options: { shouldCreateUser: purpose === 'create' },
+        }),
+      );
     },
 
     async verifyCode(phone, code) {
       check(await db.auth.verifyOtp({ phone, token: code, type: 'sms' }));
+    },
+
+    async setPassword(password) {
+      const { error } = await db.auth.updateUser({ password });
+      // Choosing the password they already had is fine.
+      if (error && error.code !== 'same_password') throw codedError(error.message, error.code);
     },
 
     async getProfile(): Promise<Profile | null> {

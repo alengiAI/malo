@@ -182,8 +182,12 @@ export type MaloApi = {
   closeReport(id: string): Promise<void>;
   /** Calls back with the signed-in user's id now and on every change. */
   onAuthChange(callback: (userId: string | null) => void): () => void;
-  sendCode(phone: string): Promise<void>;
+  signIn(phone: string, password: string): Promise<void>;
+  /** Codes are only for new accounts and forgotten passwords. */
+  sendCode(phone: string, purpose: 'create' | 'reset'): Promise<void>;
+  /** Signs the person in, so the password they chose can be saved next. */
   verifyCode(phone: string, code: string): Promise<void>;
+  setPassword(password: string): Promise<void>;
   getProfile(): Promise<Profile | null>;
   updateProfile(changes: { name: string; preferredContact: ContactMethod }): Promise<void>;
   requestDeletion(): Promise<void>;

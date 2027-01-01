@@ -337,6 +337,38 @@ export function Field({ label, ...props }: TextInputProps & { label: string }) {
   );
 }
 
+type PasswordProps = Pick<TextInputProps, 'value' | 'onChangeText'> & {
+  label: string;
+  /** Lets the phone offer to make up and remember a new password. */
+  isNew: boolean;
+};
+
+export function PasswordField({ isNew, ...props }: PasswordProps) {
+  const [shown, setShown] = useState(false);
+  return (
+    <View>
+      <Field
+        {...props}
+        secureTextEntry={!shown}
+        autoCapitalize="none"
+        autoCorrect={false}
+        autoComplete={isNew ? 'new-password' : 'current-password'}
+        textContentType={isNew ? 'newPassword' : 'password'}
+        // Supabase reads no more than 72 characters of a password.
+        maxLength={72}
+        style={{ paddingRight: 60 }}
+      />
+      <View className="absolute bottom-[8px] right-[8px]">
+        <IconButton
+          icon={shown ? 'hide' : 'show'}
+          label={shown ? strings.signIn.hidePassword : strings.signIn.showPassword}
+          onPress={() => setShown(!shown)}
+        />
+      </View>
+    </View>
+  );
+}
+
 /** Grey shape that breathes while the real content loads. */
 export function Skeleton({ style }: { style: ViewStyle }) {
   const opacity = useSharedValue(1);

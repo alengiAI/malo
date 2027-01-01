@@ -96,7 +96,7 @@ Do not combine the transactions. A short stay has dates, checkout, booking statu
 
 ### Guest/renter
 
-- Phone registration and OTP verification.
+- Phone number and password login. SMS codes only for new accounts and forgotten passwords.
 - Profile with name, phone, and preferred contact method.
 - Stay/Rent mode switch.
 - Search and filters.
@@ -185,7 +185,7 @@ House swaps are separate from bookings, because no rent or booking changes hands
 ## Technical direction
 
 - Mobile-first responsive web app or Android-first app, depending on the selected build environment.
-- Use a managed authentication service with phone OTP where available.
+- Use a managed authentication service with phone number and password, and SMS codes to confirm a number.
 - Use managed database and object storage for listing media.
 - Use server-side authorization for renter, host, and admin roles.
 - Store image URLs and thumbnails; compress uploads.

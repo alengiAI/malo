@@ -15,6 +15,8 @@ import { CoffeeIcon } from 'phosphor-react-native/src/icons/Coffee';
 import { CookingPotIcon } from 'phosphor-react-native/src/icons/CookingPot';
 import { DoorIcon } from 'phosphor-react-native/src/icons/Door';
 import { DropIcon } from 'phosphor-react-native/src/icons/Drop';
+import { EyeIcon } from 'phosphor-react-native/src/icons/Eye';
+import { EyeSlashIcon } from 'phosphor-react-native/src/icons/EyeSlash';
 import { FlagIcon } from 'phosphor-react-native/src/icons/Flag';
 import { HeartIcon } from 'phosphor-react-native/src/icons/Heart';
 import { HouseIcon } from 'phosphor-react-native/src/icons/House';
@@ -79,6 +81,8 @@ const icons = {
   offline: WifiSlashIcon,
   calendar: CalendarBlankIcon,
   key: KeyIcon,
+  show: EyeIcon,
+  hide: EyeSlashIcon,
   bed: BedIcon,
   bath: BathtubIcon,
   guests: UsersIcon,

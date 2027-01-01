@@ -9,6 +9,17 @@ import { strings } from '@/strings/en';
 const press = async (name: string | RegExp) =>
   fireEvent.press(await screen.findByRole('button', { name, disabled: false }));
 
+const type = async (label: string, text: string) =>
+  fireEvent.changeText(await screen.findByLabelText(label), text);
+
+async function createAccount() {
+  await press(strings.signIn.toCreate);
+  await type(strings.signIn.phone, '0991234567');
+  await type(strings.signIn.password, 'first-password');
+  await press(strings.signIn.submit.create);
+  await type(strings.signIn.code, SAMPLE_CODE);
+}
+
 afterEach(() => act(() => api.signOut()));
 
 test('opens on Explore and switches between Stay and Rent', async () => {
@@ -37,9 +48,7 @@ test('a renter signs in, requests a viewing and cancels it', async () => {
   await press(strings.request.send);
 
   // Not signed in yet, so the request waits while they do.
-  await fireEvent.changeText(await screen.findByLabelText(strings.signIn.phone), '0991234567');
-  await press(strings.signIn.send);
-  await fireEvent.changeText(await screen.findByLabelText(strings.signIn.code), SAMPLE_CODE);
+  await createAccount();
 
   await press(strings.request.send);
   expect(await screen.findByText(strings.request.sentTitle)).toBeOnTheScreen();
@@ -67,9 +76,7 @@ test('a resident lists a home, gets a matching proposal and agrees to swap', asy
   await press(strings.propertyTypes.house);
   await press(t.form.next);
 
-  await fireEvent.changeText(await screen.findByLabelText(strings.signIn.phone), '0991234567');
-  await press(strings.signIn.send);
-  await fireEvent.changeText(await screen.findByLabelText(strings.signIn.code), SAMPLE_CODE);
+  await createAccount();
 
   // The area and type chosen before signing in are still there.
   await press(t.form.next);
@@ -134,4 +141,54 @@ test('people who are not admins see neither the link nor the page', async () => 
   await act(() => router.navigate('/admin'));
   expect(await screen.findByText(strings.admin.notAllowed)).toBeOnTheScreen();
   spy.mockRestore();
+});
+
+test('codes are for new accounts and forgotten passwords, a password is for signing in', async () => {
+  const t = strings.signIn;
+  const sendCode = jest.spyOn(api, 'sendCode');
+  // The page behind the sheet has a button with the same name.
+  const submitSignIn = async () =>
+    fireEvent.press((await screen.findAllByRole('button', { name: t.submit.signIn })).at(-1)!);
+  await renderRouter('./src/app', { initialUrl: '/profile' });
+  await act(() => router.push('/sign-in'));
+
+  // A number nobody has used cannot sign in or reset a password.
+  await type(t.phone, '0888000111');
+  await type(t.password, 'whatever');
+  await submitSignIn();
+  expect(await screen.findByText(t.errors.invalid_credentials)).toBeOnTheScreen();
+  await press(t.forgot);
+  await type(t.newPassword, 'short');
+  await press(t.submit.reset);
+  expect(await screen.findByText(t.shortPassword)).toBeOnTheScreen();
+  await type(t.newPassword, 'long-enough');
+  await press(t.submit.reset);
+  expect(await screen.findByText(t.errors.otp_disabled)).toBeOnTheScreen();
+
+  await press(t.toSignIn);
+  await createAccount();
+  await press(strings.profile.signOut);
+
+  // Signing in again needs no code.
+  sendCode.mockClear();
+  await act(() => router.push('/sign-in'));
+  await type(t.phone, '0991234567');
+  await type(t.password, 'first-password');
+  await submitSignIn();
+  await press(strings.profile.signOut);
+  expect(sendCode).not.toHaveBeenCalled();
+
+  // When the new password cannot be saved, it can be tried again without another code.
+  jest.spyOn(api, 'setPassword').mockRejectedValueOnce(new Error('offline'));
+  await act(() => router.push('/sign-in'));
+  await press(t.forgot);
+  await type(t.phone, '0991234567');
+  await type(t.newPassword, 'second-password');
+  await press(t.submit.reset);
+  await type(t.code, SAMPLE_CODE);
+  expect(await screen.findByText(t.saveFailed)).toBeOnTheScreen();
+  await press(t.savePassword);
+  await press(strings.profile.signOut);
+  await expect(api.signIn('+265991234567', 'first-password')).rejects.toThrow();
+  await act(() => api.signIn('+265991234567', 'second-password'));
 });
