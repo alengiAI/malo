@@ -227,6 +227,12 @@ export function createSampleApi(): MaloApi {
       if (code !== SAMPLE_CODE) throw codedError('Wrong code', 'otp_expired');
       enter(phone);
     },
+    changePassword: async (current, next) => {
+      if (!profile || passwords.get(profile.phone) !== current) {
+        throw codedError('Invalid login credentials', 'invalid_credentials');
+      }
+      passwords.set(profile.phone, next);
+    },
     getProfile: async () => profile,
     updateProfile: async (changes) => {
       if (profile) profile = { ...profile, ...changes };

@@ -130,9 +130,11 @@ export const isIcon = (name: string): name is IconName => name in icons;
 
 type Props = { name: IconName; size?: number; color?: string; weight?: IconWeight };
 
-export function Icon({ name, size = 22, color = colors.text, weight = 'regular' }: Props) {
+export function Icon({ name, size = 22, color, weight = 'regular' }: Props) {
   const Glyph = icons[name];
+  // Two-tone icons are the illustrations of the app, so they carry its colour.
+  const tint = color ?? (weight === 'duotone' ? colors.primary : colors.text);
   return (
-    <Glyph size={size} color={color} weight={weight} duotoneColor={color} duotoneOpacity={0.18} />
+    <Glyph size={size} color={tint} weight={weight} duotoneColor={tint} duotoneOpacity={0.18} />
   );
 }

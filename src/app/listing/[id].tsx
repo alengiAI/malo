@@ -90,11 +90,11 @@ function MoveInCosts({ listing }: { listing: Listing }) {
             ? t.advanceMonths(months)
             : t.advance,
       amount: p.advanceRent || p.rent || 0,
-      color: colors.ink,
+      color: colors.primary,
     },
-    { label: t.deposit, amount: p.deposit, color: colors.primary },
+    { label: t.deposit, amount: p.deposit, color: '#8FA6FF' },
     { label: t.agentFee, amount: p.agentFee, color: colors.accent },
-    { label: t.viewingFee, amount: p.viewingFee, color: '#8FA6FF' },
+    { label: t.viewingFee, amount: p.viewingFee, color: '#CBD6FF' },
     { label: t.otherFees, amount: p.otherFees, color: '#B9BECC' },
   ].filter((part) => part.amount > 0);
   return (
@@ -258,7 +258,7 @@ function ListingPage({ listing, mode }: { listing: Listing; mode: SearchMode }) 
           {listing.photos.length > 1 && (
             <View
               pointerEvents="none"
-              className="absolute bottom-[48px] right-[20px] rounded-full bg-ink/70 px-[12px] py-[6px]"
+              className="absolute bottom-[48px] right-[20px] rounded-full bg-scrim/70 px-[12px] py-[6px]"
             >
               <Txt variant="caption" className="text-on-primary">
                 {t.counter(photo + 1, listing.photos.length)}

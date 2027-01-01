@@ -1,3 +1,4 @@
+import { useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { ActivityIndicator, View } from 'react-native';
 import Animated, { FadeInRight } from 'react-native-reanimated';
@@ -9,11 +10,11 @@ import { api } from '@/data/api';
 import { SAMPLE_CODE } from '@/data/sample-api';
 import { useAction } from '@/hooks/queries';
 import { errorCode } from '@/lib/errors';
+import { MIN_PASSWORD } from '@/lib/password';
 import { displayPhone, normalizePhone } from '@/lib/phone';
 import { strings } from '@/strings/en';
 
 const t = strings.signIn;
-const MIN_PASSWORD = 8;
 
 type Mode = 'signIn' | 'create' | 'reset';
 /** 'password' is only reached when the code was right but the password could not be saved. */
@@ -23,7 +24,8 @@ const messageFor = (error: unknown, fallback: string) =>
   t.errors[errorCode(error) ?? ''] ?? fallback;
 
 export default function SignInScreen() {
-  const [mode, setMode] = useState<Mode>('signIn');
+  const params = useLocalSearchParams<{ mode?: Mode }>();
+  const [mode, setMode] = useState<Mode>(params.mode ?? 'signIn');
   const [step, setStep] = useState<Step>('details');
   const [input, setInput] = useState('');
   const [password, setPassword] = useState('');

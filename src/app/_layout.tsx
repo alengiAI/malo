@@ -74,6 +74,8 @@ export default function RootLayout() {
                 <Stack.Screen name="swap/[id]" />
                 <Stack.Screen name="swap/edit" options={{ presentation: 'modal' }} />
                 <Stack.Screen name="swap/propose/[id]" options={{ presentation: 'modal' }} />
+                <Stack.Screen name="account/details" options={{ presentation: 'modal' }} />
+                <Stack.Screen name="account/password" options={{ presentation: 'modal' }} />
                 <Stack.Screen name="admin/index" options={{ presentation: 'modal' }} />
                 <Stack.Screen name="admin/swap/[id]" options={{ presentation: 'modal' }} />
                 <Stack.Screen name="sign-in" options={{ presentation: 'modal' }} />
@@ -83,7 +85,7 @@ export default function RootLayout() {
                 duration={1800}
                 icons={{ info: <Icon name="check" size={18} color={colors['on-primary']} /> }}
                 toastOptions={{
-                  style: { backgroundColor: colors.ink, borderRadius: 999 },
+                  style: { backgroundColor: colors.primary, borderRadius: 999 },
                   titleStyle: { color: colors['on-primary'], fontFamily: fonts.semibold },
                 }}
               />

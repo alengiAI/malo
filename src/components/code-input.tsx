@@ -42,7 +42,7 @@ export function CodeInput({ value, onChange, failed }: Props) {
               failed
                 ? 'border-danger bg-danger-soft'
                 : i === value.length
-                  ? 'border-ink bg-background'
+                  ? 'border-primary bg-background'
                   : 'border-surface bg-surface'
             }`}
           >

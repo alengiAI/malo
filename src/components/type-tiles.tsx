@@ -31,14 +31,14 @@ export function TypeTiles({ value, onPress, counts }: Props) {
               haptics.select();
               onPress(type);
             }}
-            className={`h-[96px] w-[31%] justify-between rounded-md p-[14px] ${selected ? 'bg-ink' : 'bg-surface'}`}
+            className={`h-[96px] w-[31%] justify-between rounded-md p-[14px] ${selected ? 'bg-primary' : 'bg-surface'}`}
           >
             <View className="flex-row items-start justify-between">
               <Icon
                 name={isIcon(type) ? type : 'home'}
                 size={28}
                 weight="duotone"
-                color={selected ? '#FFFFFF' : colors.text}
+                color={selected ? '#FFFFFF' : colors.primary}
               />
               {counts && (
                 <Txt variant="caption" className={selected ? 'text-on-primary' : 'text-text-muted'}>

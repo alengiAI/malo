@@ -191,7 +191,7 @@ function ViewingRequest({ listing }: { listing: Listing }) {
                   haptics.select();
                   setDate(day);
                 }}
-                className={`h-[104px] w-[74px] items-center justify-center rounded-lg ${selected ? 'bg-ink' : 'bg-surface'}`}
+                className={`h-[104px] w-[74px] items-center justify-center rounded-lg ${selected ? 'bg-primary' : 'bg-surface'}`}
               >
                 <Txt variant="caption" className={selected ? 'text-on-primary' : 'text-text-muted'}>
                   {weekday}
@@ -226,13 +226,13 @@ function ViewingRequest({ listing }: { listing: Listing }) {
                   haptics.select();
                   setTime(slot);
                 }}
-                className={`h-[104px] flex-1 justify-between rounded-lg p-[14px] ${selected ? 'bg-ink' : 'bg-surface'}`}
+                className={`h-[104px] flex-1 justify-between rounded-lg p-[14px] ${selected ? 'bg-primary' : 'bg-surface'}`}
               >
                 <Icon
                   name={slot}
                   size={30}
                   weight="duotone"
-                  color={selected ? '#FFFFFF' : colors.text}
+                  color={selected ? '#FFFFFF' : colors.primary}
                 />
                 <Txt variant="label" className={selected ? 'text-on-primary' : 'text-text'}>
                   {t.times[slot]}

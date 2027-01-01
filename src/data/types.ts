@@ -188,8 +188,10 @@ export type MaloApi = {
   /** Signs the person in, so the password they chose can be saved next. */
   verifyCode(phone: string, code: string): Promise<void>;
   setPassword(password: string): Promise<void>;
+  /** For someone already signed in. Refused when the current password is wrong. */
+  changePassword(current: string, next: string): Promise<void>;
   getProfile(): Promise<Profile | null>;
-  updateProfile(changes: { name: string; preferredContact: ContactMethod }): Promise<void>;
+  updateProfile(changes: { name?: string; preferredContact?: ContactMethod }): Promise<void>;
   requestDeletion(): Promise<void>;
   signOut(): Promise<void>;
 };

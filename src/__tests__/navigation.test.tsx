@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { Alert } from 'react-native';
-import { act, fireEvent, renderRouter, screen, within } from 'expo-router/testing-library';
+import { act, fireEvent, renderRouter, screen, waitFor, within } from 'expo-router/testing-library';
 
 import { api } from '@/data/api';
 import { SAMPLE_CODE } from '@/data/sample-api';
@@ -19,6 +19,12 @@ async function createAccount() {
   await press(strings.signIn.submit.create);
   await type(strings.signIn.code, SAMPLE_CODE);
 }
+
+/** Dialogs are drawn by the phone, so choose the last answer, which is the yes. */
+const sayYes = () =>
+  jest.spyOn(Alert, 'alert').mockImplementation((_title, _body, buttons) => {
+    buttons?.at(-1)?.onPress?.();
+  });
 
 afterEach(() => act(() => api.signOut()));
 
@@ -54,7 +60,8 @@ test('a renter signs in, requests a viewing and cancels it', async () => {
   expect(await screen.findByText(strings.request.sentTitle)).toBeOnTheScreen();
   await press(strings.request.seeRequests);
   expect(screen).toHavePathname('/requests');
-  expect(await screen.findByText(strings.requests.status.pending)).toBeOnTheScreen();
+  // Shown here, and as the next thing coming up on Profile.
+  expect(await screen.findAllByText(strings.requests.status.pending)).not.toHaveLength(0);
   expect((await api.getRequests())[0]).toMatchObject({ kind: 'viewing', time: 'morning' });
 });
 
@@ -66,10 +73,7 @@ test('a listing shows the full cost of moving in', async () => {
 
 test('a resident lists a home, gets a matching proposal and agrees to swap', async () => {
   const t = strings.swap;
-  // Dialogs are drawn by the phone, so choose the last answer, which is the yes.
-  jest.spyOn(Alert, 'alert').mockImplementation((_title, _body, buttons) => {
-    buttons?.at(-1)?.onPress?.();
-  });
+  sayYes();
   await renderRouter('./src/app', { initialUrl: '/swap' });
   await press(t.list);
   await press('Area 18');
@@ -136,7 +140,7 @@ test('people who are not admins see neither the link nor the page', async () => 
   const profile = (await api.getProfile())!;
   const spy = jest.spyOn(api, 'getProfile').mockResolvedValue({ ...profile, isAdmin: false });
   await renderRouter('./src/app', { initialUrl: '/profile' });
-  expect(await screen.findByLabelText(strings.profile.name)).toBeOnTheScreen();
+  expect(await screen.findByText(strings.profile.account)).toBeOnTheScreen();
   expect(screen.queryByText(strings.admin.open)).toBeNull();
   await act(() => router.navigate('/admin'));
   expect(await screen.findByText(strings.admin.notAllowed)).toBeOnTheScreen();
@@ -145,10 +149,13 @@ test('people who are not admins see neither the link nor the page', async () => 
 
 test('codes are for new accounts and forgotten passwords, a password is for signing in', async () => {
   const t = strings.signIn;
+  sayYes();
   const sendCode = jest.spyOn(api, 'sendCode');
   // The page behind the sheet has a button with the same name.
   const submitSignIn = async () =>
-    fireEvent.press((await screen.findAllByRole('button', { name: t.submit.signIn })).at(-1)!);
+    await fireEvent.press(
+      (await screen.findAllByRole('button', { name: t.submit.signIn })).at(-1)!,
+    );
   await renderRouter('./src/app', { initialUrl: '/profile' });
   await act(() => router.push('/sign-in'));
 
@@ -190,5 +197,31 @@ test('codes are for new accounts and forgotten passwords, a password is for sign
   await press(t.savePassword);
   await press(strings.profile.signOut);
   await expect(api.signIn('+265991234567', 'first-password')).rejects.toThrow();
+  await act(() => api.signIn('+265991234567', 'second-password'));
+});
+
+test('profile saves a contact choice at once, a new name, and a new password', async () => {
+  const t = strings.profile;
+  await signIn();
+  await act(() => api.setPassword('first-password'));
+  await renderRouter('./src/app', { initialUrl: '/profile' });
+  await press(t.contactMethods.call);
+  const call = { name: t.contactMethods.call, selected: true };
+  expect(await screen.findByRole('button', call)).toBeOnTheScreen();
+
+  await fireEvent.press((await screen.findAllByRole('button', { name: t.details }))[0]);
+  await type(t.name, ' Tadala Banda ');
+  await press(t.save);
+  expect(await screen.findByText('Tadala Banda')).toBeOnTheScreen();
+  expect(await api.getProfile()).toMatchObject({ name: 'Tadala Banda', preferredContact: 'call' });
+
+  await press(t.password);
+  await type(t.currentPassword, 'not-this-one');
+  await type(strings.signIn.newPassword, 'second-password');
+  await press(t.changePassword);
+  expect(await screen.findByText(t.wrongPassword)).toBeOnTheScreen();
+  await type(t.currentPassword, 'first-password');
+  await press(t.changePassword);
+  await waitFor(() => expect(screen).toHavePathname('/profile'));
   await act(() => api.signIn('+265991234567', 'second-password'));
 });

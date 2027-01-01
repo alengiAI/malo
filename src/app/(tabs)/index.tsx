@@ -63,7 +63,7 @@ function SearchBar({ filters }: { filters: Filters }) {
           {searchSummary(filters)}
         </Txt>
       </View>
-      <View className="h-[46px] w-[46px] items-center justify-center rounded-full bg-ink">
+      <View className="h-[46px] w-[46px] items-center justify-center rounded-full bg-primary">
         {count > 0 ? (
           <Txt variant="label" className="text-on-primary">
             {count}
@@ -121,9 +121,9 @@ function TypeRail({
               name={icon}
               size={30}
               weight="duotone"
-              color={selected ? colors.text : colors['text-muted']}
+              color={selected ? colors.primary : colors['text-muted']}
             />
-            <Txt variant="caption" className={selected ? 'text-text' : 'text-text-muted'}>
+            <Txt variant="caption" className={selected ? 'text-primary' : 'text-text-muted'}>
               {label}
             </Txt>
           </PressableScale>
@@ -138,7 +138,7 @@ function TypeRail({
             width: 28,
             height: 3,
             borderRadius: 2,
-            backgroundColor: colors.ink,
+            backgroundColor: colors.primary,
           },
           line,
         ]}
@@ -313,11 +313,7 @@ export default function ExploreScreen() {
             <Message icon="home" title={t.nothingYet} body={t.nothingYetBody} />
           ) : (
             <Message icon="search" title={t.emptyTitle} body={t.emptyBody}>
-              <Button
-                title={t.clear}
-                kind="ink"
-                onPress={() => setFilters({ ...defaultFilters, mode })}
-              />
+              <Button title={t.clear} onPress={() => setFilters({ ...defaultFilters, mode })} />
             </Message>
           )
         }
@@ -370,12 +366,10 @@ export default function ExploreScreen() {
               router.push('/map');
             }}
             style={{ boxShadow: shadows.floating }}
-            className="h-[48px] flex-row items-center gap-sm rounded-full bg-ink pl-[18px] pr-[22px]"
+            className="h-[48px] flex-row items-center gap-sm rounded-full bg-background pl-[18px] pr-[22px]"
           >
-            <Icon name="map" size={20} weight="fill" color="#FFF" />
-            <Txt variant="label" className="text-on-primary">
-              {t.showMap}
-            </Txt>
+            <Icon name="map" size={20} weight="fill" color={colors.primary} />
+            <Txt variant="label">{t.showMap}</Txt>
           </PressableScale>
         </View>
       )}

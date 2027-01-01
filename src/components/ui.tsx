@@ -59,7 +59,6 @@ export function Txt({ variant = 'body', className = '', ...props }: TxtProps) {
 
 const buttons = {
   primary: { box: 'bg-primary', text: 'text-on-primary', tint: colors['on-primary'] },
-  ink: { box: 'bg-ink', text: 'text-on-primary', tint: colors['on-primary'] },
   outline: { box: 'bg-surface', text: 'text-text', tint: colors.text },
   plain: { box: '', text: 'text-text-muted', tint: colors['text-muted'] },
   danger: { box: '', text: 'text-danger', tint: statusColors.danger.text },
@@ -130,7 +129,7 @@ export function Chip({ label, selected, onPress }: ChipProps) {
         haptics.select();
         onPress();
       }}
-      className={`h-[44px] justify-center rounded-full px-[18px] ${selected ? 'bg-ink' : 'bg-surface'}`}
+      className={`h-[44px] justify-center rounded-full px-[18px] ${selected ? 'bg-primary' : 'bg-surface'}`}
     >
       <Txt variant="label" className={selected ? 'text-on-primary' : 'text-text'}>
         {label}
@@ -268,7 +267,7 @@ export function Segmented<T extends string | number>({
                   name={option.icon}
                   size={compact ? 16 : 19}
                   weight={selected ? 'fill' : 'regular'}
-                  color={selected ? colors.text : colors['text-muted']}
+                  color={selected ? colors.primary : colors['text-muted']}
                 />
               )}
               <Txt variant="label" className={selected ? 'text-text' : 'text-text-muted'}>
@@ -330,7 +329,7 @@ export function Field({ label, ...props }: TextInputProps & { label: string }) {
         placeholderTextColor={colors['text-muted']}
         selectionColor={colors.primary}
         textAlignVertical={props.multiline ? 'top' : 'center'}
-        className={`rounded-md border-2 border-surface bg-surface px-md font-medium text-text focus:border-ink focus:bg-background ${props.multiline ? 'h-[132px] py-[14px] text-body' : 'h-[60px] text-[18px]'}`}
+        className={`rounded-md border-2 border-surface bg-surface px-md font-medium text-text focus:border-primary focus:bg-background ${props.multiline ? 'h-[132px] py-[14px] text-body' : 'h-[60px] text-[18px]'}`}
         {...props}
       />
     </View>
@@ -411,6 +410,6 @@ export function Message({ icon, title, body, children }: MessageProps) {
 
 export const ErrorMessage = ({ onRetry }: { onRetry: () => void }) => (
   <Message icon="offline" title={strings.common.errorTitle} body={strings.common.errorBody}>
-    <Button title={strings.common.retry} kind="ink" onPress={onRetry} />
+    <Button title={strings.common.retry} onPress={onRetry} />
   </Message>
 );

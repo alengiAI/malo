@@ -32,7 +32,7 @@ function PricePin({ label, selected }: { label: string; selected: boolean }) {
     <View className="p-[6px]">
       <View
         style={{ boxShadow: shadows.card }}
-        className={`h-[36px] justify-center rounded-full px-[13px] ${selected ? 'bg-ink' : 'bg-background'}`}
+        className={`h-[36px] justify-center rounded-full px-[13px] ${selected ? 'bg-primary' : 'bg-background'}`}
       >
         <Txt variant="label" className={selected ? 'text-on-primary' : 'text-text'}>
           {label}

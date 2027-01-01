@@ -22,7 +22,7 @@ type Side = Pick<SwapHome, 'area' | 'photos'>;
 
 function Half({ home, label, height }: { home: Side; label: string; height: number }) {
   return (
-    <View style={{ height }} className="flex-1 overflow-hidden rounded-lg bg-ink">
+    <View style={{ height }} className="flex-1 overflow-hidden rounded-lg bg-primary">
       {home.photos[0] ? (
         <Image
           source={home.photos[0]}

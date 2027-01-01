@@ -116,7 +116,7 @@ function SwapHomePage({ home }: { home: SwapHome }) {
           <View
             pointerEvents="none"
             style={{ top: hero - 78 }}
-            className="absolute right-[20px] rounded-full bg-ink/70 px-[12px] py-[6px]"
+            className="absolute right-[20px] rounded-full bg-scrim/70 px-[12px] py-[6px]"
           >
             <Txt variant="caption" className="text-on-primary">
               {strings.listing.counter(photo + 1, home.photos.length)}

@@ -90,7 +90,6 @@ function ReportCard({ report }: { report: Report }) {
         <View className="flex-1">
           <Button
             title={t.closeReport}
-            kind="ink"
             loading={close.isPending}
             onPress={() => close.mutate(undefined)}
           />

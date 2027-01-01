@@ -487,6 +487,16 @@ export function createSupabaseApi(db: SupabaseClient): MaloApi {
       if (error && error.code !== 'same_password') throw codedError(error.message, error.code);
     },
 
+    async changePassword(current, next) {
+      const { data } = await db.auth.getSession();
+      const phone = data.session?.user.phone ?? '';
+      // Signing in again is how the current password is checked, whatever the project settings.
+      const check = await db.auth.signInWithPassword({ phone, password: current });
+      if (check.error) throw codedError(check.error.message, check.error.code);
+      const { error } = await db.auth.updateUser({ password: next, current_password: current });
+      if (error && error.code !== 'same_password') throw codedError(error.message, error.code);
+    },
+
     async getProfile(): Promise<Profile | null> {
       const id = await userId();
       if (!id) return null;

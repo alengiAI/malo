@@ -47,10 +47,10 @@ function AreaTile({
         haptics.select();
         onPress();
       }}
-      style={{ borderColor: selected ? colors.ink : 'transparent' }}
+      style={{ borderColor: selected ? colors.primary : 'transparent' }}
       className="h-[140px] w-[118px] rounded-[22px] border-[3px] p-[3px]"
     >
-      <View className="flex-1 overflow-hidden rounded-md bg-ink">
+      <View className="flex-1 overflow-hidden rounded-md bg-primary">
         {photo ? (
           <Image
             source={photo}

@@ -1,168 +1,240 @@
+import Constants from 'expo-constants';
+import { Image } from 'expo-image';
+import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
-import { useState } from 'react';
+import type { ReactNode } from 'react';
 import { Alert, View } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
-import { toast } from 'sonner-native';
 
-import { Icon, type IconName } from '@/components/icon';
+import { Icon } from '@/components/icon';
+import { Menu } from '@/components/menu';
 import { PressableScale } from '@/components/pressable-scale';
+import { ResidentCard } from '@/components/resident-card';
 import { Screen } from '@/components/screen';
 import { SignedOut } from '@/components/signed-out';
-import { Button, ErrorMessage, Field, Loading, Txt } from '@/components/ui';
+import { swapTitle } from '@/components/swap-card';
+import { ErrorMessage, Loading, Segmented, Txt } from '@/components/ui';
 import { useAuth } from '@/context/auth';
 import { api } from '@/data/api';
-import type { ContactMethod, Profile } from '@/data/types';
-import { useAction, useHomesToCheck, useProfile, useReports } from '@/hooks/queries';
-import { haptics } from '@/lib/haptics';
-import { displayPhone } from '@/lib/phone';
+import { areaName } from '@/data/reference';
+import type { ContactMethod, MaloRequest, Profile, SwapHome } from '@/data/types';
+import {
+  useAction,
+  useHomesToCheck,
+  useMySwapHome,
+  useProfile,
+  useReports,
+  useRequests,
+  useSwapProposals,
+} from '@/hooks/queries';
+import { formatDate, todayInMalawi } from '@/lib/dates';
 import { strings } from '@/strings/en';
-import { colors } from '@/theme/tokens';
 
 const t = strings.profile;
-const METHODS: { id: ContactMethod; icon: IconName }[] = [
-  { id: 'whatsapp', icon: 'whatsapp' },
-  { id: 'call', icon: 'phone' },
-  { id: 'sms', icon: 'sms' },
-];
 
-const initials = (name: string) =>
-  name
-    .split(/\s+/)
-    .slice(0, 2)
-    .map((word) => word[0]?.toUpperCase() ?? '')
-    .join('');
+/** Each part rises into place just after the one above it. */
+const Rise = ({ order, children }: { order: number; children: ReactNode }) => (
+  <Animated.View entering={FadeInDown.delay(order * 55).duration(320)}>{children}</Animated.View>
+);
 
-function TeamLink() {
-  const { data: homes = [] } = useHomesToCheck();
-  const { data: reports = [] } = useReports();
-  const waiting = homes.length + reports.length;
+function MyHome({ home }: { home: SwapHome }) {
+  const { data: proposals = [] } = useSwapProposals();
+  const waiting = proposals.filter(
+    (item) => item.direction === 'received' && item.status === 'pending',
+  ).length;
+  const state = waiting > 0 ? t.proposals(waiting) : t.homeStatus[home.status];
+  const needsMe = waiting > 0 || home.status === 'rejected';
   return (
     <PressableScale
       accessibilityRole="button"
-      accessibilityLabel={strings.admin.open}
+      accessibilityLabel={`${swapTitle(home)}. ${state}`}
       scaleTo={0.98}
-      onPress={() => router.push('/admin')}
-      className="flex-row items-center gap-md rounded-lg bg-ink p-[20px]"
+      onPress={() => router.navigate('/swap')}
+      className="h-[196px] overflow-hidden rounded-lg bg-primary"
     >
-      <Icon name="verified" size={34} weight="duotone" color="#FFFFFF" />
-      <View className="flex-1">
-        <Txt variant="strong" className="text-on-primary">
-          {strings.admin.open}
-        </Txt>
-        <Txt variant="caption" className="text-on-primary opacity-80">
-          {strings.admin.openBody(homes.length, reports.length)}
+      {home.photos[0] && (
+        <Image
+          source={home.photos[0]}
+          style={{ width: '100%', height: '100%' }}
+          contentFit="cover"
+          transition={220}
+        />
+      )}
+      <LinearGradient
+        colors={['transparent', 'rgba(8,10,20,0.78)']}
+        locations={[0.35, 1]}
+        style={{ position: 'absolute', inset: 0 }}
+      />
+      <View className="absolute left-[14px] top-[14px] h-[34px] flex-row items-center gap-[8px] rounded-full bg-background px-[13px]">
+        <View
+          className={`h-[9px] w-[9px] rounded-full ${needsMe ? 'bg-accent' : home.status === 'approved' ? 'bg-success' : 'bg-primary'}`}
+        />
+        <Txt variant="caption" className="text-text">
+          {state}
         </Txt>
       </View>
-      {waiting > 0 && <View className="h-[12px] w-[12px] rounded-full bg-accent" />}
-      <Icon name="next" size={20} color="#FFFFFF" />
+      <View className="absolute bottom-[16px] left-[18px] right-[18px]">
+        <Txt variant="title" accessibilityRole="text" className="text-on-primary">
+          {areaName(home.area)}
+        </Txt>
+        <Txt variant="label" numberOfLines={1} className="text-on-primary">
+          {strings.swap.lookingIn(home.wantedAreas.map(areaName).join(', '))}
+        </Txt>
+      </View>
     </PressableScale>
   );
 }
 
-function ProfileForm({ profile }: { profile: Profile }) {
-  const [name, setName] = useState(profile.name ?? '');
-  const [preferredContact, setPreferredContact] = useState(profile.preferredContact);
-  const save = useAction(async () => {
-    await api.updateProfile({ name: name.trim(), preferredContact });
-    haptics.success();
-    toast(t.saved);
-  });
-  const signOut = useAction(() => api.signOut());
-  const requestDeletion = useAction(() => api.requestDeletion());
-  const changed =
-    name.trim() !== (profile.name ?? '') || preferredContact !== profile.preferredContact;
-  const failed = save.isError || signOut.isError || requestDeletion.isError;
+const AddHome = () => (
+  <PressableScale
+    accessibilityRole="button"
+    accessibilityLabel={strings.swap.list}
+    scaleTo={0.98}
+    onPress={() => router.push('/swap/edit')}
+    className="flex-row items-center gap-md rounded-lg bg-primary-soft p-[20px]"
+  >
+    <View className="flex-1 gap-[3px]">
+      <Txt variant="subtitle" accessibilityRole="text">
+        {t.addHome}
+      </Txt>
+      <Txt variant="muted">{t.addHomeBody}</Txt>
+    </View>
+    <View className="h-[48px] w-[48px] items-center justify-center rounded-full bg-primary">
+      <Icon name="plus" size={22} weight="bold" color="#FFFFFF" />
+    </View>
+  </PressableScale>
+);
 
-  const confirmDeletion = () =>
-    Alert.alert(t.deleteTitle, t.deleteBody, [
-      { text: t.keep, style: 'cancel' },
-      {
-        text: t.deleteConfirm,
-        style: 'destructive',
-        onPress: () => requestDeletion.mutate(undefined),
-      },
+/** The next stay or visit the person has coming, if any. */
+function nextRequest(requests: MaloRequest[]) {
+  const today = todayInMalawi();
+  const day = (item: MaloRequest) => (item.kind === 'booking' ? item.checkIn : item.date);
+  return requests
+    .filter((item) => ['pending', 'accepted', 'rescheduled'].includes(item.status))
+    .filter((item) => day(item) >= today)
+    .map((item) => ({ item, day: day(item) }))
+    .sort((a, b) => a.day.localeCompare(b.day))[0];
+}
+
+function ComingUp({ request, day }: { request: MaloRequest; day: string }) {
+  return (
+    <View className="gap-[12px]">
+      <Txt variant="subtitle">{t.comingUp}</Txt>
+      <PressableScale
+        accessibilityRole="button"
+        accessibilityLabel={request.listingTitle}
+        scaleTo={0.98}
+        onPress={() => router.navigate('/requests')}
+        className="flex-row items-center gap-[14px] rounded-lg bg-surface p-[12px]"
+      >
+        <Image
+          source={request.photo}
+          style={{ width: 76, height: 76, borderRadius: 16 }}
+          contentFit="cover"
+          transition={220}
+        />
+        <View className="flex-1 gap-[2px]">
+          <Txt variant="label" className="text-primary">
+            {`${request.kind === 'booking' ? strings.requests.booking : strings.requests.viewing} · ${formatDate(day)}`}
+          </Txt>
+          <Txt variant="strong" numberOfLines={1}>
+            {request.listingTitle}
+          </Txt>
+          <Txt variant="caption">{strings.requests.status[request.status]}</Txt>
+        </View>
+      </PressableScale>
+    </View>
+  );
+}
+
+/** Saves as soon as it is pressed, so there is no form and no save button. */
+function ContactChoice({ profile }: { profile: Profile }) {
+  const save = useAction((preferredContact: ContactMethod) =>
+    api.updateProfile({ preferredContact }),
+  );
+  return (
+    <View className="gap-[12px]">
+      <Txt variant="subtitle">{t.contact}</Txt>
+      <Segmented<ContactMethod>
+        value={save.isPending ? save.variables : profile.preferredContact}
+        onChange={(method) => method !== profile.preferredContact && save.mutate(method)}
+        options={[
+          { value: 'whatsapp', icon: 'whatsapp', label: t.contactMethods.whatsapp },
+          { value: 'call', icon: 'phone', label: t.contactMethods.call },
+          { value: 'sms', icon: 'sms', label: t.contactMethods.sms },
+        ]}
+      />
+      {save.isError && <Txt variant="error">{strings.common.errorBody}</Txt>}
+    </View>
+  );
+}
+
+function Account({ profile }: { profile: Profile }) {
+  const home = useMySwapHome();
+  const { data: requests = [] } = useRequests();
+  const { data: homesToCheck = [] } = useHomesToCheck();
+  const { data: reports = [] } = useReports();
+  const signOut = useAction(() => api.signOut());
+  const next = nextRequest(requests);
+
+  const confirmSignOut = () =>
+    Alert.alert(t.signOutTitle, undefined, [
+      { text: t.stay, style: 'cancel' },
+      { text: t.signOut, onPress: () => signOut.mutate(undefined) },
     ]);
 
   return (
     <View className="gap-xl">
-      <View className="flex-row items-center gap-md">
-        <View className="h-[76px] w-[76px] items-center justify-center rounded-full bg-ink">
-          {profile.name ? (
-            <Txt variant="title" accessibilityRole="text" className="text-on-primary">
-              {initials(profile.name)}
-            </Txt>
-          ) : (
-            <Icon name="person" size={34} weight="duotone" color="#FFFFFF" />
-          )}
-        </View>
-        <View className="flex-1">
-          <Txt variant="title" accessibilityRole="text" numberOfLines={1}>
-            {profile.name ?? t.newMember}
-          </Txt>
-          <Txt variant="muted">{displayPhone(profile.phone)}</Txt>
-        </View>
-      </View>
-      {profile.isAdmin && <TeamLink />}
-      <Field
-        label={t.name}
-        placeholder={t.namePlaceholder}
-        value={name}
-        onChangeText={setName}
-        maxLength={80}
-        autoComplete="name"
-      />
-      <View className="gap-sm">
-        <Txt variant="label">{t.contact}</Txt>
-        <View className="flex-row gap-[10px]">
-          {METHODS.map(({ id, icon }) => {
-            const selected = preferredContact === id;
-            return (
-              <PressableScale
-                key={id}
-                accessibilityRole="button"
-                accessibilityLabel={t.contactMethods[id]}
-                accessibilityState={{ selected }}
-                onPress={() => {
-                  haptics.select();
-                  setPreferredContact(id);
-                }}
-                className={`h-[96px] flex-1 justify-between rounded-md p-[14px] ${selected ? 'bg-ink' : 'bg-surface'}`}
-              >
-                <Icon
-                  name={icon}
-                  size={28}
-                  weight="duotone"
-                  color={selected ? '#FFFFFF' : colors.text}
-                />
-                <Txt variant="label" className={selected ? 'text-on-primary' : 'text-text'}>
-                  {t.contactMethods[id]}
-                </Txt>
-              </PressableScale>
-            );
-          })}
-        </View>
-      </View>
-      {failed && <Txt variant="error">{strings.common.errorBody}</Txt>}
-      {changed && name.trim() !== '' && (
-        <Animated.View entering={FadeInDown.duration(220)}>
-          <Button title={t.save} loading={save.isPending} onPress={() => save.mutate(undefined)} />
-        </Animated.View>
-      )}
-      <View className="gap-sm">
-        <Button
-          title={t.signOut}
-          kind="outline"
-          icon="signOut"
-          onPress={() => signOut.mutate(undefined)}
-        />
-        {profile.deletionRequested ? (
-          <Txt variant="muted" className="p-md text-center">
-            {t.deleteRequested}
-          </Txt>
-        ) : (
-          <Button title={t.delete} kind="danger" onPress={confirmDeletion} />
+      <View className="gap-md">
+        <Rise order={0}>
+          <ResidentCard
+            profile={profile}
+            hasHome={Boolean(home.data)}
+            onPress={() => router.push('/account/details')}
+          />
+        </Rise>
+        {home.isSuccess && (
+          <Rise order={1}>{home.data ? <MyHome home={home.data} /> : <AddHome />}</Rise>
         )}
       </View>
+      {next && (
+        <Rise order={2}>
+          <ComingUp request={next.item} day={next.day} />
+        </Rise>
+      )}
+      {profile.isAdmin && (
+        <Rise order={2}>
+          <Menu
+            title={t.team}
+            items={[
+              {
+                icon: 'security',
+                label: strings.admin.open,
+                detail: strings.admin.openBody(homesToCheck.length, reports.length),
+                count: homesToCheck.length + reports.length,
+                onPress: () => router.push('/admin'),
+              },
+            ]}
+          />
+        </Rise>
+      )}
+      <Rise order={3}>
+        <ContactChoice profile={profile} />
+      </Rise>
+      <Rise order={4}>
+        <Menu
+          title={t.account}
+          items={[
+            { icon: 'person', label: t.details, onPress: () => router.push('/account/details') },
+            { icon: 'key', label: t.password, onPress: () => router.push('/account/password') },
+            { icon: 'signOut', label: t.signOut, acts: true, onPress: confirmSignOut },
+          ]}
+        />
+      </Rise>
+      {signOut.isError && <Txt variant="error">{strings.common.errorBody}</Txt>}
+      <Txt variant="caption" className="text-center">
+        {t.version(Constants.expoConfig?.version ?? '')}
+      </Txt>
     </View>
   );
 }
@@ -178,7 +250,7 @@ export default function ProfileScreen() {
       ) : isPending ? (
         <Loading />
       ) : data ? (
-        <ProfileForm profile={data} />
+        <Account profile={data} />
       ) : (
         <ErrorMessage onRetry={refetch} />
       )}

@@ -13,7 +13,13 @@ import { PressableScale } from './pressable-scale';
 import { Txt } from './ui';
 
 const t = strings.home;
-const PHOTO = { width: 58, height: 72, borderRadius: 15, borderWidth: 3, borderColor: colors.ink };
+const PHOTO = {
+  width: 58,
+  height: 72,
+  borderRadius: 15,
+  borderWidth: 3,
+  borderColor: colors.primary,
+};
 
 /** The way from Explore to house swaps. Counts real matches once a home is listed. */
 export function SwapBanner() {
@@ -31,7 +37,7 @@ export function SwapBanner() {
         haptics.tap();
         router.navigate('/swap');
       }}
-      className="min-h-[104px] flex-row items-center gap-md rounded-lg bg-ink py-[14px] pl-[20px] pr-[18px]"
+      className="min-h-[104px] flex-row items-center gap-md rounded-lg bg-primary py-[14px] pl-[20px] pr-[18px]"
     >
       <View className="flex-1 gap-[3px]">
         <Txt variant="subtitle" accessibilityRole="text" className="text-on-primary">
@@ -55,7 +61,7 @@ export function SwapBanner() {
           />
           <View className="absolute w-full items-center">
             <View className="h-[30px] w-[30px] items-center justify-center rounded-full bg-accent">
-              <Icon name="swap" size={16} weight="bold" color={colors.ink} />
+              <Icon name="swap" size={16} weight="bold" color={colors.text} />
             </View>
           </View>
         </View>

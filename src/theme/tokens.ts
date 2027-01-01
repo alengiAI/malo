@@ -7,9 +7,10 @@ export const colors = {
   primary: '#2347D9',
   'primary-dark': '#1A36A8',
   'primary-soft': '#E9EEFF',
+  /** Small signals only: something waits, or a light is on. */
   accent: '#FFB224',
-  /** Selected controls and map prices. Blue is kept for the one main action on a screen. */
-  ink: '#0E1220',
+  /** Behind white text on photos. Never for buttons or cards: those are blue. */
+  scrim: '#0E1220',
   background: '#FFFFFF',
   surface: '#F3F4F7',
   border: '#E6E8EE',
