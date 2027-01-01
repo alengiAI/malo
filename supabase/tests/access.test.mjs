@@ -4,8 +4,6 @@ import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { before, test } from 'node:test';
 
-import { areaName, areas } from '../../src/data/reference.ts';
-
 const HOST = '00000000-0000-0000-0000-000000000001';
 const GUEST = '00000000-0000-0000-0000-000000000002';
 const ADMIN = '00000000-0000-0000-0000-000000000003';
@@ -262,13 +260,30 @@ test('a swap home is hidden until an admin approves it', async () => {
   assert.equal(await seen(null), 3);
 });
 
-test('the database has the same areas as the app', async () => {
-  const { rows } = await as(null, `select id, name from areas order by id`);
-  const inApp = areas.map((id) => ({ id, name: areaName(id) }));
-  assert.deepEqual(
-    rows,
-    inApp.sort((a, b) => (a.id < b.id ? -1 : 1)),
+test('everyone can read the cities and all 58 areas, and nobody can change them', async () => {
+  const { rows } = await as(
+    null,
+    `select areas.*, cities.name as city_name from areas join cities on cities.id = areas.city
+     order by number`,
   );
+  assert.deepEqual(
+    rows.map((row) => row.number),
+    Array.from({ length: 58 }, (_, i) => i + 1),
+  );
+  for (const row of rows) {
+    assert.equal(row.city_name, 'Lilongwe');
+    assert.equal(row.name, row.number === 19 ? 'City Centre' : `Area ${row.number}`);
+    // Nobody has told us yet what people call Area 23.
+    assert.equal(Boolean(row.known_as && row.description), row.number !== 23);
+    if (row.latitude === null) continue;
+    assert.ok(row.latitude > -14.1 && row.latitude < -13.7, row.name);
+    assert.ok(row.longitude > 33.7 && row.longitude < 33.9, row.name);
+  }
+  assert.equal(rows[6].known_as, 'Kawale');
+  for (const table of ['areas', 'cities']) {
+    await rejects(as(GUEST, `update ${table} set name = 'X'`), /permission denied/);
+    await rejects(as(null, `delete from ${table}`), /permission denied/);
+  }
 });
 
 test('swap homes need real areas, own photos and a different area to move to', async () => {
