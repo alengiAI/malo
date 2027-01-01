@@ -4,7 +4,7 @@ Do these steps once. The free plan is enough for building and testing.
 
 1. **Create the project.** Go to [supabase.com/dashboard](https://supabase.com/dashboard), choose **New project**, name it `malo` and pick a region in Europe. Let Supabase generate the database password and keep it in a password manager. Nobody needs to send it to anyone.
 
-2. **Create the tables.** Open **SQL Editor**, paste everything from [`migrations/20261231131027_initial_schema.sql`](migrations/20261231131027_initial_schema.sql) and choose **Run**. Then do the same with [`migrations/20261231131108_house_swaps.sql`](migrations/20261231131108_house_swaps.sql), and then [`migrations/20270101051500_admin_review.sql`](migrations/20270101051500_admin_review.sql), in that order. They also create the photo storage and the access rules.
+2. **Create the tables.** Open **SQL Editor**, paste everything from [`migrations/20261231131027_initial_schema.sql`](migrations/20261231131027_initial_schema.sql) and choose **Run**. Then do the same with [`migrations/20261231131108_house_swaps.sql`](migrations/20261231131108_house_swaps.sql), and then [`migrations/20270101050652_admin_review.sql`](migrations/20270101050652_admin_review.sql), in that order. They also create the photo storage and the access rules.
 
 3. **Turn on phone login.** Go to **Authentication > Sign In / Providers > Phone** and enable it. Supabase asks for an SMS provider even for testing, so choose any and type `placeholder` in its fields: nothing is sent to test numbers. Under **Test Phone Numbers and OTPs**, add your number with a code you choose, in this form: `265991234567=123456`. Set a date for **Test OTPs Valid Until** and save. Remove the test numbers before launch.
 

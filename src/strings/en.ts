@@ -443,7 +443,7 @@ export const strings = {
     } as Record<string, string>,
     removed: 'Removed',
     see: 'Open',
-    closeReport: 'Mark as handled',
+    closeReport: 'Handled',
     reportClosed: 'Report closed',
   },
   profile: {
