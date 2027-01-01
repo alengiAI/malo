@@ -65,7 +65,7 @@ export function AreaPicker({ selected, onPress, without, max }: PickerProps) {
     <View className="gap-md">
       <AreaSearch value={query} onChange={setQuery} />
       {shown.length === 0 && <Txt variant="muted">{t.notFound}</Txt>}
-      <View className="flex-row flex-wrap gap-[10px]">
+      <View className="flex-row flex-wrap justify-between gap-y-[10px]">
         {shown.map((id) => {
           const chosen = selected.includes(id);
           const resting = full && !chosen;
@@ -81,7 +81,7 @@ export function AreaPicker({ selected, onPress, without, max }: PickerProps) {
                 onPress(id);
               }}
               style={{ opacity: resting ? 0.45 : 1 }}
-              className={`h-[66px] w-[48%] flex-row items-center gap-sm rounded-md px-[14px] ${chosen ? 'bg-primary' : 'bg-surface'}`}
+              className={`h-[66px] w-[48.6%] flex-row items-center gap-sm rounded-md px-[14px] ${chosen ? 'bg-primary' : 'bg-surface'}`}
             >
               <View className="flex-1">
                 <Txt
@@ -91,13 +91,13 @@ export function AreaPicker({ selected, onPress, without, max }: PickerProps) {
                 >
                   {areaName(id)}
                 </Txt>
-                {areaKnownAs(id) !== '' && (
+                {areaKnownAs(id, query) !== '' && (
                   <Txt
                     variant="caption"
                     numberOfLines={1}
                     className={chosen ? 'text-on-primary' : 'text-text-muted'}
                   >
-                    {areaKnownAs(id)}
+                    {areaKnownAs(id, query)}
                   </Txt>
                 )}
               </View>

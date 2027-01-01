@@ -1,5 +1,5 @@
 import { defaultFilters, filterListings } from '@/data/filter-listings';
-import { areas, findAreas } from '@/data/reference';
+import { areaKnownAs, areas, findAreas } from '@/data/reference';
 import { sampleListings } from '@/data/sample-listings';
 import type { Pricing } from '@/data/types';
 import { addDays, monthGrid, nightsBetween, shiftMonth, todayInMalawi } from '@/lib/dates';
@@ -98,4 +98,8 @@ test('areas are found by number, by name and by the other names people use', () 
   expect(findAreas('ngoma')).toEqual(['area-50']);
   expect(findAreas('stadium')).toEqual(['area-48']);
   expect(findAreas('Blantyre')).toEqual([]);
+  // The result says why it was found.
+  expect(areaKnownAs('area-24')).toBe('Ngwenya');
+  expect(areaKnownAs('area-24', 'mchesi')).toBe('Mchesi Hill');
+  expect(areaKnownAs('area-24', '24')).toBe('Ngwenya');
 });

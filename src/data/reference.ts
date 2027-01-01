@@ -65,10 +65,10 @@ const allAreas: Area[] = [
   area(26, 'Kanengo Northgate'),
   area(27, 'Daeyang Hospital', { also: 'Kanengo', at: [-13.8845, 33.8053] }),
   area(28, "Mtu'ombokwa", { also: 'Kanengo Roberts', at: [-13.9108, 33.7843] }),
-  area(29, 'Alimaunde, Kanengo', { also: 'Industrial Park', at: [-13.8938, 33.802] }),
+  area(29, 'Alimaunde, Kanengo', { also: 'Kanengo Industrial Park', at: [-13.8938, 33.802] }),
   area(30, 'Kamphambe', { also: 'Police Headquarters', at: [-13.9284, 33.7874] }),
   area(31, 'BICC', { also: 'Bingu Conference Centre', at: [-13.9543, 33.7931] }),
-  area(32, 'Sanctuary', { also: 'Forest reserve, Wildlife', at: [-13.9722, 33.7839] }),
+  area(32, 'Sanctuary', { also: 'Forest reserve, Wildlife sanctuary', at: [-13.9722, 33.7839] }),
   area(33, 'Kamuzu Central Hospital', { also: 'KCH', at: [-13.9769, 33.7857] }),
   area(34, 'West of Kamuzu Institute'),
   area(35, 'Kalonga', { also: 'Kamuzu Barracks', at: [-13.9825, 33.8232] }),
@@ -79,7 +79,7 @@ const allAreas: Area[] = [
   area(37, 'Malangalanga', { at: [-13.9944, 33.7767] }),
   area(38, '6 Miles, Chiweza', { also: 'Six Miles, Buluzi, Tchoyo', at: [-14.0436, 33.783] }),
   area(39, 'Chatata'),
-  area(40, 'Diplomatic district', { also: 'Embassy', at: [-13.96, 33.7877] }),
+  area(40, 'Diplomatic district', { also: 'Embassy district', at: [-13.96, 33.7877] }),
   area(41, 'East of Area 12'),
   area(42, 'Chilembwe Road'),
   area(43, 'Tsokankamnansi', { at: [-13.9369, 33.8068] }),
@@ -91,7 +91,10 @@ const allAreas: Area[] = [
   area(49, 'Maliya, Mkomachi', { at: [-13.9232, 33.749] }),
   area(50, 'Mgona, Senti', { also: "Mwachipha, Fumbe, Chimoka, Ng'oma" }),
   area(51, 'North of Area 49', { at: [-13.9043, 33.7444] }),
-  area(52, 'Kamuzu Airport', { also: 'International, KIA', at: [-13.7888, 33.7808] }),
+  area(52, 'Kamuzu Airport', {
+    also: 'Kamuzu International Airport, KIA',
+    at: [-13.7888, 33.7808],
+  }),
   area(53, 'Airport staff housing', { also: 'KIA' }),
   area(54, 'East of Area 55'),
   area(55, 'Central Poultry'),
@@ -104,27 +107,37 @@ const byId = new Map(allAreas.map((item) => [item.id, item]));
 
 export const areas = allAreas.map((item) => item.id);
 export const areaName = (id: string) => byId.get(id)?.name ?? id;
-export const areaKnownAs = (id: string) => byId.get(id)?.knownAs ?? '';
 export const areaCenter = (id: string) => byId.get(id)?.center;
 
 /** Shown first when someone chooses an area, so the list does not start with all of them. */
-export const popularAreas = [3, 9, 10, 12, 18, 25, 43, 47, 49].map((number) => `area-${number}`);
+export const popularAreas = [3, 9, 10, 12, 15, 18, 25, 43, 47, 49].map(
+  (number) => `area-${number}`,
+);
 
-/** Lower case, without the marks that people leave out when they type. */
-const plain = (text: string) => text.toLowerCase().replace(/['’]/g, '');
+/** Lower case, without the marks and spaces that people leave out when they type. */
+const plain = (text: string) =>
+  text.toLowerCase().replace(/['’,]/g, '').trim().replace(/\s+/g, ' ');
+
+const hasWord = (text: string, start: string) => ` ${plain(text)}`.includes(` ${start}`);
+
+/** The name next to the number: the one being searched for, if that is another one. */
+export function areaKnownAs(id: string, query = '') {
+  const { knownAs = '', also = '' } = byId.get(id) ?? {};
+  const wanted = plain(query);
+  if (!wanted || hasWord(knownAs, wanted)) return knownAs;
+  return also.split(', ').find((name) => hasWord(name, wanted)) || knownAs;
+}
 
 /** Finds areas by number ("47", "area 47") or by the start of any word in their names. */
 export function findAreas(query: string) {
-  const wanted = plain(query).trim().replace(/\s+/g, ' ');
+  const wanted = plain(query);
   if (!wanted) return areas;
   const number = /^(?:area ?)?(\d+)$/.exec(wanted)?.[1];
   if (number) {
     return allAreas.filter((item) => `${item.number}`.startsWith(number)).map(({ id }) => id);
   }
   return allAreas
-    .filter(({ name, knownAs, also = '' }) =>
-      ` ${plain(`${name} ${knownAs} ${also}`).replace(/,/g, '')}`.includes(` ${wanted}`),
-    )
+    .filter(({ name, knownAs, also = '' }) => hasWord(`${name} ${knownAs} ${also}`, wanted))
     .map(({ id }) => id);
 }
 

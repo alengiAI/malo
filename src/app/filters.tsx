@@ -30,10 +30,17 @@ const Group = ({ title, children }: { title: string; children: ReactNode }) => (
   </View>
 );
 
-type AreaTileProps = { id: string; photo?: string; count: number; selected: boolean };
+type AreaTileProps = {
+  id: string;
+  knownAs: string;
+  photo?: string;
+  count: number;
+  selected: boolean;
+};
 
 function AreaTile({
   id,
+  knownAs,
   photo,
   count,
   selected,
@@ -74,9 +81,9 @@ function AreaTile({
           <Txt variant="label" className="text-on-primary">
             {areaName(id)}
           </Txt>
-          {areaKnownAs(id) !== '' && (
-            <Txt variant="caption" numberOfLines={1} className="text-on-primary">
-              {areaKnownAs(id)}
+          {knownAs !== '' && (
+            <Txt variant="caption" numberOfLines={2} className="text-on-primary">
+              {knownAs}
             </Txt>
           )}
           <Txt variant="caption" className="text-on-primary">
@@ -185,6 +192,7 @@ export default function FiltersScreen() {
             <AreaTile
               key={id}
               id={id}
+              knownAs={areaKnownAs(id, areaQuery)}
               photo={photo}
               count={count}
               selected={draft.area === id}
