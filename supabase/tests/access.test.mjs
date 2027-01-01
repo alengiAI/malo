@@ -324,3 +324,58 @@ test('swap photos can only go in your own folder', async () => {
   await upload(GUEST, GUEST);
   await rejects(upload(GUEST, OTHER), /row-level security/);
 });
+
+// ---------------------------------------------------------------- admin checks
+const review = (id, home, { approve, level = 2, note = '', seen }) =>
+  as(
+    id,
+    `select review_swap_home($1, $2, $3, $4,
+       coalesce($5::timestamptz, (select updated_at from swap_homes where id = $1)))`,
+    [home, approve, level, note, seen ?? null],
+  );
+
+test('only an admin approves a home, and only the version they looked at', async () => {
+  await db.query(`update profiles set status = 'active' where id = $1`, [HOST]);
+  homes.host = (await addHome(HOST, 'area-3', ['area-9'])).id;
+  await rejects(review(HOST, homes.host, { approve: true }), /Only an admin/);
+  await rejects(as(null, `select close_report($1)`, [homes.host]), /permission denied/);
+  await rejects(
+    review(ADMIN, homes.host, { approve: true, seen: '2020-01-01' }),
+    /changed since you opened it/,
+  );
+  await rejects(review(ADMIN, homes.host, { approve: true, level: 0 }), /what was checked/);
+  await review(ADMIN, homes.host, { approve: true, level: 3 });
+  const { rows } = await as(null, `select verification_level from swap_homes where id = $1`, [
+    homes.host,
+  ]);
+  assert.deepEqual(rows, [{ verification_level: 3 }]);
+  await rejects(review(ADMIN, homes.host, { approve: true }), /Only a waiting home/);
+});
+
+test('a home is turned down with a reason that only its resident can read', async () => {
+  await rejects(review(ADMIN, homes.host, { approve: false }), /a reason/);
+  await review(ADMIN, homes.host, { approve: false, note: 'The photos are too dark' });
+  assert.equal(await swapStatus('swap_homes', homes.host), 'rejected');
+  const notes = async (id) =>
+    (await as(id, `select note from swap_home_reviews where not approved`)).rows;
+  assert.deepEqual(await notes(HOST), [{ note: 'The photos are too dark' }]);
+  assert.deepEqual(await notes(GUEST), []);
+  await rejects(as(null, `select note from swap_home_reviews`), /permission denied/);
+  await rejects(as(HOST, `select admin_id from swap_home_reviews`), /permission denied/);
+  await rejects(as(HOST, `update swap_home_reviews set note = ''`), /permission denied/);
+  await rejects(as(HOST, `update swap_homes set status = 'approved'`), /cannot go from/);
+  await as(HOST, `update swap_homes set bedrooms = 2`);
+  assert.equal(await swapStatus('swap_homes', homes.host), 'pending');
+});
+
+test('only an admin closes a report, once', async () => {
+  await as(
+    GUEST,
+    `insert into reports (target_type, target_id, category) values ('swap_home', $1, 'scam')`,
+    [homes.host],
+  );
+  const { rows } = await as(ADMIN, `select id from reports where target_id = $1`, [homes.host]);
+  await rejects(as(GUEST, `select close_report($1)`, [rows[0].id]), /Only an admin/);
+  await as(ADMIN, `select close_report($1)`, [rows[0].id]);
+  await rejects(as(ADMIN, `select close_report($1)`, [rows[0].id]), /already closed/);
+});

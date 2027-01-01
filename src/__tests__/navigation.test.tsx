@@ -93,3 +93,45 @@ test('a resident lists a home, gets a matching proposal and agrees to swap', asy
   expect(await screen.findByText(t.completed)).toBeOnTheScreen();
   expect(await api.getMySwapHome()).toMatchObject({ status: 'swapped' });
 });
+
+const signIn = () => act(() => api.verifyCode('+265991234567', SAMPLE_CODE));
+
+test('an admin turns a home down with a reason and closes a report', async () => {
+  const t = strings.admin;
+  const decide = jest.spyOn(api, 'decideHome');
+  await signIn();
+  await renderRouter('./src/app', { initialUrl: '/profile' });
+  await press(t.open);
+  expect(screen).toHavePathname('/admin');
+  await press(/Area.12/);
+  expect(await screen.findByText('SH-2100')).toBeOnTheScreen();
+  // Nothing can be approved before saying what was checked.
+  expect(screen.getByRole('button', { name: t.approve })).toBeDisabled();
+  await press(t.turnDown);
+  expect(screen.getByRole('button', { name: t.sendReason })).toBeDisabled();
+  await press(t.reasons[0]);
+  await press(t.sendReason);
+  expect(await screen.findByText(t.noHomes)).toBeOnTheScreen();
+  expect(decide).toHaveBeenCalledWith(
+    expect.objectContaining({ approve: false, note: t.reasons[0] }),
+  );
+
+  await press(t.tabs.reports);
+  expect(await screen.findByText(t.reportCategories.wrong_details)).toBeOnTheScreen();
+  await press(t.closeReport);
+  expect(await screen.findByText(t.noReports)).toBeOnTheScreen();
+  // While the app is still open, so it also clears what it remembers about this person.
+  await act(() => api.signOut());
+});
+
+test('people who are not admins see neither the link nor the page', async () => {
+  await signIn();
+  const profile = (await api.getProfile())!;
+  const spy = jest.spyOn(api, 'getProfile').mockResolvedValue({ ...profile, isAdmin: false });
+  await renderRouter('./src/app', { initialUrl: '/profile' });
+  expect(await screen.findByLabelText(strings.profile.name)).toBeOnTheScreen();
+  expect(screen.queryByText(strings.admin.open)).toBeNull();
+  await act(() => router.navigate('/admin'));
+  expect(await screen.findByText(strings.admin.notAllowed)).toBeOnTheScreen();
+  spy.mockRestore();
+});

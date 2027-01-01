@@ -5,7 +5,16 @@ import { isDirectMatch } from '@/lib/swap';
 import { filterListings } from './filter-listings';
 import { sampleListings } from './sample-listings';
 import { sampleSwapHomes } from './sample-swaps';
-import type { Listing, MaloApi, MaloRequest, Profile, SwapHome, SwapProposal } from './types';
+import type {
+  HomeToCheck,
+  Listing,
+  MaloApi,
+  MaloRequest,
+  Profile,
+  Report,
+  SwapHome,
+  SwapProposal,
+} from './types';
 
 export const SAMPLE_CODE = '123456';
 /** How long an invented resident takes to answer a proposal. */
@@ -18,6 +27,29 @@ export function createSampleApi(): MaloApi {
   let requests: MaloRequest[] = [];
   let myHome: SwapHome | null = null;
   let proposals: SwapProposal[] = [];
+  // One invented home and report, so the team's screens can be tried too.
+  let toCheck: HomeToCheck[] = [
+    {
+      ...sampleSwapHomes[0],
+      id: 'sample-check-1',
+      reference: 'SH-2100',
+      status: 'pending',
+      verificationLevel: 0,
+      lastVerifiedAt: null,
+      owner: { name: 'Sample resident', phone: null },
+      updatedAt: new Date().toISOString(),
+    },
+  ];
+  let reports: Report[] = [
+    {
+      id: 'sample-report-1',
+      targetType: 'listing',
+      targetId: 'sample-2',
+      title: 'Modern family house with walled yard',
+      category: 'wrong_details',
+      createdAt: new Date().toISOString(),
+    },
+  ];
   const listeners = new Set<(userId: string | null) => void>();
   const notify = () => listeners.forEach((listener) => listener(profile?.id ?? null));
 
@@ -96,7 +128,8 @@ export function createSampleApi(): MaloApi {
         (home) =>
           !proposals.some((item) => item.theirs.id === home.id && item.status === 'completed'),
       ),
-    getSwapHome: async (id) => sampleSwapHomes.find((home) => home.id === id) ?? null,
+    getSwapHome: async (id) =>
+      [...sampleSwapHomes, ...toCheck].find((home) => home.id === id) ?? null,
     getMySwapHome: async () => myHome,
     saveSwapHome: async (input) => {
       const first = myHome === null;
@@ -147,6 +180,16 @@ export function createSampleApi(): MaloApi {
     },
     getSwapContact: async () => ({ name: 'Sample resident', phone: null }),
     reportSwapHome: async () => {},
+    getMySwapNote: async () => null,
+    getHomesToCheck: async () => toCheck,
+    getHomeToCheck: async (id) => toCheck.find((home) => home.id === id) ?? null,
+    decideHome: async ({ home }) => {
+      toCheck = toCheck.filter((item) => item.id !== home.id);
+    },
+    getReports: async () => reports,
+    closeReport: async (id) => {
+      reports = reports.filter((item) => item.id !== id);
+    },
     onAuthChange: (callback) => {
       listeners.add(callback);
       callback(profile?.id ?? null);
@@ -161,6 +204,7 @@ export function createSampleApi(): MaloApi {
         phone,
         preferredContact: 'whatsapp',
         deletionRequested: false,
+        isAdmin: true,
       };
       notify();
     },

@@ -3,7 +3,16 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import { headlinePrice } from '@/lib/pricing';
 
 import { VERIFIED_LEVEL } from './filter-listings';
-import type { Listing, MaloApi, MaloRequest, Profile, SwapHome, SwapProposal } from './types';
+import type {
+  HomeToCheck,
+  Listing,
+  MaloApi,
+  MaloRequest,
+  Profile,
+  Report,
+  SwapHome,
+  SwapProposal,
+} from './types';
 
 const LISTING_COLUMNS = `id, reference, title, mode, property_type, area, landmark, description,
   bedrooms, bathrooms, max_guests, listed_by, available_from, verification_level, last_verified_at,
@@ -12,6 +21,8 @@ const LISTING_COLUMNS = `id, reference, title, mode, property_type, area, landma
   property_media (url, type, sort_order), property_amenities (amenity_id)`;
 
 const REQUEST_LISTING = 'properties (title, property_media (url, type, sort_order))';
+
+const HOME_TO_CHECK = '*, owner:profiles!swap_homes_owner_id_fkey (name, phone)';
 
 type Row = Record<string, any>;
 
@@ -86,6 +97,12 @@ export function createSupabaseApi(db: SupabaseClient): MaloApi {
     status: row.status,
     verificationLevel: row.verification_level,
     lastVerifiedAt: row.last_verified_at,
+  });
+
+  const toHomeToCheck = (row: Row): HomeToCheck => ({
+    ...toSwapHome(row),
+    owner: { name: row.owner?.name ?? null, phone: row.owner?.phone ?? null },
+    updatedAt: row.updated_at,
   });
 
   async function mySwapRow(): Promise<Row | null> {
@@ -348,6 +365,87 @@ export function createSupabaseApi(db: SupabaseClient): MaloApi {
       );
     },
 
+    async getMySwapNote() {
+      const mine = await mySwapRow();
+      if (mine?.status !== 'rejected') return null;
+      const row = check(
+        await db
+          .from('swap_home_reviews')
+          .select('note')
+          .eq('swap_home_id', mine.id)
+          .eq('approved', false)
+          .order('created_at', { ascending: false })
+          .limit(1)
+          .maybeSingle(),
+      ) as Row | null;
+      return row?.note ?? null;
+    },
+
+    async getHomesToCheck() {
+      // The longest wait comes first.
+      const rows = check(
+        await db
+          .from('swap_homes')
+          .select(HOME_TO_CHECK)
+          .eq('status', 'pending')
+          .order('updated_at')
+          .limit(100),
+      ) as Row[];
+      return rows.map(toHomeToCheck);
+    },
+
+    async getHomeToCheck(id) {
+      const row = check(
+        await db.from('swap_homes').select(HOME_TO_CHECK).eq('id', id).maybeSingle(),
+      );
+      return row ? toHomeToCheck(row) : null;
+    },
+
+    async decideHome(decision) {
+      check(
+        await db.rpc('review_swap_home', {
+          home: decision.home.id,
+          approve: decision.approve,
+          level: decision.approve ? decision.level : 0,
+          note: decision.approve ? '' : decision.note,
+          seen_at: decision.home.updatedAt,
+        }),
+      );
+    },
+
+    async getReports() {
+      const rows = check(
+        await db
+          .from('reports')
+          .select('*')
+          .neq('status', 'resolved')
+          .order('created_at')
+          .limit(100),
+      ) as Row[];
+      const ids = (type: string) =>
+        rows.filter((row) => row.target_type === type).map((row) => row.target_id);
+      const [listings, homes] = await Promise.all([
+        db.from('properties').select('id, title').in('id', ids('listing')),
+        db.from('swap_homes').select('id, reference').in('id', ids('swap_home')),
+      ]);
+      const titles = new Map([
+        ...(check(listings) as Row[]).map((row) => [row.id, row.title] as const),
+        ...(check(homes) as Row[]).map((row) => [row.id, row.reference] as const),
+      ]);
+      return rows.map((row): Report => ({
+        id: row.id,
+        targetType: row.target_type,
+        targetId: row.target_id,
+        title: titles.get(row.target_id) ?? null,
+        category: row.category,
+        createdAt: row.created_at,
+      }));
+    },
+
+    async closeReport(id) {
+      check(await db.rpc('close_report', { report: id }));
+    },
+
     onAuthChange(callback) {
       const { data } = db.auth.onAuthStateChange((_event, session) =>
         callback(session?.user.id ?? null),
@@ -374,6 +472,7 @@ export function createSupabaseApi(db: SupabaseClient): MaloApi {
             phone: row.phone ? `+${row.phone.replace(/^\+/, '')}` : '',
             preferredContact: row.preferred_contact,
             deletionRequested: row.deletion_requested_at !== null,
+            isAdmin: row.role === 'admin',
           }
         : null;
     },

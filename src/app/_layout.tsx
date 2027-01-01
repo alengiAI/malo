@@ -74,6 +74,8 @@ export default function RootLayout() {
                 <Stack.Screen name="swap/[id]" />
                 <Stack.Screen name="swap/edit" options={{ presentation: 'modal' }} />
                 <Stack.Screen name="swap/propose/[id]" options={{ presentation: 'modal' }} />
+                <Stack.Screen name="admin/index" options={{ presentation: 'modal' }} />
+                <Stack.Screen name="admin/swap/[id]" options={{ presentation: 'modal' }} />
                 <Stack.Screen name="sign-in" options={{ presentation: 'modal' }} />
               </Stack>
               <Toaster

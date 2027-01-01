@@ -15,7 +15,13 @@ import { useAuth } from '@/context/auth';
 import { api } from '@/data/api';
 import { areaName } from '@/data/reference';
 import type { SwapHome } from '@/data/types';
-import { useAction, useMySwapHome, useSwapHomes, useSwapProposals } from '@/hooks/queries';
+import {
+  useAction,
+  useMySwapHome,
+  useMySwapNote,
+  useSwapHomes,
+  useSwapProposals,
+} from '@/hooks/queries';
 import { groupSwaps } from '@/lib/swap';
 import { strings } from '@/strings/en';
 import { colors, shadows } from '@/theme/tokens';
@@ -90,6 +96,7 @@ function Intro({ homes }: { homes: SwapHome[] }) {
 
 function MyHome({ home }: { home: SwapHome }) {
   const pause = useAction(() => api.setSwapPaused(home.status === 'approved'));
+  const { data: note } = useMySwapNote(home.status === 'rejected');
   const canPause = home.status === 'approved' || home.status === 'paused';
   return (
     <View
@@ -144,6 +151,11 @@ function MyHome({ home }: { home: SwapHome }) {
           </PressableScale>
         )}
       </View>
+      {home.status === 'rejected' && note ? (
+        <Txt variant="label" className="rounded-md bg-warning-soft p-[14px]">
+          {t.reason(note)}
+        </Txt>
+      ) : null}
     </View>
   );
 }

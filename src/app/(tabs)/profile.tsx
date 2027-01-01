@@ -1,3 +1,4 @@
+import { router } from 'expo-router';
 import { useState } from 'react';
 import { Alert, View } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
@@ -11,7 +12,7 @@ import { Button, ErrorMessage, Field, Loading, Txt } from '@/components/ui';
 import { useAuth } from '@/context/auth';
 import { api } from '@/data/api';
 import type { ContactMethod, Profile } from '@/data/types';
-import { useAction, useProfile } from '@/hooks/queries';
+import { useAction, useHomesToCheck, useProfile, useReports } from '@/hooks/queries';
 import { haptics } from '@/lib/haptics';
 import { displayPhone } from '@/lib/phone';
 import { strings } from '@/strings/en';
@@ -30,6 +31,33 @@ const initials = (name: string) =>
     .slice(0, 2)
     .map((word) => word[0]?.toUpperCase() ?? '')
     .join('');
+
+function TeamLink() {
+  const { data: homes = [] } = useHomesToCheck();
+  const { data: reports = [] } = useReports();
+  const waiting = homes.length + reports.length;
+  return (
+    <PressableScale
+      accessibilityRole="button"
+      accessibilityLabel={strings.admin.open}
+      scaleTo={0.98}
+      onPress={() => router.push('/admin')}
+      className="flex-row items-center gap-md rounded-lg bg-ink p-[20px]"
+    >
+      <Icon name="verified" size={34} weight="duotone" color="#FFFFFF" />
+      <View className="flex-1">
+        <Txt variant="strong" className="text-on-primary">
+          {strings.admin.open}
+        </Txt>
+        <Txt variant="caption" className="text-on-primary opacity-80">
+          {strings.admin.openBody(homes.length, reports.length)}
+        </Txt>
+      </View>
+      {waiting > 0 && <View className="h-[12px] w-[12px] rounded-full bg-accent" />}
+      <Icon name="next" size={20} color="#FFFFFF" />
+    </PressableScale>
+  );
+}
 
 function ProfileForm({ profile }: { profile: Profile }) {
   const [name, setName] = useState(profile.name ?? '');
@@ -74,6 +102,7 @@ function ProfileForm({ profile }: { profile: Profile }) {
           <Txt variant="muted">{displayPhone(profile.phone)}</Txt>
         </View>
       </View>
+      {profile.isAdmin && <TeamLink />}
       <Field
         label={t.name}
         placeholder={t.namePlaceholder}

@@ -81,12 +81,12 @@ Use this list to keep the coding agent inside the agreed scope. Complete tasks i
 - [x] Keep phone numbers private until a proposal is accepted.
 - [x] Add the database tables, functions, access rules, and tests.
 - [ ] Run the migration on the real Supabase project and test with two accounts.
-- [ ] Add the admin review queue for swap homes.
+- [x] Add the admin review queue for swap homes.
 - [ ] Send a push notification for each proposal and answer.
 
 ## Phase 6 — verification, reports, and administration
 
-- [ ] Build admin authentication and admin layout.
+- [x] Build admin authentication and admin layout.
 - [ ] Build pending-listings review queue.
 - [ ] Build verification checklist and verification logs.
 - [ ] Add verification levels: phone verified, details checked, property visited, authority confirmed.

@@ -76,6 +76,7 @@ export type Profile = {
   phone: string;
   preferredContact: ContactMethod;
   deletionRequested: boolean;
+  isAdmin: boolean;
 };
 
 export type Contact = { name: string | null; phone: string | null };
@@ -100,6 +101,27 @@ export type SwapHome = {
   verificationLevel: number;
   lastVerifiedAt: string | null;
 };
+
+/** A swap home as the team sees it, with the resident to call. */
+export type HomeToCheck = SwapHome & {
+  owner: Contact;
+  /** Sent back with the decision, so nobody approves a home that has changed meanwhile. */
+  updatedAt: string;
+};
+
+export type Report = {
+  id: string;
+  targetType: 'listing' | 'swap_home' | 'user';
+  targetId: string;
+  /** Empty when the reported thing has been removed. */
+  title: string | null;
+  category: string;
+  createdAt: string;
+};
+
+export type HomeDecision = { home: HomeToCheck } & (
+  { approve: true; level: number } | { approve: false; note: string }
+);
 
 export type SwapHomeInput = Omit<
   SwapHome,
@@ -150,6 +172,14 @@ export type MaloApi = {
   confirmSwap(proposalId: string): Promise<void>;
   getSwapContact(proposalId: string): Promise<Contact>;
   reportSwapHome(homeId: string, category: string): Promise<void>;
+  /** Why the team turned my home down, when they did. */
+  getMySwapNote(): Promise<string | null>;
+  /** For admins only. The database refuses everyone else. */
+  getHomesToCheck(): Promise<HomeToCheck[]>;
+  getHomeToCheck(id: string): Promise<HomeToCheck | null>;
+  decideHome(decision: HomeDecision): Promise<void>;
+  getReports(): Promise<Report[]>;
+  closeReport(id: string): Promise<void>;
   /** Calls back with the signed-in user's id now and on every change. */
   onAuthChange(callback: (userId: string | null) => void): () => void;
   sendCode(phone: string): Promise<void>;

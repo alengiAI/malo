@@ -15,6 +15,10 @@ const keys = {
   swapHomes: (userId: string | null) => ['me', userId, 'swap-homes'] as const,
   swapHome: (id: string) => ['me', 'swap-home', id] as const,
   mySwapHome: (userId: string | null) => ['me', userId, 'my-swap-home'] as const,
+  swapNote: (userId: string | null) => ['me', userId, 'swap-note'] as const,
+  homesToCheck: (userId: string | null) => ['me', userId, 'homes-to-check'] as const,
+  homeToCheck: (id: string) => ['me', 'home-to-check', id] as const,
+  reports: (userId: string | null) => ['me', userId, 'reports'] as const,
   swapProposals: (userId: string | null) => ['me', userId, 'swap-proposals'] as const,
 };
 
@@ -116,6 +120,46 @@ export function useSwapProposals() {
         : false,
   });
 }
+
+export function useMySwapNote(enabled: boolean) {
+  const { userId } = useAuth();
+  return useQuery({
+    queryKey: keys.swapNote(userId),
+    queryFn: () => api.getMySwapNote(),
+    enabled: enabled && userId !== null,
+  });
+}
+
+/** What is waiting for the team. Looks again every minute while an admin has the app open. */
+export function useHomesToCheck() {
+  const { userId } = useAuth();
+  const { data: profile } = useProfile();
+  return useQuery({
+    queryKey: keys.homesToCheck(userId),
+    queryFn: () => api.getHomesToCheck(),
+    enabled: profile?.isAdmin === true,
+    refetchInterval: 60_000,
+  });
+}
+
+export function useReports() {
+  const { userId } = useAuth();
+  const { data: profile } = useProfile();
+  return useQuery({
+    queryKey: keys.reports(userId),
+    queryFn: () => api.getReports(),
+    enabled: profile?.isAdmin === true,
+    refetchInterval: 60_000,
+  });
+}
+
+export const useHomeToCheck = (id: string) =>
+  useQuery({
+    queryKey: keys.homeToCheck(id),
+    queryFn: () => api.getHomeToCheck(id),
+    // Always look at the newest version before deciding.
+    refetchOnMount: 'always',
+  });
 
 /** Runs an action, then refreshes the signed-in person's data. */
 export function useAction<Input, Output>(action: (input: Input) => Promise<Output>) {
