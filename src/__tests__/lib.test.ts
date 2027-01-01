@@ -1,9 +1,10 @@
 import { defaultFilters, filterListings } from '@/data/filter-listings';
-import { areaKnownAs, areas, findAreas } from '@/data/reference';
+import { sampleAreas } from '@/data/sample-areas';
 import { sampleListings } from '@/data/sample-listings';
 import type { Pricing } from '@/data/types';
 import { addDays, monthGrid, nightsBetween, shiftMonth, todayInMalawi } from '@/lib/dates';
 import { displayPhone, normalizePhone } from '@/lib/phone';
+import { areaLine, findAreas, kilometresBetween, nameFromId } from '@/lib/places';
 import { isDirectMatch } from '@/lib/swap';
 import { formatMoney, moveInTotal, stayTotal } from '@/lib/pricing';
 
@@ -86,20 +87,24 @@ test('a direct swap needs both areas and both sizes to fit', () => {
   expect(isDirectMatch({ ...mine, bedrooms: 2 }, theirs)).toBe(false);
 });
 
-test('areas are found by number, by name and by the other names people use', () => {
-  expect(areas).toHaveLength(58);
-  expect(new Set(areas).size).toBe(58);
-  expect(findAreas('')).toEqual(areas);
-  expect(findAreas('Area 4')).toEqual(findAreas('4'));
-  expect(findAreas('4')).toEqual(['area-4', ...areas.slice(39, 49)]);
-  expect(findAreas('19')).toEqual(['city-centre']);
-  expect(findAreas(' kawale ')).toEqual(['area-7']);
-  expect(findAreas('mchesi')).toEqual(['area-8', 'area-24']);
-  expect(findAreas('ngoma')).toEqual(['area-50']);
-  expect(findAreas('stadium')).toEqual(['area-48']);
-  expect(findAreas('Blantyre')).toEqual([]);
-  // The result says why it was found.
-  expect(areaKnownAs('area-24')).toBe('Ngwenya');
-  expect(areaKnownAs('area-24', 'mchesi')).toBe('Mchesi Hill');
-  expect(areaKnownAs('area-24', '24')).toBe('Ngwenya');
+test('areas are found by number, by name and by what is there', () => {
+  const find = (query: string) => findAreas(sampleAreas, query).map(({ id }) => id);
+  expect(find('')).toHaveLength(sampleAreas.length);
+  expect(find('Area 14')).toEqual(['area-14']);
+  expect(find('4')).toEqual(['area-43', 'area-47', 'area-49']);
+  expect(find('19')).toEqual(['city-centre']);
+  expect(find(' kawale ')).toEqual(['area-7']);
+  expect(find('mchesi')).toEqual(['area-8', 'area-24']);
+  expect(find('ngoma')).toEqual(['area-50']);
+  expect(find('Blantyre')).toEqual([]);
+});
+
+test('an area says why it was found, and how far it is', () => {
+  const byId = (id: string) => sampleAreas.find((area) => area.id === id)!;
+  expect(areaLine(byId('area-24'))).toBe('Ngwenya');
+  expect(areaLine(byId('area-24'), '24')).toBe('Ngwenya');
+  expect(areaLine(byId('area-24'), 'mchesi')).toBe('Mchesi Hill (Ngwenya) and Area 24 township');
+  const away = kilometresBetween(byId('area-25').center!, byId('city-centre').center!);
+  expect(away).toBeCloseTo(9.8, 1);
+  for (const { id, name } of sampleAreas) expect(nameFromId(id)).toBe(name);
 });

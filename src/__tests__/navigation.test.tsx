@@ -6,6 +6,8 @@ import { api } from '@/data/api';
 import { SAMPLE_CODE } from '@/data/sample-api';
 import { strings } from '@/strings/en';
 
+const { places } = strings;
+
 const press = async (name: string | RegExp) =>
   fireEvent.press(await screen.findByRole('button', { name, disabled: false }));
 
@@ -76,7 +78,8 @@ test('a resident lists a home, gets a matching proposal and agrees to swap', asy
   sayYes();
   await renderRouter('./src/app', { initialUrl: '/swap' });
   await press(t.list);
-  await type(strings.areas.search, 'chimutu');
+  await press(`${places.area}, ${places.chooseArea}`);
+  await type(places.search, 'chimutu');
   await press(/^Area 18/);
   await press(strings.propertyTypes.house);
   await press(t.form.next);
@@ -87,7 +90,9 @@ test('a resident lists a home, gets a matching proposal and agrees to swap', asy
   await press(t.form.next);
   await press(t.form.moreOf(t.form.bedrooms));
   await press(t.form.next);
+  await press(`${places.areas}, ${places.chosen(0)}`);
   await press(/^Area 12/);
+  await press(places.done(1));
   await press(t.form.next);
   await press(t.form.save);
 
@@ -242,4 +247,26 @@ test('the look can be light, dark or the same as the phone, and is remembered', 
   await fireEvent.press(await screen.findByRole('button', { name: looks.system }));
   expect(await selected(looks.system)).toBeOnTheScreen();
   expect(phone).toHaveBeenLastCalledWith('auto');
+});
+
+test('someone new in town picks the city, then an area, and sees where it is', async () => {
+  await renderRouter('./src/app', { initialUrl: '/filters' });
+  await press(`${places.city}, Lilongwe`);
+  // Choosing the city leads straight to its areas.
+  await press(/^Lilongwe/);
+  expect(await screen.findByText(places.areaTitle('Lilongwe'))).toBeOnTheScreen();
+  await press(/^Area 14, MAGU campus/);
+  expect(await screen.findByText('MAGU campus and residential houses')).toBeOnTheScreen();
+  expect(screen.getByText(places.away(1.6))).toBeOnTheScreen();
+  // Nothing is listed there yet, so the nearest area that has something comes first.
+  expect(screen.getByText(strings.filters.nearest)).toBeOnTheScreen();
+  const near = screen.getAllByRole('button', { name: /^(Area \d+|City Centre), 1 place$/ });
+  expect(near[0]).toHaveAccessibleName('City Centre, 1 place');
+
+  await press(/^Area, Area 14/);
+  await press(new RegExp(`^${places.anyArea}`));
+  await press(`${places.area}, ${places.anyArea}`);
+  await press(/^Area 10, Nyama.*1 place$/);
+  await press(strings.filters.show(1));
+  expect((await screen.findAllByText('Area 10')).length).toBeGreaterThan(0);
 });

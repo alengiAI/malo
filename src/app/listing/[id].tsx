@@ -22,9 +22,8 @@ import { Button, ErrorMessage, IconButton, Loading, Message, Txt } from '@/compo
 import { useAuth } from '@/context/auth';
 import { api } from '@/data/api';
 import { defaultFilters } from '@/data/filter-listings';
-import { areaName } from '@/data/reference';
 import type { Listing, SearchMode } from '@/data/types';
-import { useListing, useListings } from '@/hooks/queries';
+import { useListing, useListings, usePlaces } from '@/hooks/queries';
 import { askReport, openContact } from '@/lib/contact';
 import {
   formatMoney,
@@ -225,6 +224,7 @@ function ReportButton({ listing }: { listing: Listing }) {
 }
 
 function ListingPage({ listing, mode }: { listing: Listing; mode: SearchMode }) {
+  const { areaName } = usePlaces();
   const insets = useSafeAreaInsets();
   const { width, height } = useWindowDimensions();
   const [photo, setPhoto] = useState(0);

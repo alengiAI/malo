@@ -16,7 +16,6 @@ import { swapTitle } from '@/components/swap-card';
 import { ErrorMessage, Loading, Segmented, Txt } from '@/components/ui';
 import { useAuth } from '@/context/auth';
 import { api } from '@/data/api';
-import { areaName } from '@/data/reference';
 import type { ContactMethod, MaloRequest, Profile, SwapHome } from '@/data/types';
 import {
   useAction,
@@ -26,6 +25,7 @@ import {
   useReports,
   useRequests,
   useSwapProposals,
+  usePlaces,
 } from '@/hooks/queries';
 import { formatDate, todayInMalawi } from '@/lib/dates';
 import { strings } from '@/strings/en';
@@ -39,6 +39,7 @@ const Rise = ({ order, children }: { order: number; children: ReactNode }) => (
 );
 
 function MyHome({ home }: { home: SwapHome }) {
+  const { areaName } = usePlaces();
   const { data: proposals = [] } = useSwapProposals();
   const waiting = proposals.filter(
     (item) => item.direction === 'received' && item.status === 'pending',
@@ -48,7 +49,7 @@ function MyHome({ home }: { home: SwapHome }) {
   return (
     <PressableScale
       accessibilityRole="button"
-      accessibilityLabel={`${swapTitle(home)}. ${state}`}
+      accessibilityLabel={`${swapTitle(home, areaName)}. ${state}`}
       scaleTo={0.98}
       onPress={() => router.navigate('/swap')}
       className="h-[196px] overflow-hidden rounded-lg bg-primary"

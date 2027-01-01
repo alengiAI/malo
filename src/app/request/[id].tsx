@@ -12,9 +12,8 @@ import { SuccessCheck } from '@/components/success-check';
 import { Button, ErrorMessage, Loading, Stepper, Txt } from '@/components/ui';
 import { useAuth } from '@/context/auth';
 import { api } from '@/data/api';
-import { areaName } from '@/data/reference';
 import type { Listing, SearchMode, TimeSlot } from '@/data/types';
-import { useAction, useListing } from '@/hooks/queries';
+import { useAction, useListing, usePlaces } from '@/hooks/queries';
 import { addDays, formatDate, nightsBetween, todayInMalawi } from '@/lib/dates';
 import { haptics } from '@/lib/haptics';
 import { formatMoney, stayTotal } from '@/lib/pricing';
@@ -25,6 +24,7 @@ const t = strings.request;
 const TIMES: TimeSlot[] = ['morning', 'afternoon', 'evening'];
 
 const Summary = ({ listing }: { listing: Listing }) => {
+  const { areaName } = usePlaces();
   const { colors } = useTheme();
   return (
     <View className="flex-row items-center gap-md">

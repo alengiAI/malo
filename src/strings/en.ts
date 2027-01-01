@@ -48,17 +48,37 @@ export const strings = {
     emptyBody: 'Try another area or remove some filters.',
     clear: 'Clear filters',
   },
-  areas: {
+  places: {
+    city: 'City',
+    area: 'Area',
+    areas: 'Areas',
+    loading: 'Loading',
+    anyArea: 'Any area',
+    anyAreaBody: (city: string) => `Look everywhere in ${city}`,
+    chooseArea: 'Choose an area',
+    chosen: (count: number) => (count === 0 ? 'Choose areas' : `${plural(count, 'area')} chosen`),
+    cityTitle: 'Choose a city',
+    areaTitle: (city: string) => `Areas of ${city}`,
+    areaCount: (count: number) => plural(count, 'area'),
     search: 'Search areas',
-    placeholder: 'Area or name, such as Kawale',
+    placeholder: 'Number or name, such as Kawale',
     clearSearch: 'Clear the search',
     notFound: 'No area has that name. Try its number.',
-    showAll: (count: number) => `Show all ${count} areas`,
-    showFewer: 'Show fewer areas',
+    done: (count: number) => (count === 0 ? 'Done' : `Done, ${plural(count, 'area')} chosen`),
+    remove: (area: string) => `Remove ${area}`,
+    away: (kilometres: number) =>
+      kilometres < 1
+        ? 'In or next to the city centre'
+        : `About ${Math.round(kilometres)} km from the city centre`,
+    awayShort: (kilometres: number) =>
+      kilometres < 1 ? 'Near the centre' : `${Math.round(kilometres)} km from the centre`,
+    noMap: 'Its place on the map is not known yet',
   },
   filters: {
     title: 'Search and filters',
-    area: 'Area',
+    where: 'Where',
+    withPlaces: 'Areas with places now',
+    nearest: 'No places here yet. These areas are the nearest:',
     type: 'Property type',
     bedrooms: 'Bedrooms',
     any: 'Any',

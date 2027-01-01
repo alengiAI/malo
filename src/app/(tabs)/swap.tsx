@@ -13,7 +13,6 @@ import { SwapProposalCard } from '@/components/swap-proposal';
 import { Button, ErrorMessage, Loading, Txt } from '@/components/ui';
 import { useAuth } from '@/context/auth';
 import { api } from '@/data/api';
-import { areaName } from '@/data/reference';
 import type { SwapHome } from '@/data/types';
 import {
   useAction,
@@ -21,6 +20,7 @@ import {
   useMySwapNote,
   useSwapHomes,
   useSwapProposals,
+  usePlaces,
 } from '@/hooks/queries';
 import { groupSwaps } from '@/lib/swap';
 import { strings } from '@/strings/en';
@@ -96,6 +96,7 @@ function Intro({ homes }: { homes: SwapHome[] }) {
 }
 
 function MyHome({ home }: { home: SwapHome }) {
+  const { areaName } = usePlaces();
   const { colors, shadows } = useTheme();
   const pause = useAction(() => api.setSwapPaused(home.status === 'approved'));
   const { data: note } = useMySwapNote(home.status === 'rejected');
@@ -122,7 +123,7 @@ function MyHome({ home }: { home: SwapHome }) {
         )}
         <View className="flex-1 gap-[2px]">
           <Txt variant="strong" numberOfLines={1}>
-            {swapTitle(home)}
+            {swapTitle(home, areaName)}
           </Txt>
           <Txt variant="muted" numberOfLines={2}>
             {t.lookingIn(home.wantedAreas.map(areaName).join(', '))}

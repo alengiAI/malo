@@ -3,8 +3,8 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { Link } from 'expo-router';
 import { View } from 'react-native';
 
-import { areaName } from '@/data/reference';
 import type { SwapHome } from '@/data/types';
+import { usePlaces } from '@/hooks/queries';
 import { strings } from '@/strings/en';
 import { useTheme } from '@/theme/theme';
 
@@ -15,7 +15,7 @@ import { Txt } from './ui';
 
 const t = strings.swap;
 
-export const swapTitle = (home: SwapHome) =>
+export const swapTitle = (home: SwapHome, areaName: (id: string) => string) =>
   t.homeTitle(home.bedrooms, strings.propertyTypes[home.propertyType], areaName(home.area));
 
 /** Areas as small tags. The one that matters to the reader comes first, in blue. */
@@ -28,6 +28,7 @@ export function AreaTags({
   highlight?: string;
   max?: number;
 }) {
+  const { areaName } = usePlaces();
   const sorted = [...areas].sort((a, b) => Number(b === highlight) - Number(a === highlight));
   return (
     <View className="flex-1 flex-row flex-wrap gap-[6px]">
@@ -58,11 +59,12 @@ type Props = { home: SwapHome; myArea?: string; match?: boolean };
 
 /** One card: where the home is on the photo, where the resident wants to go under it. */
 export function SwapCard({ home, myArea, match = false }: Props) {
+  const { areaName } = usePlaces();
   const { shadows } = useTheme();
   return (
     <Link href={{ pathname: '/swap/[id]', params: { id: home.id } }} asChild>
       <PressableScale
-        accessibilityLabel={swapTitle(home)}
+        accessibilityLabel={swapTitle(home, areaName)}
         scaleTo={0.98}
         className="rounded-lg bg-card p-sm"
         style={{ boxShadow: shadows.card }}

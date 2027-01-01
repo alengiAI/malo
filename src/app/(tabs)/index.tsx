@@ -22,9 +22,9 @@ import { Button, ErrorMessage, Message, Segmented, Skeleton, Txt } from '@/compo
 import { useFilters } from '@/context/filters';
 import { api } from '@/data/api';
 import { countFilters, defaultFilters } from '@/data/filter-listings';
-import { areaName, propertyTypes } from '@/data/reference';
+import { propertyTypes } from '@/data/reference';
 import type { Filters, Listing, SearchMode } from '@/data/types';
-import { useListings } from '@/hooks/queries';
+import { useListings, usePlaces } from '@/hooks/queries';
 import { haptics } from '@/lib/haptics';
 import { formatMoney } from '@/lib/pricing';
 import { strings } from '@/strings/en';
@@ -45,6 +45,7 @@ function searchSummary(filters: Filters) {
 }
 
 function SearchBar({ filters }: { filters: Filters }) {
+  const { areaName } = usePlaces();
   const { shadows } = useTheme();
   const count = countFilters(filters);
   return (
@@ -171,6 +172,7 @@ function Featured({ listings, mode }: { listings: Listing[]; mode: SearchMode })
 }
 
 function Areas({ listings, onPick }: { listings: Listing[]; onPick: (area: string) => void }) {
+  const { areaName } = usePlaces();
   const groups = new Map<string, Listing[]>();
   for (const item of listings) groups.set(item.area, [...(groups.get(item.area) ?? []), item]);
   return (
@@ -238,6 +240,7 @@ const CardSkeleton = () => {
 };
 
 export default function ExploreScreen() {
+  const { areaName } = usePlaces();
   const { colors, shadows } = useTheme();
   const { filters, setFilters } = useFilters();
   const { data, isPending, isError, refetch } = useListings(filters);

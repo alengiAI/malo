@@ -12,6 +12,7 @@ import CalendarDays from 'lucide-react-native/icons/calendar-days';
 import Camera from 'lucide-react-native/icons/camera';
 import Car from 'lucide-react-native/icons/car';
 import Check from 'lucide-react-native/icons/check';
+import ChevronDown from 'lucide-react-native/icons/chevron-down';
 import ChevronLeft from 'lucide-react-native/icons/chevron-left';
 import ChevronRight from 'lucide-react-native/icons/chevron-right';
 import CookingPot from 'lucide-react-native/icons/cooking-pot';
@@ -79,6 +80,7 @@ const icons = {
   forward: ArrowRight,
   previous: ChevronLeft,
   next: ChevronRight,
+  down: ChevronDown,
   close: X,
   check: Check,
   plus: Plus,

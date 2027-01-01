@@ -4,6 +4,7 @@ import { stayTotal } from '@/lib/pricing';
 import { isDirectMatch } from '@/lib/swap';
 
 import { filterListings } from './filter-listings';
+import { sampleAreas, sampleCities } from './sample-areas';
 import { sampleListings } from './sample-listings';
 import { sampleSwapHomes } from './sample-swaps';
 import type {
@@ -110,6 +111,7 @@ export function createSampleApi(): MaloApi {
 
   return {
     isSample: true,
+    getPlaces: async () => ({ cities: sampleCities, areas: sampleAreas }),
     searchListings: async (filters) => filterListings(sampleListings, filters),
     getListing: async (id) => sampleListings.find((item) => item.id === id) ?? null,
     getSavedListings: async () => sampleListings.filter((item) => saved.has(item.id)),

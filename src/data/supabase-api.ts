@@ -131,6 +131,34 @@ export function createSupabaseApi(db: SupabaseClient): MaloApi {
   return {
     isSample: false,
 
+    async getPlaces() {
+      const [cities, areas] = await Promise.all([
+        db.from('cities').select('id, name, latitude, longitude').order('name'),
+        db
+          .from('areas')
+          .select('id, city, number, name, known_as, description, latitude, longitude')
+          .order('number')
+          .order('name'),
+      ]);
+      const center = ({ latitude, longitude }: Row) => ({ latitude, longitude });
+      return {
+        cities: (check(cities) as Row[]).map((row) => ({
+          id: row.id,
+          name: row.name,
+          center: center(row),
+        })),
+        areas: (check(areas) as Row[]).map((row) => ({
+          id: row.id,
+          city: row.city,
+          number: row.number,
+          name: row.name,
+          knownAs: row.known_as,
+          description: row.description,
+          center: row.latitude === null ? null : center(row),
+        })),
+      };
+    },
+
     async searchListings(filters) {
       let query = db
         .from('properties')

@@ -10,8 +10,8 @@ import Animated, {
   withSpring,
 } from 'react-native-reanimated';
 
-import { areaName } from '@/data/reference';
 import type { SwapHome } from '@/data/types';
+import { usePlaces } from '@/hooks/queries';
 import { strings } from '@/strings/en';
 import { useTheme } from '@/theme/theme';
 
@@ -21,6 +21,7 @@ import { Txt } from './ui';
 type Side = Pick<SwapHome, 'area' | 'photos'>;
 
 function Half({ home, label, height }: { home: Side; label: string; height: number }) {
+  const { areaName } = usePlaces();
   return (
     <View style={{ height }} className="flex-1 overflow-hidden rounded-lg bg-primary">
       {home.photos[0] ? (

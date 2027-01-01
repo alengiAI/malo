@@ -11,7 +11,7 @@ import { swapTitle } from '@/components/swap-card';
 import { Button, ErrorMessage, Loading, Message, Segmented, Txt } from '@/components/ui';
 import { api } from '@/data/api';
 import type { HomeToCheck, Report } from '@/data/types';
-import { useAction, useHomesToCheck, useProfile, useReports } from '@/hooks/queries';
+import { useAction, useHomesToCheck, useProfile, useReports, usePlaces } from '@/hooks/queries';
 import { formatDay, todayInMalawi } from '@/lib/dates';
 import { displayPhone } from '@/lib/phone';
 import { strings } from '@/strings/en';
@@ -24,12 +24,13 @@ type Tab = 'homes' | 'reports';
 const sentOn = (at: string) => t.sent(formatDay(todayInMalawi(Date.parse(at))));
 
 function HomeRow({ home }: { home: HomeToCheck }) {
+  const { areaName } = usePlaces();
   const { colors } = useTheme();
   const { name, phone } = home.owner;
   return (
     <PressableScale
       accessibilityRole="button"
-      accessibilityLabel={swapTitle(home)}
+      accessibilityLabel={swapTitle(home, areaName)}
       scaleTo={0.98}
       onPress={() => router.push({ pathname: '/admin/swap/[id]', params: { id: home.id } })}
       className="flex-row items-center gap-[14px] rounded-lg bg-surface p-[14px]"
@@ -47,7 +48,7 @@ function HomeRow({ home }: { home: HomeToCheck }) {
       )}
       <View className="flex-1 gap-[2px]">
         <Txt variant="strong" numberOfLines={1}>
-          {swapTitle(home)}
+          {swapTitle(home, areaName)}
         </Txt>
         <Txt variant="muted" numberOfLines={1}>
           {name ?? (phone ? displayPhone(`+${phone.replace(/^\+/, '')}`) : t.noName)}

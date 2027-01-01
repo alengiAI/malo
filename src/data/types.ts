@@ -141,8 +141,23 @@ export type SwapProposal = {
 };
 
 /** Everything the screens need. One version talks to Supabase, the other holds sample data. */
+export type Point = { latitude: number; longitude: number };
+export type City = { id: string; name: string; center: Point };
+export type Area = {
+  id: string;
+  city: string;
+  number: number | null;
+  name: string;
+  /** What people call it, shown next to the number. */
+  knownAs: string;
+  description: string;
+  /** The rough middle, or nothing when it could not be placed on the map. */
+  center: Point | null;
+};
+
 export type MaloApi = {
   isSample: boolean;
+  getPlaces(): Promise<{ cities: City[]; areas: Area[] }>;
   searchListings(filters: Filters): Promise<Listing[]>;
   getListing(id: string): Promise<Listing | null>;
   getSavedListings(): Promise<Listing[]>;

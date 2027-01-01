@@ -16,7 +16,7 @@ import { Button, ErrorMessage, IconButton, Loading, Message, Txt } from '@/compo
 import { useAuth } from '@/context/auth';
 import { api } from '@/data/api';
 import type { SwapHome } from '@/data/types';
-import { useMySwapHome, useSwapHome, useSwapProposals } from '@/hooks/queries';
+import { useMySwapHome, useSwapHome, useSwapProposals, usePlaces } from '@/hooks/queries';
 import { askReport } from '@/lib/contact';
 import { formatMoney } from '@/lib/pricing';
 import { compareSwap } from '@/lib/swap';
@@ -80,6 +80,7 @@ function useNextStep(home: SwapHome): { title: string; note?: string; onPress?: 
 }
 
 function SwapHomePage({ home }: { home: SwapHome }) {
+  const { areaName } = usePlaces();
   const { userId } = useAuth();
   const { data: mine } = useMySwapHome();
   const insets = useSafeAreaInsets();
@@ -132,7 +133,7 @@ function SwapHomePage({ home }: { home: SwapHome }) {
                 </View>
                 <Txt variant="caption">{home.reference}</Txt>
               </View>
-              <Txt variant="title">{swapTitle(home)}</Txt>
+              <Txt variant="title">{swapTitle(home, areaName)}</Txt>
               {home.landmark && <Txt className="text-text-muted">{home.landmark}</Txt>}
               <View className="mt-md flex-row gap-[10px]">
                 <Fact icon="bed" value={strings.listing.bedrooms(home.bedrooms)} />
@@ -183,7 +184,7 @@ function SwapHomePage({ home }: { home: SwapHome }) {
       </Animated.ScrollView>
       <CollapsingBar scrollY={scrollY} from={hero - 150} to={hero - 90}>
         <Txt variant="label" numberOfLines={1} className="px-[52px]">
-          {swapTitle(home)}
+          {swapTitle(home, areaName)}
         </Txt>
       </CollapsingBar>
       <View style={{ top: insets.top + 4 }} className="absolute left-[16px]">

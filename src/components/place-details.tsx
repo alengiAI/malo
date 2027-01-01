@@ -1,14 +1,14 @@
 import type { ReactNode } from 'react';
-import { Platform, View } from 'react-native';
-import MapView, { Circle } from 'react-native-maps';
+import { View } from 'react-native';
 
 import type { Listing } from '@/data/types';
+import { usePlaces } from '@/hooks/queries';
 import { formatDay } from '@/lib/dates';
 import { approximatePoint } from '@/lib/location';
 import { strings } from '@/strings/en';
 import { useTheme } from '@/theme/theme';
 
-import { areaLabel } from './area-picker';
+import { CircleMap } from './circle-map';
 import { Icon, type IconName } from './icon';
 import { Txt } from './ui';
 
@@ -80,32 +80,15 @@ export function Checks({ place }: { place: Verified }) {
 }
 
 export function Where({ place, note }: { place: Located; note: string }) {
-  const { colors, scheme } = useTheme();
-  const point = approximatePoint(place);
+  const { areaOf, areaName } = usePlaces();
+  const area = areaOf(place.area);
+  const point = approximatePoint(place.id, area?.center);
   return (
     <Section title={t.where}>
-      {point && (
-        <View className="h-[220px] overflow-hidden rounded-lg bg-surface" pointerEvents="none">
-          <MapView
-            userInterfaceStyle={scheme}
-            style={{ flex: 1 }}
-            mapType={Platform.OS === 'ios' ? 'mutedStandard' : 'standard'}
-            liteMode={Platform.OS === 'android'}
-            initialRegion={{ ...point, latitudeDelta: 0.032, longitudeDelta: 0.032 }}
-          >
-            <Circle
-              center={point}
-              radius={650}
-              strokeWidth={2}
-              strokeColor={colors.tint}
-              fillColor="rgba(35,71,217,0.16)"
-            />
-          </MapView>
-        </View>
-      )}
+      {point && <CircleMap point={point} height={220} radius={650} zoom={0.032} />}
       <View className="gap-[2px]">
         <Txt variant="strong">
-          {[areaLabel(place.area), place.landmark].filter(Boolean).join(', ')}
+          {[areaName(place.area), area?.knownAs, place.landmark].filter(Boolean).join(', ')}
         </Txt>
         {point && <Txt variant="muted">{note}</Txt>}
       </View>

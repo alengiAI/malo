@@ -1,13 +1,12 @@
-import { areaCenter } from '@/data/reference';
+import type { Point } from '@/data/types';
 
 /**
- * A point near the middle of the listing's area. It is moved by a small fixed amount
- * so pins do not overlap, and it never shows the real address.
+ * A point near the middle of an area. It is moved by a small fixed amount so pins do not
+ * overlap, and it never shows the real address.
  */
-export function approximatePoint(listing: { id: string; area: string }) {
-  const center = areaCenter(listing.area);
+export function approximatePoint(id: string, center: Point | null | undefined) {
   if (!center) return null;
-  const seed = [...listing.id].reduce((sum, char) => (sum * 31 + char.charCodeAt(0)) % 9973, 7);
+  const seed = [...id].reduce((sum, char) => (sum * 31 + char.charCodeAt(0)) % 9973, 7);
   const angle = (seed % 360) * (Math.PI / 180);
   return {
     latitude: center.latitude + Math.sin(angle) * 0.0022,

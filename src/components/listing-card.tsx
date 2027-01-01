@@ -3,8 +3,8 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { Link } from 'expo-router';
 import { useWindowDimensions, View } from 'react-native';
 
-import { areaName } from '@/data/reference';
 import type { Listing, SearchMode } from '@/data/types';
+import { usePlaces } from '@/hooks/queries';
 import { formatMoney, headlinePrice, moveInTotal } from '@/lib/pricing';
 import { strings } from '@/strings/en';
 import { useTheme } from '@/theme/theme';
@@ -48,7 +48,7 @@ export function Price({ listing, mode }: { listing: Listing; mode: SearchMode })
   );
 }
 
-const place = (listing: Listing) =>
+const place = (listing: Listing, areaName: (id: string) => string) =>
   `${strings.propertyTypes[listing.propertyType] ?? listing.propertyType} in ${areaName(listing.area)}`;
 
 type Props = { listing: Listing; mode: SearchMode };
@@ -68,6 +68,7 @@ function Fact({ icon, label }: { icon: IconName; label: string }) {
 
 /** Main result card: swipeable photos and the details together. The photo grows into the page. */
 export function ListingCard({ listing, mode }: Props) {
+  const { areaName } = usePlaces();
   const { shadows } = useTheme();
   const screen = useWindowDimensions();
   const width = Math.min(screen.width, layout.maxContentWidth) - 40 - EDGE * 2;
@@ -91,7 +92,7 @@ export function ListingCard({ listing, mode }: Props) {
               {listing.title}
             </Txt>
             <Txt variant="muted" numberOfLines={1} className="mt-[2px]">
-              {place(listing)}
+              {place(listing, areaName)}
             </Txt>
             <View className="mt-[12px] flex-row flex-wrap gap-x-[18px] gap-y-[6px]">
               <Fact icon="bed" label={strings.listing.bedrooms(listing.bedrooms)} />
@@ -123,6 +124,7 @@ export function ListingCard({ listing, mode }: Props) {
 
 /** Tall photo with the words on top, for the featured row. */
 export function FeatureCard({ listing, mode, width }: Props & { width: number }) {
+  const { areaName } = usePlaces();
   return (
     <View style={{ width }}>
       <Link href={listingHref(listing, mode)} asChild>
@@ -189,6 +191,7 @@ export function TileCard({
   width,
   ratio = 1.15,
 }: Props & { width: number; ratio?: number }) {
+  const { areaName } = usePlaces();
   const { shadows } = useTheme();
   const photo = width - EDGE * 2;
   return (
@@ -227,6 +230,7 @@ export function TileCard({
 
 /** Horizontal card that floats over the map. */
 export function MapCard({ listing, mode, width }: Props & { width: number }) {
+  const { areaName } = usePlaces();
   const { shadows } = useTheme();
   return (
     <Link href={listingHref(listing, mode)} asChild>
@@ -246,7 +250,7 @@ export function MapCard({ listing, mode, width }: Props & { width: number }) {
         </Link.AppleZoom>
         <View className="flex-1 justify-center gap-[3px] px-md">
           <Txt variant="caption" numberOfLines={1}>
-            {place(listing)}
+            {place(listing, areaName)}
           </Txt>
           <Txt variant="label" numberOfLines={2}>
             {listing.title}

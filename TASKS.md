@@ -25,7 +25,7 @@ Use this list to keep the coding agent inside the agreed scope. Complete tasks i
 
 - [ ] Implement the entities defined in `PLANNING.md`.
 - [ ] Add database migrations or schema management.
-- [ ] Add seed data for Lilongwe areas, property types, and amenities.
+- [x] Add seed data for Lilongwe areas, property types, and amenities.
 - [ ] Add object storage for listing photos.
 - [ ] Validate uploaded file type, size, and image count.
 - [ ] Generate or store compressed image variants.
@@ -34,7 +34,8 @@ Use this list to keep the coding agent inside the agreed scope. Complete tasks i
 ## Phase 3 — public discovery
 
 - [ ] Build the home screen with Stay and Rent mode selection.
-- [ ] Build listing search with area, price, bedrooms, property type, and verification filters.
+- [x] Build listing search with city, area, price, bedrooms, property type, and verification filters.
+- [ ] Before adding a second city: search listings by city too, and read the city name on Explore from the database.
 - [ ] Build listing result cards with price, area, photos, verification, and last-verified date.
 - [ ] Build listing details with full cost breakdown and amenities.
 - [ ] Show nightly/weekly/monthly prices for Stay listings.

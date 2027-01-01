@@ -5,8 +5,8 @@ import { ActivityIndicator, View } from 'react-native';
 import Animated, { FadeInRight } from 'react-native-reanimated';
 import { toast } from 'sonner-native';
 
-import { AreaPicker } from '@/components/area-picker';
 import { Icon } from '@/components/icon';
+import { PlaceSelect } from '@/components/place-select';
 import { PressableScale } from '@/components/pressable-scale';
 import { Sheet } from '@/components/sheet';
 import { TypeTiles } from '@/components/type-tiles';
@@ -23,7 +23,7 @@ import {
 import { useAuth } from '@/context/auth';
 import { api } from '@/data/api';
 import type { SwapHome, SwapHomeInput } from '@/data/types';
-import { useAction, useMySwapHome } from '@/hooks/queries';
+import { useAction, useMySwapHome, usePlaces } from '@/hooks/queries';
 import { pickPhotos } from '@/lib/photos';
 import { strings } from '@/strings/en';
 import { useTheme } from '@/theme/theme';
@@ -81,7 +81,7 @@ function HomeStep({ draft, change }: StepProps) {
   return (
     <>
       <Group title={t.area}>
-        <AreaPicker
+        <PlaceSelect
           selected={draft.area ? [draft.area] : []}
           onPress={(area) =>
             change({ area, wantedAreas: draft.wantedAreas.filter((id) => id !== area) })
@@ -145,22 +145,42 @@ function DetailsStep({ draft, change }: StepProps) {
 }
 
 function WishStep({ draft, change }: StepProps) {
+  const { colors } = useTheme();
+  const { areaName } = usePlaces();
   const { wantedAreas } = draft;
+  const toggle = (area: string) =>
+    change({
+      wantedAreas: wantedAreas.includes(area)
+        ? wantedAreas.filter((id) => id !== area)
+        : [...wantedAreas, area],
+    });
   return (
     <>
       <Group title={t.wanted} note={t.wantedBody(MAX_WANTED)}>
-        <AreaPicker
+        <PlaceSelect
           selected={wantedAreas}
           without={draft.area}
           max={MAX_WANTED}
-          onPress={(area) =>
-            change({
-              wantedAreas: wantedAreas.includes(area)
-                ? wantedAreas.filter((id) => id !== area)
-                : [...wantedAreas, area],
-            })
-          }
+          onPress={toggle}
         />
+        {wantedAreas.length > 0 && (
+          <View className="flex-row flex-wrap gap-sm">
+            {wantedAreas.map((area) => (
+              <PressableScale
+                key={area}
+                accessibilityRole="button"
+                accessibilityLabel={strings.places.remove(areaName(area))}
+                onPress={() => toggle(area)}
+                className="h-[40px] flex-row items-center gap-[6px] rounded-full bg-primary pl-[16px] pr-[12px]"
+              >
+                <Txt variant="label" className="text-on-primary">
+                  {areaName(area)}
+                </Txt>
+                <Icon name="close" size={16} color={colors['on-primary']} />
+              </PressableScale>
+            ))}
+          </View>
+        )}
       </Group>
       <Group title={t.minBedrooms}>
         <Segmented

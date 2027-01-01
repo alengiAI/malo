@@ -4,9 +4,11 @@ import { router } from 'expo-router';
 import { useAuth } from '@/context/auth';
 import { api } from '@/data/api';
 import type { Filters, Listing } from '@/data/types';
+import { nameFromId } from '@/lib/places';
 
 /** Keys starting with 'me' hold private data and are cleared on sign-out. */
 const keys = {
+  places: ['places'] as const,
   listings: (filters: Filters) => ['listings', filters] as const,
   listing: (id: string) => ['listing', id] as const,
   saved: (userId: string | null) => ['me', userId, 'saved'] as const,
@@ -21,6 +23,28 @@ const keys = {
   reports: (userId: string | null) => ['me', userId, 'reports'] as const,
   swapProposals: (userId: string | null) => ['me', userId, 'swap-proposals'] as const,
 };
+
+const DAY = 86_400_000;
+
+/** The cities and their areas. They rarely change, so they are asked for once a day at most. */
+export function usePlaces() {
+  const { data, isError, refetch } = useQuery({
+    queryKey: keys.places,
+    queryFn: () => api.getPlaces(),
+    staleTime: DAY,
+    gcTime: DAY,
+  });
+  const areas = data?.areas ?? [];
+  const areaOf = (id: string | null | undefined) => areas.find((area) => area.id === id);
+  return {
+    cities: data?.cities ?? [],
+    areas,
+    areaOf,
+    areaName: (id: string) => areaOf(id)?.name ?? nameFromId(id),
+    isError,
+    refetch,
+  };
+}
 
 export const useListings = (filters: Filters) =>
   useQuery({

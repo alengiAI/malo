@@ -12,9 +12,8 @@ import { goBack, Sheet } from '@/components/sheet';
 import { AreaTags, swapTitle } from '@/components/swap-card';
 import { Button, Chip, ErrorMessage, Field, Loading, Message, Txt } from '@/components/ui';
 import { api } from '@/data/api';
-import { areaName } from '@/data/reference';
 import type { HomeDecision, HomeToCheck } from '@/data/types';
-import { useAction, useHomeToCheck } from '@/hooks/queries';
+import { useAction, useHomeToCheck, usePlaces } from '@/hooks/queries';
 import { openContact } from '@/lib/contact';
 import { haptics } from '@/lib/haptics';
 import { displayPhone } from '@/lib/phone';
@@ -130,6 +129,7 @@ function LevelPicker({ level, onChange }: { level: number; onChange: (level: num
 }
 
 function CheckHome({ home }: { home: HomeToCheck }) {
+  const { areaName } = usePlaces();
   const [level, setLevel] = useState(0);
   const [turningDown, setTurningDown] = useState(false);
   const [note, setNote] = useState('');
@@ -206,7 +206,7 @@ function CheckHome({ home }: { home: HomeToCheck }) {
         <>
           <View className="gap-md">
             <View className="gap-[2px]">
-              <Txt variant="subtitle">{swapTitle(home)}</Txt>
+              <Txt variant="subtitle">{swapTitle(home, areaName)}</Txt>
               <Txt variant="muted">
                 {[home.landmark, t.status[home.status]].filter(Boolean).join(' · ')}
               </Txt>

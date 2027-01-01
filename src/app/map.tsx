@@ -10,9 +10,8 @@ import { PressableScale } from '@/components/pressable-scale';
 import { goBack } from '@/components/sheet';
 import { IconButton, Txt } from '@/components/ui';
 import { useFilters } from '@/context/filters';
-import { areaCenter, areaName } from '@/data/reference';
 import type { Listing } from '@/data/types';
-import { useListings } from '@/hooks/queries';
+import { useListings, usePlaces } from '@/hooks/queries';
 import { haptics } from '@/lib/haptics';
 import { approximatePoint } from '@/lib/location';
 import { headlinePrice, shortMoney } from '@/lib/pricing';
@@ -45,6 +44,7 @@ function PricePin({ label, selected }: { label: string; selected: boolean }) {
 
 export default function MapScreen() {
   const { scheme, shadows } = useTheme();
+  const { areaOf, areaName } = usePlaces();
   const { filters } = useFilters();
   const { data = [] } = useListings(filters);
   const insets = useSafeAreaInsets();
@@ -54,10 +54,10 @@ export default function MapScreen() {
   const [selected, setSelected] = useState(0);
 
   const places = data.flatMap((listing) => {
-    const point = approximatePoint(listing);
+    const point = approximatePoint(listing.id, areaOf(listing.area)?.center);
     return point ? [{ listing, point }] : [];
   });
-  const center = filters.area ? areaCenter(filters.area) : undefined;
+  const center = areaOf(filters.area)?.center;
   const card = Math.min(width - 56, 380);
 
   function focus(index: number) {
