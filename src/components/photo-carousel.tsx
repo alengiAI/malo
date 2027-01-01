@@ -64,7 +64,7 @@ export function PhotoCarousel({
   if (photos.length === 0) {
     return (
       <View style={{ height }} className="w-full items-center justify-center gap-sm bg-surface">
-        <Icon name="image" size={40} color={colors['text-muted']} weight="duotone" />
+        <Icon name="image" size={40} color={colors['text-muted']} />
         <Txt variant="muted">{strings.listing.noPhoto}</Txt>
       </View>
     );

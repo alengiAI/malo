@@ -25,8 +25,8 @@ export function VerificationBadge({ level }: { level: number }) {
       <Icon
         name="verified"
         size={18}
-        weight={checked ? 'fill' : 'regular'}
-        color={checked ? statusColors.success.text : statusColors.neutral.text}
+        color={checked ? '#FFFFFF' : statusColors.neutral.text}
+        fill={checked ? statusColors.success.text : 'none'}
       />
       <Txt variant="caption" className="text-text">
         {strings.listing.badges[level]}

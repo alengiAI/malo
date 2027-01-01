@@ -1,140 +1,150 @@
-import type { Icon as PhosphorIcon, IconWeight } from 'phosphor-react-native';
-import { ArrowLeftIcon } from 'phosphor-react-native/src/icons/ArrowLeft';
-import { ArrowRightIcon } from 'phosphor-react-native/src/icons/ArrowRight';
-import { ArmchairIcon } from 'phosphor-react-native/src/icons/Armchair';
-import { BathtubIcon } from 'phosphor-react-native/src/icons/Bathtub';
-import { BedIcon } from 'phosphor-react-native/src/icons/Bed';
-import { BuildingApartmentIcon } from 'phosphor-react-native/src/icons/BuildingApartment';
-import { CalendarBlankIcon } from 'phosphor-react-native/src/icons/CalendarBlank';
-import { CaretLeftIcon } from 'phosphor-react-native/src/icons/CaretLeft';
-import { CaretRightIcon } from 'phosphor-react-native/src/icons/CaretRight';
-import { CarIcon } from 'phosphor-react-native/src/icons/Car';
-import { ChatTextIcon } from 'phosphor-react-native/src/icons/ChatText';
-import { CheckIcon } from 'phosphor-react-native/src/icons/Check';
-import { CoffeeIcon } from 'phosphor-react-native/src/icons/Coffee';
-import { CookingPotIcon } from 'phosphor-react-native/src/icons/CookingPot';
-import { DoorIcon } from 'phosphor-react-native/src/icons/Door';
-import { DropIcon } from 'phosphor-react-native/src/icons/Drop';
-import { EyeIcon } from 'phosphor-react-native/src/icons/Eye';
-import { EyeSlashIcon } from 'phosphor-react-native/src/icons/EyeSlash';
-import { FlagIcon } from 'phosphor-react-native/src/icons/Flag';
-import { HeartIcon } from 'phosphor-react-native/src/icons/Heart';
-import { HouseIcon } from 'phosphor-react-native/src/icons/House';
-import { HouseLineIcon } from 'phosphor-react-native/src/icons/HouseLine';
-import { ImageIcon } from 'phosphor-react-native/src/icons/Image';
-import { KeyIcon } from 'phosphor-react-native/src/icons/Key';
-import { LaptopIcon } from 'phosphor-react-native/src/icons/Laptop';
-import { LightningIcon } from 'phosphor-react-native/src/icons/Lightning';
-import { MagnifyingGlassIcon } from 'phosphor-react-native/src/icons/MagnifyingGlass';
-import { MapTrifoldIcon } from 'phosphor-react-native/src/icons/MapTrifold';
-import { MinusIcon } from 'phosphor-react-native/src/icons/Minus';
-import { MoonIcon } from 'phosphor-react-native/src/icons/Moon';
-import { PhoneIcon } from 'phosphor-react-native/src/icons/Phone';
-import { PlantIcon } from 'phosphor-react-native/src/icons/Plant';
-import { PlusIcon } from 'phosphor-react-native/src/icons/Plus';
-import { SealCheckIcon } from 'phosphor-react-native/src/icons/SealCheck';
-import { ShareNetworkIcon } from 'phosphor-react-native/src/icons/ShareNetwork';
-import { ShieldCheckIcon } from 'phosphor-react-native/src/icons/ShieldCheck';
-import { SignOutIcon } from 'phosphor-react-native/src/icons/SignOut';
-import { SlidersHorizontalIcon } from 'phosphor-react-native/src/icons/SlidersHorizontal';
-import { SnowflakeIcon } from 'phosphor-react-native/src/icons/Snowflake';
-import { SquaresFourIcon } from 'phosphor-react-native/src/icons/SquaresFour';
-import { SunIcon } from 'phosphor-react-native/src/icons/Sun';
-import { SunHorizonIcon } from 'phosphor-react-native/src/icons/SunHorizon';
-import { TelevisionIcon } from 'phosphor-react-native/src/icons/Television';
-import { ThermometerHotIcon } from 'phosphor-react-native/src/icons/ThermometerHot';
-import { TrashIcon } from 'phosphor-react-native/src/icons/Trash';
-import { UserIcon } from 'phosphor-react-native/src/icons/User';
-import { UsersIcon } from 'phosphor-react-native/src/icons/Users';
-import { WallIcon } from 'phosphor-react-native/src/icons/Wall';
-import { WhatsappLogoIcon } from 'phosphor-react-native/src/icons/WhatsappLogo';
-import { WifiHighIcon } from 'phosphor-react-native/src/icons/WifiHigh';
-import { WifiSlashIcon } from 'phosphor-react-native/src/icons/WifiSlash';
-import { ArrowsLeftRightIcon } from 'phosphor-react-native/src/icons/ArrowsLeftRight';
-import { CameraIcon } from 'phosphor-react-native/src/icons/Camera';
-import { HandshakeIcon } from 'phosphor-react-native/src/icons/Handshake';
-import { MapPinIcon } from 'phosphor-react-native/src/icons/MapPin';
-import { PencilSimpleIcon } from 'phosphor-react-native/src/icons/PencilSimple';
-import { PaperPlaneTiltIcon } from 'phosphor-react-native/src/icons/PaperPlaneTilt';
-import { LockKeyOpenIcon } from 'phosphor-react-native/src/icons/LockKeyOpen';
-import { XIcon } from 'phosphor-react-native/src/icons/X';
+import type { LucideIcon } from 'lucide-react-native';
+import Armchair from 'lucide-react-native/icons/armchair';
+import ArrowLeft from 'lucide-react-native/icons/arrow-left';
+import ArrowLeftRight from 'lucide-react-native/icons/arrow-left-right';
+import ArrowRight from 'lucide-react-native/icons/arrow-right';
+import BadgeCheck from 'lucide-react-native/icons/badge-check';
+import Bath from 'lucide-react-native/icons/bath';
+import BedDouble from 'lucide-react-native/icons/bed-double';
+import BrickWall from 'lucide-react-native/icons/brick-wall';
+import Building2 from 'lucide-react-native/icons/building-2';
+import CalendarDays from 'lucide-react-native/icons/calendar-days';
+import Camera from 'lucide-react-native/icons/camera';
+import Car from 'lucide-react-native/icons/car';
+import Check from 'lucide-react-native/icons/check';
+import ChevronLeft from 'lucide-react-native/icons/chevron-left';
+import ChevronRight from 'lucide-react-native/icons/chevron-right';
+import CookingPot from 'lucide-react-native/icons/cooking-pot';
+import DoorOpen from 'lucide-react-native/icons/door-open';
+import Droplets from 'lucide-react-native/icons/droplets';
+import Eye from 'lucide-react-native/icons/eye';
+import EyeOff from 'lucide-react-native/icons/eye-off';
+import Flag from 'lucide-react-native/icons/flag';
+import Handshake from 'lucide-react-native/icons/handshake';
+import Heart from 'lucide-react-native/icons/heart';
+import Hotel from 'lucide-react-native/icons/hotel';
+import House from 'lucide-react-native/icons/house';
+import Image from 'lucide-react-native/icons/image';
+import KeyRound from 'lucide-react-native/icons/key-round';
+import LayoutGrid from 'lucide-react-native/icons/layout-grid';
+import LockOpen from 'lucide-react-native/icons/lock-open';
+import LogOut from 'lucide-react-native/icons/log-out';
+import Map from 'lucide-react-native/icons/map';
+import MapPin from 'lucide-react-native/icons/map-pin';
+import MessageSquareText from 'lucide-react-native/icons/message-square-text';
+import Minus from 'lucide-react-native/icons/minus';
+import Moon from 'lucide-react-native/icons/moon';
+import Pencil from 'lucide-react-native/icons/pencil';
+import Phone from 'lucide-react-native/icons/phone';
+import Plus from 'lucide-react-native/icons/plus';
+import Search from 'lucide-react-native/icons/search';
+import Send from 'lucide-react-native/icons/send';
+import Share2 from 'lucide-react-native/icons/share-2';
+import ShieldCheck from 'lucide-react-native/icons/shield-check';
+import ShowerHead from 'lucide-react-native/icons/shower-head';
+import SlidersHorizontal from 'lucide-react-native/icons/sliders-horizontal';
+import Snowflake from 'lucide-react-native/icons/snowflake';
+import Sofa from 'lucide-react-native/icons/sofa';
+import Sun from 'lucide-react-native/icons/sun';
+import Sunrise from 'lucide-react-native/icons/sunrise';
+import Trash2 from 'lucide-react-native/icons/trash-2';
+import Trees from 'lucide-react-native/icons/trees';
+import Tv from 'lucide-react-native/icons/tv';
+import UserRound from 'lucide-react-native/icons/user-round';
+import UsersRound from 'lucide-react-native/icons/users-round';
+import Wifi from 'lucide-react-native/icons/wifi';
+import WifiOff from 'lucide-react-native/icons/wifi-off';
+import X from 'lucide-react-native/icons/x';
+import Zap from 'lucide-react-native/icons/zap';
+import Svg, { Path } from 'react-native-svg';
 
 import { colors } from '@/theme/tokens';
 
-/** One icon family. Each file is imported on its own to keep the app small. */
+/** Lucide has no company logos, so this is WhatsApp's own, from Simple Icons. */
+function WhatsApp({ size, color }: { size: number; color: string }) {
+  return (
+    <Svg width={size} height={size} viewBox="-1 -1 26 26">
+      <Path
+        fill={color}
+        d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"
+      />
+    </Svg>
+  );
+}
+
+/** One icon family, Lucide. Each file is imported on its own to keep the app small. */
 const icons = {
-  back: ArrowLeftIcon,
-  forward: ArrowRightIcon,
-  previous: CaretLeftIcon,
-  next: CaretRightIcon,
-  close: XIcon,
-  check: CheckIcon,
-  plus: PlusIcon,
-  minus: MinusIcon,
-  search: MagnifyingGlassIcon,
-  filters: SlidersHorizontalIcon,
-  map: MapTrifoldIcon,
-  heart: HeartIcon,
-  share: ShareNetworkIcon,
-  flag: FlagIcon,
-  image: ImageIcon,
-  offline: WifiSlashIcon,
-  calendar: CalendarBlankIcon,
-  key: KeyIcon,
-  show: EyeIcon,
-  hide: EyeSlashIcon,
-  bed: BedIcon,
-  bath: BathtubIcon,
-  guests: UsersIcon,
-  person: UserIcon,
-  verified: SealCheckIcon,
-  phone: PhoneIcon,
-  whatsapp: WhatsappLogoIcon,
-  sms: ChatTextIcon,
-  signOut: SignOutIcon,
-  trash: TrashIcon,
-  morning: SunHorizonIcon,
-  afternoon: SunIcon,
-  evening: MoonIcon,
-  swap: ArrowsLeftRightIcon,
-  camera: CameraIcon,
-  handshake: HandshakeIcon,
-  pin: MapPinIcon,
-  edit: PencilSimpleIcon,
-  send: PaperPlaneTiltIcon,
-  unlocked: LockKeyOpenIcon,
-  all: SquaresFourIcon,
-  house: HouseLineIcon,
-  apartment: BuildingApartmentIcon,
-  room: DoorIcon,
-  'guest-house': CoffeeIcon,
-  studio: LaptopIcon,
-  home: HouseIcon,
-  wifi: WifiHighIcon,
-  parking: CarIcon,
-  'backup-power': LightningIcon,
-  'water-tank': DropIcon,
-  security: ShieldCheckIcon,
-  fence: WallIcon,
-  kitchen: CookingPotIcon,
-  'hot-water': ThermometerHotIcon,
-  'air-con': SnowflakeIcon,
-  tv: TelevisionIcon,
-  garden: PlantIcon,
-  furnished: ArmchairIcon,
-} satisfies Record<string, PhosphorIcon>;
+  back: ArrowLeft,
+  forward: ArrowRight,
+  previous: ChevronLeft,
+  next: ChevronRight,
+  close: X,
+  check: Check,
+  plus: Plus,
+  minus: Minus,
+  search: Search,
+  filters: SlidersHorizontal,
+  map: Map,
+  heart: Heart,
+  share: Share2,
+  flag: Flag,
+  image: Image,
+  offline: WifiOff,
+  calendar: CalendarDays,
+  key: KeyRound,
+  show: Eye,
+  hide: EyeOff,
+  bed: BedDouble,
+  bath: Bath,
+  guests: UsersRound,
+  person: UserRound,
+  verified: BadgeCheck,
+  phone: Phone,
+  whatsapp: WhatsApp,
+  sms: MessageSquareText,
+  signOut: LogOut,
+  trash: Trash2,
+  morning: Sunrise,
+  afternoon: Sun,
+  evening: Moon,
+  swap: ArrowLeftRight,
+  camera: Camera,
+  handshake: Handshake,
+  pin: MapPin,
+  edit: Pencil,
+  send: Send,
+  unlocked: LockOpen,
+  all: LayoutGrid,
+  house: House,
+  apartment: Building2,
+  room: DoorOpen,
+  'guest-house': Hotel,
+  studio: Sofa,
+  home: House,
+  wifi: Wifi,
+  parking: Car,
+  'backup-power': Zap,
+  'water-tank': Droplets,
+  security: ShieldCheck,
+  fence: BrickWall,
+  kitchen: CookingPot,
+  'hot-water': ShowerHead,
+  'air-con': Snowflake,
+  tv: Tv,
+  garden: Trees,
+  furnished: Armchair,
+} satisfies Record<string, LucideIcon | typeof WhatsApp>;
 
 export type IconName = keyof typeof icons;
 
 export const isIcon = (name: string): name is IconName => name in icons;
 
-type Props = { name: IconName; size?: number; color?: string; weight?: IconWeight };
+/** Lines stay about 2 points thick at every size, so a big icon is never heavier than a small one. */
+const lineWidth = (size: number) => (Math.min(Math.max(size / 12, 1.75), 2) * 24) / size;
 
-export function Icon({ name, size = 22, color, weight = 'regular' }: Props) {
+type Props = { name: IconName; size?: number; color?: string; fill?: string };
+
+export function Icon({ name, size = 22, color = colors.text, fill = 'none' }: Props) {
   const Glyph = icons[name];
-  // Two-tone icons are the illustrations of the app, so they carry its colour.
-  const tint = color ?? (weight === 'duotone' ? colors.primary : colors.text);
-  return (
-    <Glyph size={size} color={tint} weight={weight} duotoneColor={tint} duotoneOpacity={0.18} />
-  );
+  return <Glyph size={size} color={color} fill={fill} strokeWidth={lineWidth(size)} />;
 }

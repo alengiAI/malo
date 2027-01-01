@@ -37,7 +37,6 @@ export function TypeTiles({ value, onPress, counts }: Props) {
               <Icon
                 name={isIcon(type) ? type : 'home'}
                 size={28}
-                weight="duotone"
                 color={selected ? '#FFFFFF' : colors.primary}
               />
               {counts && (

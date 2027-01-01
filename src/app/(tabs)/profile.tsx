@@ -100,7 +100,7 @@ const AddHome = () => (
       <Txt variant="muted">{t.addHomeBody}</Txt>
     </View>
     <View className="h-[48px] w-[48px] items-center justify-center rounded-full bg-primary">
-      <Icon name="plus" size={22} weight="bold" color="#FFFFFF" />
+      <Icon name="plus" size={22} color="#FFFFFF" />
     </View>
   </PressableScale>
 );

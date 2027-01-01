@@ -108,7 +108,7 @@ export function ResidentCard({ profile, hasHome, onPress }: Props) {
                 {initials(profile.name)}
               </Txt>
             ) : (
-              <Icon name="person" size={32} weight="duotone" />
+              <Icon name="person" size={32} color={colors.primary} />
             )}
           </View>
           <View className="flex-1 gap-[2px]">
@@ -121,7 +121,7 @@ export function ResidentCard({ profile, hasHome, onPress }: Props) {
               {profile.name ?? t.newMember}
             </Txt>
             <View className="flex-row items-center gap-[6px]">
-              <Icon name="verified" size={17} weight="fill" color="#FFFFFF" />
+              <Icon name="verified" size={19} color={colors.primary} fill="#FFFFFF" />
               <Txt variant="label" numberOfLines={1} className="flex-1 text-on-primary">
                 {displayPhone(profile.phone)}
               </Txt>

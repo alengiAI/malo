@@ -28,7 +28,7 @@ export const Section = ({ title, children }: { title: string; children: ReactNod
 export function Fact({ icon, value }: { icon: IconName; value: string }) {
   return (
     <View className="flex-1 gap-sm rounded-md bg-surface p-[14px]">
-      <Icon name={icon} size={26} weight="duotone" />
+      <Icon name={icon} size={26} color={colors.primary} />
       <Txt variant="label" numberOfLines={1} adjustsFontSizeToFit>
         {value}
       </Txt>
@@ -51,7 +51,7 @@ export function Checks({ place }: { place: Verified }) {
                 <View
                   className={`h-[28px] w-[28px] items-center justify-center rounded-full ${done ? 'bg-success' : 'border-2 border-border'}`}
                 >
-                  {done && <Icon name="check" size={15} weight="bold" color="#FFFFFF" />}
+                  {done && <Icon name="check" size={15} color="#FFFFFF" />}
                 </View>
                 {!last && (
                   <View

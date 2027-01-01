@@ -37,7 +37,7 @@ export function AreaTags({
             key={area}
             className={`flex-row items-center gap-[4px] rounded-full px-[11px] py-[5px] ${mine ? 'bg-primary' : 'bg-surface'}`}
           >
-            {mine && <Icon name="check" size={13} weight="bold" color="#FFFFFF" />}
+            {mine && <Icon name="check" size={13} color="#FFFFFF" />}
             <Txt variant="caption" className={mine ? 'text-on-primary' : 'text-text'}>
               {areaName(area)}
             </Txt>
@@ -76,7 +76,7 @@ export function SwapCard({ home, myArea, match = false }: Props) {
             <View className="absolute left-[14px] top-[14px]">
               {match ? (
                 <View className="h-[32px] flex-row items-center gap-[6px] rounded-full bg-primary pl-[11px] pr-[13px]">
-                  <Icon name="swap" size={16} weight="bold" color="#FFFFFF" />
+                  <Icon name="swap" size={16} color="#FFFFFF" />
                   <Txt variant="caption" className="text-on-primary">
                     {t.match}
                   </Txt>

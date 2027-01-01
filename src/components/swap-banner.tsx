@@ -61,7 +61,7 @@ export function SwapBanner() {
           />
           <View className="absolute w-full items-center">
             <View className="h-[30px] w-[30px] items-center justify-center rounded-full bg-accent">
-              <Icon name="swap" size={16} weight="bold" color={colors.text} />
+              <Icon name="swap" size={16} color={colors.text} />
             </View>
           </View>
         </View>

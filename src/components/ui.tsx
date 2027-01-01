@@ -100,14 +100,7 @@ export function Button({
         <ActivityIndicator color={tint} />
       ) : (
         <>
-          {icon && (
-            <Icon
-              name={icon}
-              size={20}
-              color={disabled ? colors['text-muted'] : tint}
-              weight="bold"
-            />
-          )}
+          {icon && <Icon name={icon} size={20} color={disabled ? colors['text-muted'] : tint} />}
           <Txt variant="strong" numberOfLines={1} className={disabled ? 'text-text-muted' : text}>
             {title}
           </Txt>
@@ -167,7 +160,7 @@ export function IconButton({
   disabled = false,
   look = 'flat',
 }: IconButtonProps) {
-  const glyph = <Icon name={icon} size={21} color={color} weight={filled ? 'fill' : 'bold'} />;
+  const glyph = <Icon name={icon} size={21} color={color} fill={filled ? color : 'none'} />;
   return (
     <PressableScale
       accessibilityRole="button"
@@ -266,7 +259,6 @@ export function Segmented<T extends string | number>({
                 <Icon
                   name={option.icon}
                   size={compact ? 16 : 19}
-                  weight={selected ? 'fill' : 'regular'}
                   color={selected ? colors.primary : colors['text-muted']}
                 />
               )}
@@ -398,7 +390,7 @@ type MessageProps = { icon: IconName; title: string; body?: string; children?: R
 export function Message({ icon, title, body, children }: MessageProps) {
   return (
     <View className="gap-sm py-xl">
-      <Icon name={icon} size={44} weight="duotone" />
+      <Icon name={icon} size={44} color={colors.primary} />
       <Txt variant="subtitle" className="mt-sm">
         {title}
       </Txt>

@@ -32,7 +32,7 @@ function Half({ home, label, height }: { home: Side; label: string; height: numb
         />
       ) : (
         <View className="flex-1 items-center justify-center pb-lg">
-          <Icon name="home" size={44} weight="duotone" color="#FFFFFF" />
+          <Icon name="home" size={44} color="#FFFFFF" />
         </View>
       )}
       <LinearGradient
@@ -105,7 +105,7 @@ export function SwapPair({
             sign,
           ]}
         >
-          <Icon name="swap" size={25} weight="bold" color={colors.primary} />
+          <Icon name="swap" size={25} color={colors.primary} />
         </Animated.View>
       </View>
     </View>

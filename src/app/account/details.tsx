@@ -59,7 +59,7 @@ function Details({ profile }: { profile: Profile }) {
       <View className="gap-sm">
         <Txt variant="label">{t.phone}</Txt>
         <View className="flex-row items-center gap-sm">
-          <Icon name="verified" size={22} weight="fill" color={statusColors.success.text} />
+          <Icon name="verified" size={24} color="#FFFFFF" fill={statusColors.success.text} />
           <Txt variant="strong">{displayPhone(profile.phone)}</Txt>
         </View>
         <Txt variant="caption">{t.phoneNote}</Txt>

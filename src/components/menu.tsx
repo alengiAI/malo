@@ -39,7 +39,7 @@ export function Menu({ title, items }: { title?: string; items: MenuItem[] }) {
             })}
           >
             <View className="min-h-[64px] flex-row items-center gap-md px-[18px] py-[12px]">
-              <Icon name={icon} size={27} weight="duotone" />
+              <Icon name={icon} size={27} color={colors.primary} />
               <View className="flex-1">
                 <Txt variant="strong">{label}</Txt>
                 {detail && <Txt variant="muted">{detail}</Txt>}
@@ -51,7 +51,7 @@ export function Menu({ title, items }: { title?: string; items: MenuItem[] }) {
                   </Txt>
                 </View>
               )}
-              {!acts && <Icon name="next" size={17} weight="bold" color={colors['text-muted']} />}
+              {!acts && <Icon name="next" size={17} color={colors['text-muted']} />}
             </View>
             {i < items.length - 1 && (
               <View

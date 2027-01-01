@@ -54,7 +54,7 @@ function SearchBar({ filters }: { filters: Filters }) {
       style={{ boxShadow: shadows.card }}
       className="h-[64px] flex-row items-center gap-[14px] rounded-full bg-background pl-[22px] pr-[10px]"
     >
-      <Icon name="search" size={24} weight="bold" />
+      <Icon name="search" size={24} />
       <View className="flex-1">
         <Txt variant="strong" numberOfLines={1}>
           {filters.area ? areaName(filters.area) : t.anywhere}
@@ -69,7 +69,7 @@ function SearchBar({ filters }: { filters: Filters }) {
             {count}
           </Txt>
         ) : (
-          <Icon name="filters" size={21} weight="bold" color="#FFF" />
+          <Icon name="filters" size={21} color="#FFF" />
         )}
       </View>
     </PressableScale>
@@ -117,12 +117,7 @@ function TypeRail({
             style={{ width: TYPE_WIDTH }}
             className="items-center gap-[7px] pb-[14px]"
           >
-            <Icon
-              name={icon}
-              size={30}
-              weight="duotone"
-              color={selected ? colors.primary : colors['text-muted']}
-            />
+            <Icon name={icon} size={30} color={selected ? colors.primary : colors['text-muted']} />
             <Txt variant="caption" className={selected ? 'text-primary' : 'text-text-muted'}>
               {label}
             </Txt>
@@ -345,7 +340,7 @@ export default function ExploreScreen() {
           className="h-[42px] w-full max-w-content flex-row items-center gap-sm rounded-full bg-background px-md"
           style={{ boxShadow: shadows.card }}
         >
-          <Icon name="search" size={18} weight="bold" />
+          <Icon name="search" size={18} />
           <Txt variant="label" numberOfLines={1} className="flex-1">
             {filters.area ? areaName(filters.area) : t.anywhere}
           </Txt>
@@ -368,7 +363,7 @@ export default function ExploreScreen() {
             style={{ boxShadow: shadows.floating }}
             className="h-[48px] flex-row items-center gap-sm rounded-full bg-background pl-[18px] pr-[22px]"
           >
-            <Icon name="map" size={20} weight="fill" color={colors.primary} />
+            <Icon name="map" size={20} color={colors.primary} />
             <Txt variant="label">{t.showMap}</Txt>
           </PressableScale>
         </View>

@@ -41,7 +41,7 @@ function HomeRow({ home }: { home: HomeToCheck }) {
         />
       ) : (
         <View className="h-[76px] w-[76px] items-center justify-center rounded-md bg-background">
-          <Icon name="home" size={32} weight="duotone" />
+          <Icon name="home" size={32} color={colors.primary} />
         </View>
       )}
       <View className="flex-1 gap-[2px]">

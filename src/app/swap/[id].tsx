@@ -42,7 +42,6 @@ function Fit({ mine, theirs }: { mine: SwapHome; theirs: SwapHome }) {
                 <Icon
                   name={good ? 'check' : 'minus'}
                   size={15}
-                  weight="bold"
                   color={good ? statusColors.success.text : statusColors.warning.text}
                 />
               </View>

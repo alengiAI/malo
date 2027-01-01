@@ -131,11 +131,11 @@ export default function MapScreen() {
           style={{ boxShadow: shadows.card }}
           className="h-[48px] flex-1 flex-row items-center gap-sm rounded-full bg-background px-md"
         >
-          <Icon name="search" size={19} weight="bold" />
+          <Icon name="search" size={19} />
           <Txt variant="label" numberOfLines={1} className="flex-1">
             {filters.area ? areaName(filters.area) : strings.home.anywhere}
           </Txt>
-          <Icon name="filters" size={20} weight="bold" />
+          <Icon name="filters" size={20} />
         </PressableScale>
       </View>
       <View

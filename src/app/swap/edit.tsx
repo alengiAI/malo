@@ -231,7 +231,7 @@ function PhotosStep({ draft, change, photoPicker }: StepProps) {
               {photoPicker.busy ? (
                 <ActivityIndicator color={colors.text} />
               ) : (
-                <Icon name="camera" size={32} weight="duotone" />
+                <Icon name="camera" size={32} color={colors.primary} />
               )}
               <Txt variant="caption" className="text-text">
                 {t.addPhotos}

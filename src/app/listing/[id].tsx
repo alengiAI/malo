@@ -138,7 +138,7 @@ function Amenities({ ids }: { ids: string[] }) {
       <View className="flex-row flex-wrap gap-y-[18px]">
         {ids.map((id) => (
           <View key={id} className="w-1/2 flex-row items-center gap-[12px] pr-sm">
-            <Icon name={isIcon(id) ? id : 'check'} size={27} weight="duotone" />
+            <Icon name={isIcon(id) ? id : 'check'} size={27} color={colors.primary} />
             <Txt variant="muted" className="flex-1 text-text">
               {strings.amenities[id] ?? id}
             </Txt>

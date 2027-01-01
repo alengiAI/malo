@@ -75,7 +75,7 @@ function Intro({ homes }: { homes: SwapHome[] }) {
       <View className="gap-[18px] pt-sm">
         {t.how.map((step) => (
           <View key={step.title} className="flex-row items-center gap-md">
-            <Icon name={step.icon} size={32} weight="duotone" />
+            <Icon name={step.icon} size={32} color={colors.primary} />
             <View className="flex-1">
               <Txt variant="strong">{step.title}</Txt>
               <Txt variant="muted">{step.body}</Txt>
@@ -118,7 +118,7 @@ function MyHome({ home }: { home: SwapHome }) {
           />
         ) : (
           <View className="h-[68px] w-[68px] items-center justify-center rounded-md bg-surface">
-            <Icon name="home" size={32} weight="duotone" />
+            <Icon name="home" size={32} color={colors.primary} />
           </View>
         )}
         <View className="flex-1 gap-[2px]">

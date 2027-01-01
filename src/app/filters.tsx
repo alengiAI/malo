@@ -60,7 +60,7 @@ function AreaTile({
           />
         ) : (
           <View className="items-center pt-[26px]">
-            <Icon name="pin" size={32} weight="duotone" color="#FFFFFF" />
+            <Icon name="pin" size={32} color="#FFFFFF" />
           </View>
         )}
         <LinearGradient
@@ -78,7 +78,7 @@ function AreaTile({
         </View>
         {selected && (
           <View className="absolute right-[8px] top-[8px] h-[24px] w-[24px] items-center justify-center rounded-full bg-background">
-            <Icon name="check" size={13} weight="bold" />
+            <Icon name="check" size={13} />
           </View>
         )}
       </View>
@@ -209,7 +209,7 @@ export default function FiltersScreen() {
         />
       </Group>
       <View className="flex-row items-center gap-md rounded-lg bg-surface p-md">
-        <Icon name="verified" size={34} weight="duotone" />
+        <Icon name="verified" size={34} color={colors.primary} />
         <View className="flex-1">
           <Txt variant="strong">{t.verified}</Txt>
           <Txt variant="caption">{t.verifiedBody}</Txt>

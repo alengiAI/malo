@@ -114,7 +114,7 @@ function LevelPicker({ level, onChange }: { level: number; onChange: (level: num
               <View
                 className={`h-[26px] w-[26px] items-center justify-center rounded-full ${done ? 'bg-success' : 'border-2 border-border'}`}
               >
-                {done && <Icon name="check" size={14} weight="bold" color="#FFFFFF" />}
+                {done && <Icon name="check" size={14} color="#FFFFFF" />}
               </View>
               <Txt variant="label" className="flex-1">
                 {item.label}

@@ -1,5 +1,4 @@
 import { toast } from 'sonner-native';
-import { View } from 'react-native';
 import Animated, {
   useAnimatedStyle,
   useSharedValue,
@@ -66,12 +65,9 @@ export function SaveButton({ listing, look = 'photo' }: Props) {
         <Icon
           name="heart"
           size={30}
-          weight="fill"
-          color={saved ? colors.heart : 'rgba(14,18,32,0.4)'}
+          color="#FFFFFF"
+          fill={saved ? colors.heart : 'rgba(14,18,32,0.4)'}
         />
-        <View style={{ position: 'absolute' }}>
-          <Icon name="heart" size={30} weight="bold" color="#FFFFFF" />
-        </View>
       </Animated.View>
     </PressableScale>
   );

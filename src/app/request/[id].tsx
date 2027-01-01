@@ -228,12 +228,7 @@ function ViewingRequest({ listing }: { listing: Listing }) {
                 }}
                 className={`h-[104px] flex-1 justify-between rounded-lg p-[14px] ${selected ? 'bg-primary' : 'bg-surface'}`}
               >
-                <Icon
-                  name={slot}
-                  size={30}
-                  weight="duotone"
-                  color={selected ? '#FFFFFF' : colors.primary}
-                />
+                <Icon name={slot} size={30} color={selected ? '#FFFFFF' : colors.primary} />
                 <Txt variant="label" className={selected ? 'text-on-primary' : 'text-text'}>
                   {t.times[slot]}
                 </Txt>
