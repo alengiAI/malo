@@ -39,7 +39,7 @@ export default function SavedScreen() {
         <View className="flex-row" style={{ gap: GAP }}>
           {/* Two columns with different photo heights, so it reads as a collection. */}
           {[0, 1].map((column) => (
-            <View key={column} style={{ width: tile, gap: 24 }}>
+            <View key={column} style={{ width: tile, gap: GAP }}>
               {data.map(
                 (listing, i) =>
                   i % 2 === column && (
