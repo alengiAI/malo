@@ -76,7 +76,8 @@ test('a resident lists a home, gets a matching proposal and agrees to swap', asy
   sayYes();
   await renderRouter('./src/app', { initialUrl: '/swap' });
   await press(t.list);
-  await press('Area 18');
+  await type(strings.areas.search, 'chimutu');
+  await press(/^Area 18/);
   await press(strings.propertyTypes.house);
   await press(t.form.next);
 
@@ -86,7 +87,7 @@ test('a resident lists a home, gets a matching proposal and agrees to swap', asy
   await press(t.form.next);
   await press(t.form.moreOf(t.form.bedrooms));
   await press(t.form.next);
-  await press('Area 12');
+  await press(/^Area 12/);
   await press(t.form.next);
   await press(t.form.save);
 

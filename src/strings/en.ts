@@ -48,6 +48,14 @@ export const strings = {
     emptyBody: 'Try another area or remove some filters.',
     clear: 'Clear filters',
   },
+  areas: {
+    search: 'Search areas',
+    placeholder: 'Area or name, such as Kawale',
+    clearSearch: 'Clear the search',
+    notFound: 'No area has that name. Try its number.',
+    showAll: (count: number) => `Show all ${count} areas`,
+    showFewer: 'Show fewer areas',
+  },
   filters: {
     title: 'Search and filters',
     area: 'Area',
@@ -347,7 +355,7 @@ export const strings = {
       rentPlaceholder: 'For example 600000',
       landlord: 'Your landlord has to agree before you swap.',
       wanted: 'Choose every area that works for you',
-      wantedBody: 'More areas means more matches.',
+      wantedBody: (max: number) => `Up to ${max}. More areas means more matches.`,
       minBedrooms: 'Fewest bedrooms you need',
       photos: 'Photos',
       photosBody: 'Homes with clear photos get more answers.',

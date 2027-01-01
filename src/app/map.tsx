@@ -10,7 +10,7 @@ import { PressableScale } from '@/components/pressable-scale';
 import { goBack } from '@/components/sheet';
 import { IconButton, Txt } from '@/components/ui';
 import { useFilters } from '@/context/filters';
-import { areaCenters, areaName } from '@/data/reference';
+import { areaCenter, areaName } from '@/data/reference';
 import type { Listing } from '@/data/types';
 import { useListings } from '@/hooks/queries';
 import { haptics } from '@/lib/haptics';
@@ -44,8 +44,7 @@ function PricePin({ label, selected }: { label: string; selected: boolean }) {
 }
 
 export default function MapScreen() {
-  const { scheme } = useTheme();
-  const { shadows } = useTheme();
+  const { scheme, shadows } = useTheme();
   const { filters } = useFilters();
   const { data = [] } = useListings(filters);
   const insets = useSafeAreaInsets();
@@ -58,6 +57,7 @@ export default function MapScreen() {
     const point = approximatePoint(listing);
     return point ? [{ listing, point }] : [];
   });
+  const center = filters.area ? areaCenter(filters.area) : undefined;
   const card = Math.min(width - 56, 380);
 
   function focus(index: number) {
@@ -84,9 +84,7 @@ export default function MapScreen() {
         ref={map}
         style={{ flex: 1 }}
         initialRegion={
-          filters.area
-            ? { ...areaCenters[filters.area], latitudeDelta: 0.05, longitudeDelta: 0.03 }
-            : WHOLE_CITY
+          center ? { ...center, latitudeDelta: 0.05, longitudeDelta: 0.03 } : WHOLE_CITY
         }
         mapType={Platform.OS === 'ios' ? 'mutedStandard' : 'standard'}
         onMapReady={() => {

@@ -4,6 +4,7 @@ import { useState, type ReactNode } from 'react';
 import { ScrollView, Switch, View } from 'react-native';
 import Animated, { FadeIn, FadeOut, LinearTransition } from 'react-native-reanimated';
 
+import { areaLabel, AreaSearch } from '@/components/area-picker';
 import { Icon } from '@/components/icon';
 import { PressableScale } from '@/components/pressable-scale';
 import { PriceCurve } from '@/components/price-curve';
@@ -12,7 +13,7 @@ import { TypeTiles } from '@/components/type-tiles';
 import { Button, Segmented, Txt } from '@/components/ui';
 import { useFilters } from '@/context/filters';
 import { defaultFilters, filterListings } from '@/data/filter-listings';
-import { areaName, areas, propertyTypes } from '@/data/reference';
+import { areaKnownAs, areaName, findAreas, propertyTypes } from '@/data/reference';
 import type { Listing } from '@/data/types';
 import { useListings } from '@/hooks/queries';
 import { haptics } from '@/lib/haptics';
@@ -29,10 +30,10 @@ const Group = ({ title, children }: { title: string; children: ReactNode }) => (
   </View>
 );
 
-type AreaTileProps = { label: string; photo?: string; count: number; selected: boolean };
+type AreaTileProps = { id: string; photo?: string; count: number; selected: boolean };
 
 function AreaTile({
-  label,
+  id,
   photo,
   count,
   selected,
@@ -42,14 +43,14 @@ function AreaTile({
   return (
     <PressableScale
       accessibilityRole="button"
-      accessibilityLabel={`${label}, ${strings.home.results(count)}`}
+      accessibilityLabel={`${areaLabel(id)}, ${strings.home.results(count)}`}
       accessibilityState={{ selected }}
       onPress={() => {
         haptics.select();
         onPress();
       }}
       style={{ borderColor: selected ? colors.tint : 'transparent' }}
-      className="h-[140px] w-[118px] rounded-[22px] border-[3px] p-[3px]"
+      className="h-[156px] w-[126px] rounded-[22px] border-[3px] p-[3px]"
     >
       <View className="flex-1 overflow-hidden rounded-md bg-primary">
         {photo ? (
@@ -61,7 +62,7 @@ function AreaTile({
           />
         ) : (
           <View className="items-center pt-[26px]">
-            <Icon name="pin" size={32} color="#FFFFFF" />
+            <Icon name="pin" size={24} color="#FFFFFF" />
           </View>
         )}
         <LinearGradient
@@ -69,10 +70,15 @@ function AreaTile({
           locations={[0.35, 1]}
           style={{ position: 'absolute', inset: 0 }}
         />
-        <View className="absolute bottom-[10px] left-[12px]">
+        <View className="absolute inset-x-[12px] bottom-[10px]">
           <Txt variant="label" className="text-on-primary">
-            {label}
+            {areaName(id)}
           </Txt>
+          {areaKnownAs(id) !== '' && (
+            <Txt variant="caption" numberOfLines={1} className="text-on-primary">
+              {areaKnownAs(id)}
+            </Txt>
+          )}
           <Txt variant="caption" className="text-on-primary">
             {strings.home.results(count)}
           </Txt>
@@ -122,6 +128,7 @@ export default function FiltersScreen() {
   const { colors } = useTheme();
   const { filters, setFilters } = useFilters();
   const [draft, setDraft] = useState(filters);
+  const [areaQuery, setAreaQuery] = useState('');
   const { data: matches = [] } = useListings(draft);
   const { data: everything = [] } = useListings({ ...defaultFilters, mode: draft.mode });
   const prices = everything.flatMap(
@@ -131,14 +138,15 @@ export default function FiltersScreen() {
   // What each choice would give, with the other choices kept as they are.
   const inAnyArea = filterListings(everything, { ...draft, area: null });
   const ofAnyType = filterListings(everything, { ...draft, propertyType: null });
-  const areaTiles = areas
+  const searching = areaQuery.trim() !== '';
+  const areaTiles = findAreas(areaQuery)
     .map((id) => ({
       id,
       count: inAnyArea.filter((listing) => listing.area === id).length,
       photo: everything.find((listing) => listing.area === id)?.photos[0],
     }))
-    // Areas with places come first, and the order stays put while people choose.
-    .sort((a, b) => Number(Boolean(b.photo)) - Number(Boolean(a.photo)));
+    // Empty areas only show when someone looks for them.
+    .filter(({ id, photo }) => searching || photo || draft.area === id);
   const typeCounts = Object.fromEntries(
     propertyTypes.map((type) => [
       type,
@@ -165,6 +173,8 @@ export default function FiltersScreen() {
       }
     >
       <Group title={t.area}>
+        <AreaSearch value={areaQuery} onChange={setAreaQuery} />
+        {areaTiles.length === 0 && <Txt variant="muted">{strings.areas.notFound}</Txt>}
         <ScrollView
           horizontal
           showsHorizontalScrollIndicator={false}
@@ -174,7 +184,7 @@ export default function FiltersScreen() {
           {areaTiles.map(({ id, count, photo }) => (
             <AreaTile
               key={id}
-              label={areaName(id)}
+              id={id}
               photo={photo}
               count={count}
               selected={draft.area === id}

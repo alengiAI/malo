@@ -5,13 +5,13 @@ import { ActivityIndicator, View } from 'react-native';
 import Animated, { FadeInRight } from 'react-native-reanimated';
 import { toast } from 'sonner-native';
 
+import { AreaPicker } from '@/components/area-picker';
 import { Icon } from '@/components/icon';
 import { PressableScale } from '@/components/pressable-scale';
 import { Sheet } from '@/components/sheet';
 import { TypeTiles } from '@/components/type-tiles';
 import {
   Button,
-  Chip,
   ErrorMessage,
   Field,
   IconButton,
@@ -22,7 +22,6 @@ import {
 } from '@/components/ui';
 import { useAuth } from '@/context/auth';
 import { api } from '@/data/api';
-import { areaName, areas } from '@/data/reference';
 import type { SwapHome, SwapHomeInput } from '@/data/types';
 import { useAction, useMySwapHome } from '@/hooks/queries';
 import { pickPhotos } from '@/lib/photos';
@@ -31,6 +30,8 @@ import { useTheme } from '@/theme/theme';
 
 const t = strings.swap.form;
 const MAX_PHOTOS = 8;
+/** The database takes no more than this. */
+const MAX_WANTED = 12;
 
 /** Area and type start empty, so nobody lists a home with a guess they did not make. */
 type Draft = Omit<SwapHomeInput, 'area' | 'propertyType'> & {
@@ -80,18 +81,12 @@ function HomeStep({ draft, change }: StepProps) {
   return (
     <>
       <Group title={t.area}>
-        <View className="flex-row flex-wrap gap-sm">
-          {areas.map((area) => (
-            <Chip
-              key={area}
-              label={areaName(area)}
-              selected={draft.area === area}
-              onPress={() =>
-                change({ area, wantedAreas: draft.wantedAreas.filter((id) => id !== area) })
-              }
-            />
-          ))}
-        </View>
+        <AreaPicker
+          selected={draft.area ? [draft.area] : []}
+          onPress={(area) =>
+            change({ area, wantedAreas: draft.wantedAreas.filter((id) => id !== area) })
+          }
+        />
       </Group>
       <Group title={t.type}>
         <TypeTiles
@@ -153,28 +148,19 @@ function WishStep({ draft, change }: StepProps) {
   const { wantedAreas } = draft;
   return (
     <>
-      <Group title={t.wanted} note={t.wantedBody}>
-        <View className="flex-row flex-wrap gap-sm">
-          {areas
-            .filter((area) => area !== draft.area)
-            .map((area) => {
-              const selected = wantedAreas.includes(area);
-              return (
-                <Chip
-                  key={area}
-                  label={areaName(area)}
-                  selected={selected}
-                  onPress={() =>
-                    change({
-                      wantedAreas: selected
-                        ? wantedAreas.filter((id) => id !== area)
-                        : [...wantedAreas, area],
-                    })
-                  }
-                />
-              );
-            })}
-        </View>
+      <Group title={t.wanted} note={t.wantedBody(MAX_WANTED)}>
+        <AreaPicker
+          selected={wantedAreas}
+          without={draft.area}
+          max={MAX_WANTED}
+          onPress={(area) =>
+            change({
+              wantedAreas: wantedAreas.includes(area)
+                ? wantedAreas.filter((id) => id !== area)
+                : [...wantedAreas, area],
+            })
+          }
+        />
       </Group>
       <Group title={t.minBedrooms}>
         <Segmented

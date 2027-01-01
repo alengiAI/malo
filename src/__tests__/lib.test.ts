@@ -1,4 +1,5 @@
 import { defaultFilters, filterListings } from '@/data/filter-listings';
+import { areas, findAreas } from '@/data/reference';
 import { sampleListings } from '@/data/sample-listings';
 import type { Pricing } from '@/data/types';
 import { addDays, monthGrid, nightsBetween, shiftMonth, todayInMalawi } from '@/lib/dates';
@@ -83,4 +84,18 @@ test('a direct swap needs both areas and both sizes to fit', () => {
   expect(isDirectMatch(mine, { ...theirs, area: 'area-10' })).toBe(false);
   expect(isDirectMatch(mine, { ...theirs, bedrooms: 1 })).toBe(false);
   expect(isDirectMatch({ ...mine, bedrooms: 2 }, theirs)).toBe(false);
+});
+
+test('areas are found by number, by name and by the other names people use', () => {
+  expect(areas).toHaveLength(58);
+  expect(new Set(areas).size).toBe(58);
+  expect(findAreas('')).toEqual(areas);
+  expect(findAreas('Area 4')).toEqual(findAreas('4'));
+  expect(findAreas('4')).toEqual(['area-4', ...areas.slice(39, 49)]);
+  expect(findAreas('19')).toEqual(['city-centre']);
+  expect(findAreas(' kawale ')).toEqual(['area-7']);
+  expect(findAreas('mchesi')).toEqual(['area-8', 'area-24']);
+  expect(findAreas('ngoma')).toEqual(['area-50']);
+  expect(findAreas('stadium')).toEqual(['area-48']);
+  expect(findAreas('Blantyre')).toEqual([]);
 });

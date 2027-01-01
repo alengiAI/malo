@@ -1,11 +1,11 @@
-import { areaCenters } from '@/data/reference';
+import { areaCenter } from '@/data/reference';
 
 /**
  * A point near the middle of the listing's area. It is moved by a small fixed amount
  * so pins do not overlap, and it never shows the real address.
  */
 export function approximatePoint(listing: { id: string; area: string }) {
-  const center = areaCenters[listing.area];
+  const center = areaCenter(listing.area);
   if (!center) return null;
   const seed = [...listing.id].reduce((sum, char) => (sum * 31 + char.charCodeAt(0)) % 9973, 7);
   const angle = (seed % 360) * (Math.PI / 180);

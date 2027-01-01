@@ -4,6 +4,8 @@ import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { before, test } from 'node:test';
 
+import { areaName, areas } from '../../src/data/reference.ts';
+
 const HOST = '00000000-0000-0000-0000-000000000001';
 const GUEST = '00000000-0000-0000-0000-000000000002';
 const ADMIN = '00000000-0000-0000-0000-000000000003';
@@ -258,6 +260,15 @@ test('a swap home is hidden until an admin approves it', async () => {
   await rejects(as(GUEST, `select propose_swap($1)`, [homes.other.id]), /listed and checked/);
   await as(ADMIN, `update swap_homes set status = 'approved'`);
   assert.equal(await seen(null), 3);
+});
+
+test('the database has the same areas as the app', async () => {
+  const { rows } = await as(null, `select id, name from areas order by id`);
+  const inApp = areas.map((id) => ({ id, name: areaName(id) }));
+  assert.deepEqual(
+    rows,
+    inApp.sort((a, b) => (a.id < b.id ? -1 : 1)),
+  );
 });
 
 test('swap homes need real areas, own photos and a different area to move to', async () => {

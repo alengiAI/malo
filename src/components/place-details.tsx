@@ -2,13 +2,13 @@ import type { ReactNode } from 'react';
 import { Platform, View } from 'react-native';
 import MapView, { Circle } from 'react-native-maps';
 
-import { areaName } from '@/data/reference';
 import type { Listing } from '@/data/types';
 import { formatDay } from '@/lib/dates';
 import { approximatePoint } from '@/lib/location';
 import { strings } from '@/strings/en';
 import { useTheme } from '@/theme/theme';
 
+import { areaLabel } from './area-picker';
 import { Icon, type IconName } from './icon';
 import { Txt } from './ui';
 
@@ -82,31 +82,32 @@ export function Checks({ place }: { place: Verified }) {
 export function Where({ place, note }: { place: Located; note: string }) {
   const { colors, scheme } = useTheme();
   const point = approximatePoint(place);
-  if (!point) return null;
   return (
     <Section title={t.where}>
-      <View className="h-[220px] overflow-hidden rounded-lg bg-surface" pointerEvents="none">
-        <MapView
-          userInterfaceStyle={scheme}
-          style={{ flex: 1 }}
-          mapType={Platform.OS === 'ios' ? 'mutedStandard' : 'standard'}
-          liteMode={Platform.OS === 'android'}
-          initialRegion={{ ...point, latitudeDelta: 0.032, longitudeDelta: 0.032 }}
-        >
-          <Circle
-            center={point}
-            radius={650}
-            strokeWidth={2}
-            strokeColor={colors.tint}
-            fillColor="rgba(35,71,217,0.16)"
-          />
-        </MapView>
-      </View>
+      {point && (
+        <View className="h-[220px] overflow-hidden rounded-lg bg-surface" pointerEvents="none">
+          <MapView
+            userInterfaceStyle={scheme}
+            style={{ flex: 1 }}
+            mapType={Platform.OS === 'ios' ? 'mutedStandard' : 'standard'}
+            liteMode={Platform.OS === 'android'}
+            initialRegion={{ ...point, latitudeDelta: 0.032, longitudeDelta: 0.032 }}
+          >
+            <Circle
+              center={point}
+              radius={650}
+              strokeWidth={2}
+              strokeColor={colors.tint}
+              fillColor="rgba(35,71,217,0.16)"
+            />
+          </MapView>
+        </View>
+      )}
       <View className="gap-[2px]">
         <Txt variant="strong">
-          {[areaName(place.area), place.landmark].filter(Boolean).join(', ')}
+          {[areaLabel(place.area), place.landmark].filter(Boolean).join(', ')}
         </Txt>
-        <Txt variant="muted">{note}</Txt>
+        {point && <Txt variant="muted">{note}</Txt>}
       </View>
     </Section>
   );
