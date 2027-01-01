@@ -43,7 +43,7 @@ function Group({ title, body, children }: { title: string; body?: string; childr
 type CardsProps = { homes: SwapHome[]; myArea?: string; match?: boolean };
 
 const Cards = ({ homes, myArea, match }: CardsProps) => (
-  <View className="gap-[30px]">
+  <View className="gap-lg">
     {homes.map((home, i) => (
       <Animated.View key={home.id} entering={FadeInDown.delay(Math.min(i, 4) * 60)}>
         <SwapCard home={home} myArea={myArea} match={match} />

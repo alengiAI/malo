@@ -194,8 +194,14 @@ function Similar({ listing, mode }: { listing: Listing; mode: SearchMode }) {
       <ScrollView
         horizontal
         showsHorizontalScrollIndicator={false}
-        className="-mx-[20px]"
-        contentContainerStyle={{ paddingHorizontal: 20, gap: 14 }}
+        // Room for the card shadows, which would otherwise be cut off.
+        className="-mx-[20px] -mb-[32px] -mt-[12px]"
+        contentContainerStyle={{
+          paddingHorizontal: 20,
+          paddingTop: 12,
+          paddingBottom: 32,
+          gap: 14,
+        }}
       >
         {others.map((item) => (
           <TileCard key={item.id} listing={item} mode={mode} width={172} />

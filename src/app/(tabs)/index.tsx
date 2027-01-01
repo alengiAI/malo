@@ -28,7 +28,7 @@ import { useListings } from '@/hooks/queries';
 import { haptics } from '@/lib/haptics';
 import { formatMoney } from '@/lib/pricing';
 import { strings } from '@/strings/en';
-import { colors, layout, shadows } from '@/theme/tokens';
+import { colors, layout, radii, shadows } from '@/theme/tokens';
 
 const t = strings.home;
 const GUTTER = 20;
@@ -217,10 +217,17 @@ function Areas({ listings, onPick }: { listings: Listing[]; onPick: (area: strin
 }
 
 const CardSkeleton = () => (
-  <View accessibilityLabel={strings.common.loading} className="gap-[14px]">
-    <Skeleton style={{ height: 330, borderRadius: 24 }} />
-    <Skeleton style={{ height: 20, width: '72%' }} />
-    <Skeleton style={{ height: 16, width: '50%' }} />
+  <View
+    accessibilityLabel={strings.common.loading}
+    className="rounded-lg bg-background p-sm"
+    style={{ boxShadow: shadows.card }}
+  >
+    <Skeleton style={{ height: 270, borderRadius: radii.md }} />
+    <View className="gap-[12px] px-[10px] pb-[14px] pt-[16px]">
+      <Skeleton style={{ height: 20, width: '72%' }} />
+      <Skeleton style={{ height: 16, width: '50%' }} />
+      <Skeleton style={{ height: 24, width: '60%' }} />
+    </View>
   </View>
 );
 
@@ -297,7 +304,7 @@ export default function ExploreScreen() {
             <ListingCard listing={item} mode={mode} />
           </Animated.View>
         )}
-        ItemSeparatorComponent={() => <View style={{ height: 34 }} />}
+        ItemSeparatorComponent={() => <View style={{ height: 24 }} />}
         ListHeaderComponent={header}
         ListEmptyComponent={
           isPending ? (

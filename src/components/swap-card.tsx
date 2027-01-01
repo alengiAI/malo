@@ -6,6 +6,7 @@ import { View } from 'react-native';
 import { areaName } from '@/data/reference';
 import type { SwapHome } from '@/data/types';
 import { strings } from '@/strings/en';
+import { shadows } from '@/theme/tokens';
 
 import { Icon } from './icon';
 import { VerificationBadge } from './listing-card';
@@ -55,13 +56,18 @@ export function AreaTags({
 
 type Props = { home: SwapHome; myArea?: string; match?: boolean };
 
-/** Where the home is on the photo, where the resident wants to go under it. */
+/** One card: where the home is on the photo, where the resident wants to go under it. */
 export function SwapCard({ home, myArea, match = false }: Props) {
   return (
     <Link href={{ pathname: '/swap/[id]', params: { id: home.id } }} asChild>
-      <PressableScale accessibilityLabel={swapTitle(home)} scaleTo={0.98} className="gap-[12px]">
+      <PressableScale
+        accessibilityLabel={swapTitle(home)}
+        scaleTo={0.98}
+        className="rounded-lg bg-background p-sm"
+        style={{ boxShadow: shadows.card }}
+      >
         <Link.AppleZoom>
-          <View className="h-[236px] overflow-hidden rounded-lg bg-surface">
+          <View className="h-[236px] overflow-hidden rounded-md bg-surface">
             <Image
               source={home.photos[0]}
               style={{ width: '100%', height: '100%' }}
@@ -99,7 +105,7 @@ export function SwapCard({ home, myArea, match = false }: Props) {
             </View>
           </View>
         </Link.AppleZoom>
-        <View className="flex-row gap-[10px]">
+        <View className="flex-row gap-[10px] px-[10px] pb-[8px] pt-[14px]">
           <Txt variant="label" className="pt-[3px]">
             {t.wants}
           </Txt>

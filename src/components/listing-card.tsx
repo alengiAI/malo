@@ -7,9 +7,9 @@ import { areaName } from '@/data/reference';
 import type { Listing, SearchMode } from '@/data/types';
 import { formatMoney, headlinePrice, moveInTotal } from '@/lib/pricing';
 import { strings } from '@/strings/en';
-import { layout, shadows, statusColors } from '@/theme/tokens';
+import { colors, layout, radii, shadows, statusColors } from '@/theme/tokens';
 
-import { Icon } from './icon';
+import { Icon, type IconName } from './icon';
 import { PhotoCarousel } from './photo-carousel';
 import { PressableScale } from './pressable-scale';
 import { SaveButton } from './save-button';
@@ -51,33 +51,52 @@ const place = (listing: Listing) =>
 
 type Props = { listing: Listing; mode: SearchMode };
 
-/** Main result card: a large swipeable photo that grows into the listing page. */
+/** Space between the edge of a card and its photo. The photo's corners follow the card's. */
+const EDGE = 8;
+
+function Fact({ icon, label }: { icon: IconName; label: string }) {
+  return (
+    <View className="flex-row items-center gap-[6px]">
+      <Icon name={icon} size={18} color={colors['text-muted']} />
+      <Txt variant="muted">{label}</Txt>
+    </View>
+  );
+}
+
+/** Main result card: swipeable photos and the details together. The photo grows into the page. */
 export function ListingCard({ listing, mode }: Props) {
   const screen = useWindowDimensions();
-  const width = Math.min(screen.width, layout.maxContentWidth) - 40;
-  const facts = [
-    strings.listing.bedrooms(listing.bedrooms),
-    strings.listing.bathrooms(listing.bathrooms),
-    mode === 'stay' && listing.maxGuests ? strings.listing.guests(listing.maxGuests) : null,
-  ].filter(Boolean);
+  const width = Math.min(screen.width, layout.maxContentWidth) - 40 - EDGE * 2;
 
   return (
     <View>
       <Link href={listingHref(listing, mode)} asChild>
-        <PressableScale accessibilityLabel={listing.title} scaleTo={0.98} className="gap-[14px]">
+        <PressableScale
+          accessibilityLabel={listing.title}
+          scaleTo={0.98}
+          className="rounded-lg bg-background"
+          style={{ padding: EDGE, boxShadow: shadows.card }}
+        >
           <Link.AppleZoom>
-            <View className="overflow-hidden rounded-lg">
-              <PhotoCarousel photos={listing.photos} width={width} height={330} />
+            <View className="overflow-hidden rounded-md">
+              <PhotoCarousel photos={listing.photos} width={width} height={270} />
             </View>
           </Link.AppleZoom>
-          <View className="gap-[3px]">
-            <Txt variant="strong" numberOfLines={1} className="text-[17px]">
+          <View className="px-[10px] pb-[8px] pt-[14px]">
+            <Txt variant="strong" numberOfLines={1} className="text-[18px]">
               {listing.title}
             </Txt>
-            <Txt variant="muted" numberOfLines={1}>
-              {[place(listing), ...facts].join(' · ')}
+            <Txt variant="muted" numberOfLines={1} className="mt-[2px]">
+              {place(listing)}
             </Txt>
-            <View className="mt-[5px] flex-row flex-wrap items-baseline justify-between gap-x-sm">
+            <View className="mt-[12px] flex-row flex-wrap gap-x-[18px] gap-y-[6px]">
+              <Fact icon="bed" label={strings.listing.bedrooms(listing.bedrooms)} />
+              <Fact icon="bath" label={strings.listing.bathrooms(listing.bathrooms)} />
+              {mode === 'stay' && !!listing.maxGuests && (
+                <Fact icon="guests" label={strings.listing.guests(listing.maxGuests)} />
+              )}
+            </View>
+            <View className="mt-[14px] flex-row flex-wrap items-baseline justify-between gap-x-sm border-t border-border pt-[12px]">
               <Price listing={listing} mode={mode} />
               {mode === 'rent' && (
                 <Txt variant="caption">
@@ -88,10 +107,10 @@ export function ListingCard({ listing, mode }: Props) {
           </View>
         </PressableScale>
       </Link>
-      <View pointerEvents="none" className="absolute left-[14px] top-[14px]">
+      <View pointerEvents="none" className="absolute left-[20px] top-[20px]">
         <VerificationBadge level={listing.verificationLevel} />
       </View>
-      <View className="absolute right-[8px] top-[8px]">
+      <View className="absolute right-[14px] top-[14px]">
         <SaveButton listing={listing} />
       </View>
     </View>
@@ -147,39 +166,48 @@ export function priceLine(listing: Listing, mode: SearchMode) {
   return price ? `${formatMoney(price.amount)} ${strings.units[price.unit]}` : '';
 }
 
-/** Compact card for the map, similar places and saved places. */
+/** Compact card for similar places and saved places. */
 export function TileCard({
   listing,
   mode,
   width,
   ratio = 1.15,
 }: Props & { width: number; ratio?: number }) {
+  const photo = width - EDGE * 2;
+  const price = headlinePrice(listing.pricing, mode);
   return (
     <View style={{ width }}>
       <Link href={listingHref(listing, mode)} asChild>
-        <PressableScale accessibilityLabel={listing.title} className="gap-[10px]">
+        <PressableScale
+          accessibilityLabel={listing.title}
+          className="rounded-lg bg-background"
+          style={{ padding: EDGE, boxShadow: shadows.card }}
+        >
           <Link.AppleZoom>
             <Image
               source={listing.photos[0]}
-              style={{ width, height: width * ratio, borderRadius: 20 }}
+              style={{ width: photo, height: photo * ratio, borderRadius: radii.md }}
               contentFit="cover"
               transition={220}
             />
           </Link.AppleZoom>
-          <View>
+          <View className="px-[6px] pb-[6px] pt-[10px]">
             <Txt variant="label" numberOfLines={1}>
               {listing.title}
             </Txt>
             <Txt variant="caption" numberOfLines={1}>
               {areaName(listing.area)}
             </Txt>
-            <Txt variant="label" numberOfLines={1} className="mt-[3px]">
-              {priceLine(listing, mode)}
-            </Txt>
+            {price && (
+              <View className="mt-[6px] flex-row flex-wrap items-baseline gap-x-[5px]">
+                <Txt variant="strong">{formatMoney(price.amount)}</Txt>
+                <Txt variant="caption">{strings.units[price.unit]}</Txt>
+              </View>
+            )}
           </View>
         </PressableScale>
       </Link>
-      <View className="absolute right-[4px] top-[4px]">
+      <View className="absolute right-[10px] top-[10px]">
         <SaveButton listing={listing} />
       </View>
     </View>
