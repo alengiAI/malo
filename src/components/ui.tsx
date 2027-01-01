@@ -339,7 +339,7 @@ export function Field({ label, ...props }: TextInputProps & { label: string }) {
 
 type PasswordProps = Pick<TextInputProps, 'value' | 'onChangeText'> & {
   label: string;
-  /** Lets the phone offer to make up and remember a new password. */
+  /** Lets Android offer to make up and remember a new password. */
   isNew: boolean;
 };
 
@@ -353,7 +353,9 @@ export function PasswordField({ isNew, ...props }: PasswordProps) {
         autoCapitalize="none"
         autoCorrect={false}
         autoComplete={isNew ? 'new-password' : 'current-password'}
-        textContentType={isNew ? 'newPassword' : 'password'}
+        // Not 'newPassword': iOS then covers the field with its own suggestion and hides the dots.
+        textContentType="password"
+        placeholder="••••••••"
         // Supabase reads no more than 72 characters of a password.
         maxLength={72}
         style={{ paddingRight: 60 }}
