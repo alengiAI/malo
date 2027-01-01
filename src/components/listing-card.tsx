@@ -166,6 +166,18 @@ export function priceLine(listing: Listing, mode: SearchMode) {
   return price ? `${formatMoney(price.amount)} ${strings.units[price.unit]}` : '';
 }
 
+/** For narrow cards: the unit moves down as a whole when it does not fit beside the amount. */
+function SmallPrice({ listing, mode }: Props) {
+  const price = headlinePrice(listing.pricing, mode);
+  if (!price) return null;
+  return (
+    <View className="mt-[6px] flex-row flex-wrap items-baseline gap-x-[5px]">
+      <Txt variant="strong">{formatMoney(price.amount)}</Txt>
+      <Txt variant="caption">{strings.units[price.unit]}</Txt>
+    </View>
+  );
+}
+
 /** Compact card for similar places and saved places. */
 export function TileCard({
   listing,
@@ -174,7 +186,6 @@ export function TileCard({
   ratio = 1.15,
 }: Props & { width: number; ratio?: number }) {
   const photo = width - EDGE * 2;
-  const price = headlinePrice(listing.pricing, mode);
   return (
     <View style={{ width }}>
       <Link href={listingHref(listing, mode)} asChild>
@@ -198,12 +209,7 @@ export function TileCard({
             <Txt variant="caption" numberOfLines={1}>
               {areaName(listing.area)}
             </Txt>
-            {price && (
-              <View className="mt-[6px] flex-row flex-wrap items-baseline gap-x-[5px]">
-                <Txt variant="strong">{formatMoney(price.amount)}</Txt>
-                <Txt variant="caption">{strings.units[price.unit]}</Txt>
-              </View>
-            )}
+            <SmallPrice listing={listing} mode={mode} />
           </View>
         </PressableScale>
       </Link>
@@ -239,9 +245,7 @@ export function MapCard({ listing, mode, width }: Props & { width: number }) {
           <Txt variant="label" numberOfLines={2}>
             {listing.title}
           </Txt>
-          <View className="mt-xs">
-            <Price listing={listing} mode={mode} />
-          </View>
+          <SmallPrice listing={listing} mode={mode} />
         </View>
       </PressableScale>
     </Link>
