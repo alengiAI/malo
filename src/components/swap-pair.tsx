@@ -13,7 +13,7 @@ import Animated, {
 import { areaName } from '@/data/reference';
 import type { SwapHome } from '@/data/types';
 import { strings } from '@/strings/en';
-import { colors, shadows } from '@/theme/tokens';
+import { useTheme } from '@/theme/theme';
 
 import { Icon } from './icon';
 import { Txt } from './ui';
@@ -32,7 +32,7 @@ function Half({ home, label, height }: { home: Side; label: string; height: numb
         />
       ) : (
         <View className="flex-1 items-center justify-center pb-lg">
-          <Icon name="home" size={44} color="#FFFFFF" />
+          <Icon name="home" size={32} color="#FFFFFF" />
         </View>
       )}
       <LinearGradient
@@ -66,6 +66,7 @@ export function SwapPair({
   height = 176,
   labels = [strings.swap.yours, strings.swap.theirs],
 }: Props) {
+  const { colors, shadows } = useTheme();
   const joined = useSharedValue(0);
   useEffect(() => {
     joined.set(withDelay(120, withSpring(1, { damping: 14, stiffness: 110 })));
@@ -99,13 +100,13 @@ export function SwapPair({
               borderRadius: 26,
               alignItems: 'center',
               justifyContent: 'center',
-              backgroundColor: colors.background,
+              backgroundColor: colors.card,
               boxShadow: shadows.floating,
             },
             sign,
           ]}
         >
-          <Icon name="swap" size={25} color={colors.primary} />
+          <Icon name="swap" size={25} color={colors.tint} />
         </Animated.View>
       </View>
     </View>

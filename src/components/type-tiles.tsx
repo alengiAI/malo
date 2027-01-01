@@ -3,7 +3,7 @@ import { View } from 'react-native';
 import { propertyTypes } from '@/data/reference';
 import { haptics } from '@/lib/haptics';
 import { strings } from '@/strings/en';
-import { colors } from '@/theme/tokens';
+import { useTheme } from '@/theme/theme';
 
 import { Icon, isIcon } from './icon';
 import { PressableScale } from './pressable-scale';
@@ -17,6 +17,7 @@ type Props = {
 };
 
 export function TypeTiles({ value, onPress, counts }: Props) {
+  const { colors } = useTheme();
   return (
     <View className="flex-row flex-wrap gap-[10px]">
       {propertyTypes.map((type) => {
@@ -36,8 +37,8 @@ export function TypeTiles({ value, onPress, counts }: Props) {
             <View className="flex-row items-start justify-between">
               <Icon
                 name={isIcon(type) ? type : 'home'}
-                size={28}
-                color={selected ? '#FFFFFF' : colors.primary}
+                size={24}
+                color={selected ? '#FFFFFF' : colors.tint}
               />
               {counts && (
                 <Txt variant="caption" className={selected ? 'text-on-primary' : 'text-text-muted'}>

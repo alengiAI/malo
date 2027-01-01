@@ -6,7 +6,7 @@ import { View } from 'react-native';
 import { areaName } from '@/data/reference';
 import type { SwapHome } from '@/data/types';
 import { strings } from '@/strings/en';
-import { shadows } from '@/theme/tokens';
+import { useTheme } from '@/theme/theme';
 
 import { Icon } from './icon';
 import { VerificationBadge } from './listing-card';
@@ -58,12 +58,13 @@ type Props = { home: SwapHome; myArea?: string; match?: boolean };
 
 /** One card: where the home is on the photo, where the resident wants to go under it. */
 export function SwapCard({ home, myArea, match = false }: Props) {
+  const { shadows } = useTheme();
   return (
     <Link href={{ pathname: '/swap/[id]', params: { id: home.id } }} asChild>
       <PressableScale
         accessibilityLabel={swapTitle(home)}
         scaleTo={0.98}
-        className="rounded-lg bg-background p-sm"
+        className="rounded-lg bg-card p-sm"
         style={{ boxShadow: shadows.card }}
       >
         <Link.AppleZoom>

@@ -6,7 +6,7 @@ import { useMySwapHome, useSwapHomes } from '@/hooks/queries';
 import { haptics } from '@/lib/haptics';
 import { groupSwaps } from '@/lib/swap';
 import { strings } from '@/strings/en';
-import { colors } from '@/theme/tokens';
+import { useTheme } from '@/theme/theme';
 
 import { Icon } from './icon';
 import { PressableScale } from './pressable-scale';
@@ -18,11 +18,11 @@ const PHOTO = {
   height: 72,
   borderRadius: 15,
   borderWidth: 3,
-  borderColor: colors.primary,
 };
 
 /** The way from Explore to house swaps. Counts real matches once a home is listed. */
 export function SwapBanner() {
+  const { colors } = useTheme();
   const { data: homes = [] } = useSwapHomes();
   const { data: mine } = useMySwapHome();
   const matches = mine?.status === 'approved' ? groupSwaps(mine, homes).direct.length : 0;
@@ -51,17 +51,20 @@ export function SwapBanner() {
         <View className="flex-row items-center">
           <Image
             source={photos[0]}
-            style={[PHOTO, { transform: [{ rotate: '-7deg' }] }]}
+            style={[PHOTO, { borderColor: colors.primary, transform: [{ rotate: '-7deg' }] }]}
             contentFit="cover"
           />
           <Image
             source={photos[1]}
-            style={[PHOTO, { marginLeft: -8, transform: [{ rotate: '7deg' }] }]}
+            style={[
+              PHOTO,
+              { borderColor: colors.primary, marginLeft: -8, transform: [{ rotate: '7deg' }] },
+            ]}
             contentFit="cover"
           />
           <View className="absolute w-full items-center">
             <View className="h-[30px] w-[30px] items-center justify-center rounded-full bg-accent">
-              <Icon name="swap" size={16} color={colors.text} />
+              <Icon name="swap" size={16} color={colors['on-accent']} />
             </View>
           </View>
         </View>

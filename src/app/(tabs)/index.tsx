@@ -28,7 +28,8 @@ import { useListings } from '@/hooks/queries';
 import { haptics } from '@/lib/haptics';
 import { formatMoney } from '@/lib/pricing';
 import { strings } from '@/strings/en';
-import { colors, layout, radii, shadows } from '@/theme/tokens';
+import { useTheme } from '@/theme/theme';
+import { layout, radii } from '@/theme/tokens';
 
 const t = strings.home;
 const GUTTER = 20;
@@ -44,6 +45,7 @@ function searchSummary(filters: Filters) {
 }
 
 function SearchBar({ filters }: { filters: Filters }) {
+  const { shadows } = useTheme();
   const count = countFilters(filters);
   return (
     <PressableScale
@@ -52,7 +54,7 @@ function SearchBar({ filters }: { filters: Filters }) {
       onPress={() => router.push('/filters')}
       scaleTo={0.98}
       style={{ boxShadow: shadows.card }}
-      className="h-[64px] flex-row items-center gap-[14px] rounded-full bg-background pl-[22px] pr-[10px]"
+      className="h-[64px] flex-row items-center gap-[14px] rounded-full bg-card pl-[22px] pr-[10px]"
     >
       <Icon name="search" size={24} />
       <View className="flex-1">
@@ -83,6 +85,7 @@ function TypeRail({
   value: string | null;
   onChange: (v: string | null) => void;
 }) {
+  const { colors } = useTheme();
   const items: { id: string | null; icon: IconName; label: string }[] = [
     { id: null, icon: 'all', label: t.allTypes },
     ...propertyTypes.map((id) => ({
@@ -117,8 +120,8 @@ function TypeRail({
             style={{ width: TYPE_WIDTH }}
             className="items-center gap-[7px] pb-[14px]"
           >
-            <Icon name={icon} size={30} color={selected ? colors.primary : colors['text-muted']} />
-            <Txt variant="caption" className={selected ? 'text-primary' : 'text-text-muted'}>
+            <Icon name={icon} size={26} color={selected ? colors.tint : colors['text-muted']} />
+            <Txt variant="caption" className={selected ? 'text-tint' : 'text-text-muted'}>
               {label}
             </Txt>
           </PressableScale>
@@ -133,7 +136,7 @@ function TypeRail({
             width: 28,
             height: 3,
             borderRadius: 2,
-            backgroundColor: colors.primary,
+            backgroundColor: colors.tint,
           },
           line,
         ]}
@@ -216,22 +219,26 @@ function Areas({ listings, onPick }: { listings: Listing[]; onPick: (area: strin
   );
 }
 
-const CardSkeleton = () => (
-  <View
-    accessibilityLabel={strings.common.loading}
-    className="rounded-lg bg-background p-sm"
-    style={{ boxShadow: shadows.card }}
-  >
-    <Skeleton style={{ height: 270, borderRadius: radii.md }} />
-    <View className="gap-[12px] px-[10px] pb-[14px] pt-[16px]">
-      <Skeleton style={{ height: 20, width: '72%' }} />
-      <Skeleton style={{ height: 16, width: '50%' }} />
-      <Skeleton style={{ height: 24, width: '60%' }} />
+const CardSkeleton = () => {
+  const { shadows } = useTheme();
+  return (
+    <View
+      accessibilityLabel={strings.common.loading}
+      className="rounded-lg bg-card p-sm"
+      style={{ boxShadow: shadows.card }}
+    >
+      <Skeleton style={{ height: 270, borderRadius: radii.md }} />
+      <View className="gap-[12px] px-[10px] pb-[14px] pt-[16px]">
+        <Skeleton style={{ height: 20, width: '72%' }} />
+        <Skeleton style={{ height: 16, width: '50%' }} />
+        <Skeleton style={{ height: 24, width: '60%' }} />
+      </View>
     </View>
-  </View>
-);
+  );
+};
 
 export default function ExploreScreen() {
+  const { colors, shadows } = useTheme();
   const { filters, setFilters } = useFilters();
   const { data, isPending, isError, refetch } = useListings(filters);
   const [refreshing, setRefreshing] = useState(false);
@@ -344,7 +351,7 @@ export default function ExploreScreen() {
           accessibilityRole="button"
           accessibilityLabel={t.search}
           onPress={() => router.push('/filters')}
-          className="h-[42px] w-full max-w-content flex-row items-center gap-sm rounded-full bg-background px-md"
+          className="h-[42px] w-full max-w-content flex-row items-center gap-sm rounded-full bg-card px-md"
           style={{ boxShadow: shadows.card }}
         >
           <Icon name="search" size={18} />
@@ -368,9 +375,9 @@ export default function ExploreScreen() {
               router.push('/map');
             }}
             style={{ boxShadow: shadows.floating }}
-            className="h-[48px] flex-row items-center gap-sm rounded-full bg-background pl-[18px] pr-[22px]"
+            className="h-[48px] flex-row items-center gap-sm rounded-full bg-card pl-[18px] pr-[22px]"
           >
-            <Icon name="map" size={20} color={colors.primary} />
+            <Icon name="map" size={20} color={colors.tint} />
             <Txt variant="label">{t.showMap}</Txt>
           </PressableScale>
         </View>

@@ -15,7 +15,7 @@ import { useAction, useHomesToCheck, useProfile, useReports } from '@/hooks/quer
 import { formatDay, todayInMalawi } from '@/lib/dates';
 import { displayPhone } from '@/lib/phone';
 import { strings } from '@/strings/en';
-import { colors, shadows } from '@/theme/tokens';
+import { useTheme } from '@/theme/theme';
 
 const t = strings.admin;
 type Tab = 'homes' | 'reports';
@@ -24,6 +24,7 @@ type Tab = 'homes' | 'reports';
 const sentOn = (at: string) => t.sent(formatDay(todayInMalawi(Date.parse(at))));
 
 function HomeRow({ home }: { home: HomeToCheck }) {
+  const { colors } = useTheme();
   const { name, phone } = home.owner;
   return (
     <PressableScale
@@ -41,7 +42,7 @@ function HomeRow({ home }: { home: HomeToCheck }) {
         />
       ) : (
         <View className="h-[76px] w-[76px] items-center justify-center rounded-md bg-background">
-          <Icon name="home" size={32} color={colors.primary} />
+          <Icon name="home" size={26} color={colors.tint} />
         </View>
       )}
       <View className="flex-1 gap-[2px]">
@@ -59,6 +60,7 @@ function HomeRow({ home }: { home: HomeToCheck }) {
 }
 
 function ReportCard({ report }: { report: Report }) {
+  const { shadows } = useTheme();
   const close = useAction(async () => {
     await api.closeReport(report.id);
     toast(t.reportClosed);
@@ -66,7 +68,7 @@ function ReportCard({ report }: { report: Report }) {
   const { targetId: id, targetType } = report;
   const canOpen = report.title !== null && targetType !== 'user';
   return (
-    <View style={{ boxShadow: shadows.card }} className="gap-md rounded-lg bg-background p-[18px]">
+    <View style={{ boxShadow: shadows.card }} className="gap-md rounded-lg bg-card p-[18px]">
       <View className="gap-[2px]">
         <Txt variant="strong">{t.reportCategories[report.category] ?? report.category}</Txt>
         <Txt variant="muted">{report.title ?? t.removed}</Txt>

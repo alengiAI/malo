@@ -11,7 +11,7 @@ import type { Listing } from '@/data/types';
 import { useSaved } from '@/hooks/queries';
 import { haptics } from '@/lib/haptics';
 import { strings } from '@/strings/en';
-import { colors } from '@/theme/tokens';
+import { useTheme } from '@/theme/theme';
 
 import { Icon } from './icon';
 import { PressableScale } from './pressable-scale';
@@ -20,6 +20,7 @@ import { IconButton } from './ui';
 type Props = { listing: Listing; look?: 'photo' | 'glass' };
 
 export function SaveButton({ listing, look = 'photo' }: Props) {
+  const { colors } = useTheme();
   const { userId } = useAuth();
   const { isSaved, toggle } = useSaved();
   const saved = isSaved(listing.id);

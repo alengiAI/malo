@@ -43,6 +43,7 @@ import Share2 from 'lucide-react-native/icons/share-2';
 import ShieldCheck from 'lucide-react-native/icons/shield-check';
 import ShowerHead from 'lucide-react-native/icons/shower-head';
 import SlidersHorizontal from 'lucide-react-native/icons/sliders-horizontal';
+import Smartphone from 'lucide-react-native/icons/smartphone';
 import Snowflake from 'lucide-react-native/icons/snowflake';
 import Sofa from 'lucide-react-native/icons/sofa';
 import Sun from 'lucide-react-native/icons/sun';
@@ -58,7 +59,7 @@ import X from 'lucide-react-native/icons/x';
 import Zap from 'lucide-react-native/icons/zap';
 import Svg, { Path } from 'react-native-svg';
 
-import { colors } from '@/theme/tokens';
+import { useTheme } from '@/theme/theme';
 
 /** Lucide has no company logos, so this is WhatsApp's own, from Simple Icons. */
 function WhatsApp({ size, color }: { size: number; color: string }) {
@@ -107,6 +108,9 @@ const icons = {
   morning: Sunrise,
   afternoon: Sun,
   evening: Moon,
+  light: Sun,
+  dark: Moon,
+  system: Smartphone,
   swap: ArrowLeftRight,
   camera: Camera,
   handshake: Handshake,
@@ -144,7 +148,10 @@ const lineWidth = (size: number) => (Math.min(Math.max(size / 12, 1.75), 2) * 24
 
 type Props = { name: IconName; size?: number; color?: string; fill?: string };
 
-export function Icon({ name, size = 22, color = colors.text, fill = 'none' }: Props) {
+export function Icon({ name, size = 22, color, fill = 'none' }: Props) {
+  const { colors } = useTheme();
   const Glyph = icons[name];
-  return <Glyph size={size} color={color} fill={fill} strokeWidth={lineWidth(size)} />;
+  return (
+    <Glyph size={size} color={color ?? colors.text} fill={fill} strokeWidth={lineWidth(size)} />
+  );
 }

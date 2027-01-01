@@ -11,7 +11,8 @@ import Svg, { Path, Rect } from 'react-native-svg';
 import type { Profile } from '@/data/types';
 import { displayPhone } from '@/lib/phone';
 import { strings } from '@/strings/en';
-import { colors, shadows } from '@/theme/tokens';
+import { useTheme } from '@/theme/theme';
+import { themes } from '@/theme/tokens';
 
 import { Icon } from './icon';
 import { PressableScale } from './pressable-scale';
@@ -20,8 +21,10 @@ import { Txt } from './ui';
 const t = strings.profile;
 const AnimatedRect = Animated.createAnimatedComponent(Rect);
 
+/** The card is the same blue street in both looks. */
+const SKY = themes.light.colors.primary;
 const FAR = '#3F61E6';
-const NEAR = colors['primary-dark'];
+const NEAR = '#1A36A8';
 const DIM = '#4A69E0';
 /** Windows of the near houses. The third one belongs to this person. */
 const WINDOWS = [
@@ -81,7 +84,7 @@ function Street({ lit }: { lit: boolean }) {
         width={14}
         height={18}
         rx={2}
-        fill={colors.accent}
+        fill={themes.light.colors.accent}
       />
     </Svg>
   );
@@ -91,24 +94,25 @@ type Props = { profile: Profile; hasHome: boolean; onPress: () => void };
 
 /** Who you are on Malo, as a card. Pressing it opens your details. */
 export function ResidentCard({ profile, hasHome, onPress }: Props) {
+  const { shadows } = useTheme();
   return (
     <PressableScale
       accessibilityRole="button"
       accessibilityLabel={t.details}
       scaleTo={0.98}
       onPress={onPress}
-      style={{ boxShadow: shadows.card }}
-      className="rounded-xl bg-primary"
+      style={{ boxShadow: shadows.card, backgroundColor: SKY }}
+      className="rounded-xl"
     >
       <View className="overflow-hidden rounded-xl">
         <View className="flex-row items-center gap-md px-[22px] pt-[24px]">
-          <View className="h-[64px] w-[64px] items-center justify-center rounded-full bg-background">
+          <View className="h-[64px] w-[64px] items-center justify-center rounded-full bg-on-primary">
             {profile.name ? (
-              <Txt variant="title" accessibilityRole="text" className="text-primary">
+              <Txt variant="title" accessibilityRole="text" style={{ color: SKY }}>
                 {initials(profile.name)}
               </Txt>
             ) : (
-              <Icon name="person" size={32} color={colors.primary} />
+              <Icon name="person" size={28} color={SKY} />
             )}
           </View>
           <View className="flex-1 gap-[2px]">
@@ -121,7 +125,7 @@ export function ResidentCard({ profile, hasHome, onPress }: Props) {
               {profile.name ?? t.newMember}
             </Txt>
             <View className="flex-row items-center gap-[6px]">
-              <Icon name="verified" size={19} color={colors.primary} fill="#FFFFFF" />
+              <Icon name="verified" size={19} color={SKY} fill="#FFFFFF" />
               <Txt variant="label" numberOfLines={1} className="flex-1 text-on-primary">
                 {displayPhone(profile.phone)}
               </Txt>

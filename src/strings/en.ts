@@ -456,6 +456,8 @@ export const strings = {
     phone: 'Phone number',
     phoneNote: 'You sign in with this number, so it cannot be changed here.',
     details: 'Your details',
+    look: 'Appearance',
+    looks: { light: 'Light', dark: 'Dark', system: 'System' },
     account: 'Account',
     team: 'Malo team',
     comingUp: 'Coming up',

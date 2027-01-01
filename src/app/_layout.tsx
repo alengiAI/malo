@@ -7,7 +7,7 @@ import { Figtree_600SemiBold } from '@expo-google-fonts/figtree/600SemiBold';
 import { Figtree_700Bold } from '@expo-google-fonts/figtree/700Bold';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { useFonts } from 'expo-font';
-import { DefaultTheme, Stack, ThemeProvider } from 'expo-router';
+import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
@@ -17,25 +17,64 @@ import { Toaster } from 'sonner-native';
 import { Icon } from '@/components/icon';
 import { AuthProvider } from '@/context/auth';
 import { FiltersProvider } from '@/context/filters';
-import { colors, fonts } from '@/theme/tokens';
+import { LookProvider, useTheme } from '@/theme/theme';
+import { fonts } from '@/theme/tokens';
 
 SplashScreen.preventAutoHideAsync();
 
 const queryClient = new QueryClient({ defaultOptions: { queries: { staleTime: 60_000 } } });
 
-const theme = {
-  ...DefaultTheme,
-  colors: {
-    ...DefaultTheme.colors,
-    primary: colors.primary,
-    background: colors.background,
-    card: colors.background,
-    text: colors.text,
-    border: colors.border,
-  },
-};
-
 export const unstable_settings = { anchor: '(tabs)' };
+
+/** Everything that is drawn in the look the person chose. */
+function App() {
+  const { colors, scheme } = useTheme();
+  const base = scheme === 'dark' ? DarkTheme : DefaultTheme;
+  const theme = {
+    ...base,
+    colors: {
+      ...base.colors,
+      primary: colors.primary,
+      background: colors.background,
+      card: colors.background,
+      text: colors.text,
+      border: colors.border,
+    },
+  };
+  return (
+    <ThemeProvider value={theme}>
+      <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
+      <Stack screenOptions={{ headerShown: false }}>
+        <Stack.Screen name="(tabs)" />
+        <Stack.Screen name="listing/[id]" />
+        <Stack.Screen name="map" options={{ animation: 'fade' }} />
+        <Stack.Screen
+          name="photos/[id]"
+          options={{ presentation: 'fullScreenModal', animation: 'fade' }}
+        />
+        <Stack.Screen name="filters" options={{ presentation: 'modal' }} />
+        <Stack.Screen name="request/[id]" options={{ presentation: 'modal' }} />
+        <Stack.Screen name="swap/[id]" />
+        <Stack.Screen name="swap/edit" options={{ presentation: 'modal' }} />
+        <Stack.Screen name="swap/propose/[id]" options={{ presentation: 'modal' }} />
+        <Stack.Screen name="account/details" options={{ presentation: 'modal' }} />
+        <Stack.Screen name="account/password" options={{ presentation: 'modal' }} />
+        <Stack.Screen name="admin/index" options={{ presentation: 'modal' }} />
+        <Stack.Screen name="admin/swap/[id]" options={{ presentation: 'modal' }} />
+        <Stack.Screen name="sign-in" options={{ presentation: 'modal' }} />
+      </Stack>
+      <Toaster
+        position="top-center"
+        duration={1800}
+        icons={{ info: <Icon name="check" size={18} color={colors['on-primary']} /> }}
+        toastOptions={{
+          style: { backgroundColor: colors.primary, borderRadius: 999 },
+          titleStyle: { color: colors['on-primary'], fontFamily: fonts.semibold },
+        }}
+      />
+    </ThemeProvider>
+  );
+}
 
 export default function RootLayout() {
   const [fontsLoaded, fontError] = useFonts({
@@ -59,37 +98,9 @@ export default function RootLayout() {
       <QueryClientProvider client={queryClient}>
         <AuthProvider>
           <FiltersProvider>
-            <ThemeProvider value={theme}>
-              <StatusBar style="dark" />
-              <Stack screenOptions={{ headerShown: false }}>
-                <Stack.Screen name="(tabs)" />
-                <Stack.Screen name="listing/[id]" />
-                <Stack.Screen name="map" options={{ animation: 'fade' }} />
-                <Stack.Screen
-                  name="photos/[id]"
-                  options={{ presentation: 'fullScreenModal', animation: 'fade' }}
-                />
-                <Stack.Screen name="filters" options={{ presentation: 'modal' }} />
-                <Stack.Screen name="request/[id]" options={{ presentation: 'modal' }} />
-                <Stack.Screen name="swap/[id]" />
-                <Stack.Screen name="swap/edit" options={{ presentation: 'modal' }} />
-                <Stack.Screen name="swap/propose/[id]" options={{ presentation: 'modal' }} />
-                <Stack.Screen name="account/details" options={{ presentation: 'modal' }} />
-                <Stack.Screen name="account/password" options={{ presentation: 'modal' }} />
-                <Stack.Screen name="admin/index" options={{ presentation: 'modal' }} />
-                <Stack.Screen name="admin/swap/[id]" options={{ presentation: 'modal' }} />
-                <Stack.Screen name="sign-in" options={{ presentation: 'modal' }} />
-              </Stack>
-              <Toaster
-                position="top-center"
-                duration={1800}
-                icons={{ info: <Icon name="check" size={18} color={colors['on-primary']} /> }}
-                toastOptions={{
-                  style: { backgroundColor: colors.primary, borderRadius: 999 },
-                  titleStyle: { color: colors['on-primary'], fontFamily: fonts.semibold },
-                }}
-              />
-            </ThemeProvider>
+            <LookProvider>
+              <App />
+            </LookProvider>
           </FiltersProvider>
         </AuthProvider>
       </QueryClientProvider>

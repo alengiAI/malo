@@ -10,7 +10,7 @@ import Animated, {
 
 import { defaultFilters } from '@/data/filter-listings';
 import { useListings } from '@/hooks/queries';
-import { colors, shadows } from '@/theme/tokens';
+import { useTheme } from '@/theme/theme';
 
 import { Button, Txt } from './ui';
 
@@ -21,6 +21,7 @@ const poses = [
 ];
 
 function Print({ url, index }: { url: string; index: number }) {
+  const { colors, shadows } = useTheme();
   const open = useSharedValue(0);
   useEffect(() => {
     open.set(withDelay(80 + index * 70, withSpring(1, { damping: 13, stiffness: 120 })));

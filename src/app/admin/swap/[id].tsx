@@ -20,6 +20,7 @@ import { haptics } from '@/lib/haptics';
 import { displayPhone } from '@/lib/phone';
 import { formatMoney } from '@/lib/pricing';
 import { strings } from '@/strings/en';
+import { useTheme } from '@/theme/theme';
 
 const t = strings.admin;
 const LEVELS = strings.listing.levels.map((label, level) => ({ label, level })).slice(1);
@@ -92,6 +93,7 @@ function Resident({ home }: { home: HomeToCheck }) {
 
 /** Each check includes the ones above it, so choosing one fills all the circles before it. */
 function LevelPicker({ level, onChange }: { level: number; onChange: (level: number) => void }) {
+  const { colors } = useTheme();
   return (
     <Section title={t.checked}>
       <Txt variant="muted">{t.checkedBody}</Txt>
@@ -114,7 +116,7 @@ function LevelPicker({ level, onChange }: { level: number; onChange: (level: num
               <View
                 className={`h-[26px] w-[26px] items-center justify-center rounded-full ${done ? 'bg-success' : 'border-2 border-border'}`}
               >
-                {done && <Icon name="check" size={14} color="#FFFFFF" />}
+                {done && <Icon name="check" size={14} color={colors.background} />}
               </View>
               <Txt variant="label" className="flex-1">
                 {item.label}

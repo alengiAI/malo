@@ -24,7 +24,7 @@ import {
 } from '@/hooks/queries';
 import { groupSwaps } from '@/lib/swap';
 import { strings } from '@/strings/en';
-import { colors, shadows } from '@/theme/tokens';
+import { useTheme } from '@/theme/theme';
 
 const t = strings.swap;
 
@@ -54,6 +54,7 @@ const Cards = ({ homes, myArea, match }: CardsProps) => (
 
 /** For people who have not listed a home yet: what a swap is, then real homes. */
 function Intro({ homes }: { homes: SwapHome[] }) {
+  const { colors } = useTheme();
   // Two homes that want each other's area say more than an explanation.
   const first = homes.find((home) =>
     homes.some((o) => o.wantedAreas.includes(home.area) && home.wantedAreas.includes(o.area)),
@@ -75,7 +76,7 @@ function Intro({ homes }: { homes: SwapHome[] }) {
       <View className="gap-[18px] pt-sm">
         {t.how.map((step) => (
           <View key={step.title} className="flex-row items-center gap-md">
-            <Icon name={step.icon} size={32} color={colors.primary} />
+            <Icon name={step.icon} size={24} color={colors.tint} />
             <View className="flex-1">
               <Txt variant="strong">{step.title}</Txt>
               <Txt variant="muted">{step.body}</Txt>
@@ -95,14 +96,12 @@ function Intro({ homes }: { homes: SwapHome[] }) {
 }
 
 function MyHome({ home }: { home: SwapHome }) {
+  const { colors, shadows } = useTheme();
   const pause = useAction(() => api.setSwapPaused(home.status === 'approved'));
   const { data: note } = useMySwapNote(home.status === 'rejected');
   const canPause = home.status === 'approved' || home.status === 'paused';
   return (
-    <View
-      style={{ boxShadow: shadows.card }}
-      className="gap-[14px] rounded-lg bg-background p-[14px]"
-    >
+    <View style={{ boxShadow: shadows.card }} className="gap-[14px] rounded-lg bg-card p-[14px]">
       <PressableScale
         accessibilityRole="button"
         accessibilityLabel={t.edit}
@@ -118,7 +117,7 @@ function MyHome({ home }: { home: SwapHome }) {
           />
         ) : (
           <View className="h-[68px] w-[68px] items-center justify-center rounded-md bg-surface">
-            <Icon name="home" size={32} color={colors.primary} />
+            <Icon name="home" size={26} color={colors.tint} />
           </View>
         )}
         <View className="flex-1 gap-[2px]">
@@ -145,7 +144,7 @@ function MyHome({ home }: { home: SwapHome }) {
             hitSlop={14}
             onPress={() => pause.mutate(undefined)}
           >
-            <Txt variant="label" className="text-primary">
+            <Txt variant="label" className="text-tint">
               {home.status === 'approved' ? t.pause : t.resume}
             </Txt>
           </PressableScale>

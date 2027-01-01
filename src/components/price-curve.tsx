@@ -13,7 +13,7 @@ import Svg, { ClipPath, Defs, G, Path, Rect } from 'react-native-svg';
 import { haptics } from '@/lib/haptics';
 import { formatMoney } from '@/lib/pricing';
 import { strings } from '@/strings/en';
-import { colors, shadows } from '@/theme/tokens';
+import { useTheme } from '@/theme/theme';
 
 import { Txt } from './ui';
 
@@ -57,6 +57,7 @@ type Props = {
 
 /** Drag to set the highest price. The curve shows where the places are. */
 export function PriceCurve({ prices, value, onChange }: Props) {
+  const { colors, shadows } = useTheme();
   const [width, setWidth] = useState(0);
   const low = Math.min(...prices) * 0.8;
   const high = Math.max(...prices) * 1.1;
@@ -160,7 +161,7 @@ export function PriceCurve({ prices, value, onChange }: Props) {
                 width: THUMB,
                 height: THUMB,
                 borderRadius: THUMB / 2,
-                backgroundColor: colors.background,
+                backgroundColor: colors['on-primary'],
                 borderWidth: 9,
                 borderColor: colors.primary,
                 boxShadow: shadows.floating,

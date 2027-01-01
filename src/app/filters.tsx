@@ -18,7 +18,7 @@ import { useListings } from '@/hooks/queries';
 import { haptics } from '@/lib/haptics';
 import { headlinePrice } from '@/lib/pricing';
 import { strings } from '@/strings/en';
-import { colors } from '@/theme/tokens';
+import { useTheme } from '@/theme/theme';
 
 const t = strings.filters;
 
@@ -38,6 +38,7 @@ function AreaTile({
   selected,
   onPress,
 }: AreaTileProps & { onPress: () => void }) {
+  const { colors } = useTheme();
   return (
     <PressableScale
       accessibilityRole="button"
@@ -47,7 +48,7 @@ function AreaTile({
         haptics.select();
         onPress();
       }}
-      style={{ borderColor: selected ? colors.primary : 'transparent' }}
+      style={{ borderColor: selected ? colors.tint : 'transparent' }}
       className="h-[140px] w-[118px] rounded-[22px] border-[3px] p-[3px]"
     >
       <View className="flex-1 overflow-hidden rounded-md bg-primary">
@@ -88,6 +89,7 @@ function AreaTile({
 
 /** The places behind the number on the button, changing as the choices change. */
 function Preview({ listings }: { listings: Listing[] }) {
+  const { colors } = useTheme();
   return (
     <View className="flex-row pl-[10px]" pointerEvents="none">
       {listings.slice(0, 3).map((listing) => (
@@ -117,6 +119,7 @@ function Preview({ listings }: { listings: Listing[] }) {
 }
 
 export default function FiltersScreen() {
+  const { colors } = useTheme();
   const { filters, setFilters } = useFilters();
   const [draft, setDraft] = useState(filters);
   const { data: matches = [] } = useListings(draft);
@@ -209,7 +212,7 @@ export default function FiltersScreen() {
         />
       </Group>
       <View className="flex-row items-center gap-md rounded-lg bg-surface p-md">
-        <Icon name="verified" size={34} color={colors.primary} />
+        <Icon name="verified" size={24} color={colors.tint} />
         <View className="flex-1">
           <Txt variant="strong">{t.verified}</Txt>
           <Txt variant="caption">{t.verifiedBody}</Txt>
@@ -219,7 +222,7 @@ export default function FiltersScreen() {
           value={draft.verifiedOnly}
           onValueChange={(verifiedOnly) => setDraft({ ...draft, verifiedOnly })}
           trackColor={{ true: colors.primary, false: colors.border }}
-          thumbColor={colors.background}
+          thumbColor="#FFFFFF"
         />
       </View>
       <Button

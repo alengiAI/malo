@@ -34,7 +34,7 @@ import {
   supportsMode,
 } from '@/lib/pricing';
 import { strings } from '@/strings/en';
-import { colors } from '@/theme/tokens';
+import { useTheme } from '@/theme/theme';
 
 const t = strings.listing;
 
@@ -79,6 +79,7 @@ function StayPrices({ listing }: { listing: Listing }) {
 
 /** One bar split into what the money is for, then the same parts as a list. */
 function MoveInCosts({ listing }: { listing: Listing }) {
+  const { colors } = useTheme();
   const p = listing.pricing;
   const months = p.rent ? p.advanceRent / p.rent : 0;
   const parts = [
@@ -132,13 +133,14 @@ function MoveInCosts({ listing }: { listing: Listing }) {
 }
 
 function Amenities({ ids }: { ids: string[] }) {
+  const { colors } = useTheme();
   if (ids.length === 0) return null;
   return (
     <Section title={t.amenities}>
       <View className="flex-row flex-wrap gap-y-[18px]">
         {ids.map((id) => (
           <View key={id} className="w-1/2 flex-row items-center gap-[12px] pr-sm">
-            <Icon name={isIcon(id) ? id : 'check'} size={27} color={colors.primary} />
+            <Icon name={isIcon(id) ? id : 'check'} size={22} color={colors.tint} />
             <Txt variant="muted" className="flex-1 text-text">
               {strings.amenities[id] ?? id}
             </Txt>

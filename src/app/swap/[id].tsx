@@ -21,12 +21,13 @@ import { askReport } from '@/lib/contact';
 import { formatMoney } from '@/lib/pricing';
 import { compareSwap } from '@/lib/swap';
 import { strings } from '@/strings/en';
-import { statusColors } from '@/theme/tokens';
+import { useTheme } from '@/theme/theme';
 
 const t = strings.swap;
 const FIT = ['iWantTheirs', 'theyWantMine', 'bigEnoughForMe', 'bigEnoughForThem'] as const;
 
 function Fit({ mine, theirs }: { mine: SwapHome; theirs: SwapHome }) {
+  const { statusColors } = useTheme();
   const fit = compareSwap(mine, theirs);
   return (
     <Section title={t.fitTitle}>

@@ -8,7 +8,7 @@ import { useAction } from '@/hooks/queries';
 import { openContact } from '@/lib/contact';
 import { haptics } from '@/lib/haptics';
 import { strings } from '@/strings/en';
-import { shadows } from '@/theme/tokens';
+import { useTheme } from '@/theme/theme';
 
 import { PressableScale } from './pressable-scale';
 import { SwapPair } from './swap-pair';
@@ -47,6 +47,7 @@ function Steps({ status }: { status: SwapProposal['status'] }) {
 
 /** One conversation between two homes, with whatever this person can do next. */
 export function SwapProposalCard({ proposal, mine }: { proposal: SwapProposal; mine: SwapHome }) {
+  const { colors, shadows } = useTheme();
   const { id, status, direction, theirs, message, iConfirmed, theyConfirmed } = proposal;
   const action = useAction((run: () => Promise<void>) => run());
   const received = direction === 'received';
@@ -86,7 +87,7 @@ export function SwapProposalCard({ proposal, mine }: { proposal: SwapProposal; m
   return (
     <Animated.View
       layout={LinearTransition}
-      style={{ boxShadow: shadows.card, borderRadius: 28, backgroundColor: '#FFFFFF' }}
+      style={{ boxShadow: shadows.card, borderRadius: 28, backgroundColor: colors.card }}
     >
       <View className="gap-[18px] p-[12px] pb-[18px]">
         <PressableScale

@@ -10,22 +10,29 @@ import Animated, {
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { colors } from '@/theme/tokens';
+import { useTheme } from '@/theme/theme';
 
 /** Android draws a nearly solid sheet, because live blur there costs too much battery. */
-export const Frost = () =>
-  Platform.OS === 'ios' ? (
-    <BlurView intensity={70} tint="systemChromeMaterialLight" style={StyleSheet.absoluteFill} />
+export const Frost = () => {
+  const { colors, scheme } = useTheme();
+  return Platform.OS === 'ios' ? (
+    <BlurView
+      intensity={70}
+      tint={scheme === 'dark' ? 'systemChromeMaterialDark' : 'systemChromeMaterialLight'}
+      style={StyleSheet.absoluteFill}
+    />
   ) : (
     <View
       style={[StyleSheet.absoluteFill, { backgroundColor: colors.background, opacity: 0.97 }]}
     />
   );
+};
 
 type Props = { scrollY: SharedValue<number>; from: number; to: number; children: ReactNode };
 
 /** Top bar that appears between two scroll positions. */
 export function CollapsingBar({ scrollY, from, to, children }: Props) {
+  const { colors } = useTheme();
   const insets = useSafeAreaInsets();
   const style = useAnimatedStyle(() => ({
     opacity: interpolate(scrollY.get(), [from, to], [0, 1], Extrapolation.CLAMP),

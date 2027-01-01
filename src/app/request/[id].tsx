@@ -19,26 +19,29 @@ import { addDays, formatDate, nightsBetween, todayInMalawi } from '@/lib/dates';
 import { haptics } from '@/lib/haptics';
 import { formatMoney, stayTotal } from '@/lib/pricing';
 import { strings } from '@/strings/en';
-import { colors } from '@/theme/tokens';
+import { useTheme } from '@/theme/theme';
 
 const t = strings.request;
 const TIMES: TimeSlot[] = ['morning', 'afternoon', 'evening'];
 
-const Summary = ({ listing }: { listing: Listing }) => (
-  <View className="flex-row items-center gap-md">
-    <Image
-      source={listing.photos[0]}
-      style={{ width: 64, height: 64, borderRadius: 16, backgroundColor: colors.surface }}
-      contentFit="cover"
-    />
-    <View className="flex-1">
-      <Txt variant="strong" numberOfLines={1}>
-        {listing.title}
-      </Txt>
-      <Txt variant="muted">{areaName(listing.area)}</Txt>
+const Summary = ({ listing }: { listing: Listing }) => {
+  const { colors } = useTheme();
+  return (
+    <View className="flex-row items-center gap-md">
+      <Image
+        source={listing.photos[0]}
+        style={{ width: 64, height: 64, borderRadius: 16, backgroundColor: colors.surface }}
+        contentFit="cover"
+      />
+      <View className="flex-1">
+        <Txt variant="strong" numberOfLines={1}>
+          {listing.title}
+        </Txt>
+        <Txt variant="muted">{areaName(listing.area)}</Txt>
+      </View>
     </View>
-  </View>
-);
+  );
+};
 
 type SentProps = { listing: Listing; reference: string; when: string };
 
@@ -144,6 +147,7 @@ function StayRequest({ listing }: { listing: Listing }) {
 }
 
 function ViewingRequest({ listing }: { listing: Listing }) {
+  const { colors } = useTheme();
   // Starting tomorrow gives the host time to answer.
   const [days] = useState(() =>
     Array.from({ length: 14 }, (_, i) => addDays(todayInMalawi(), i + 1)),
@@ -228,7 +232,7 @@ function ViewingRequest({ listing }: { listing: Listing }) {
                 }}
                 className={`h-[104px] flex-1 justify-between rounded-lg p-[14px] ${selected ? 'bg-primary' : 'bg-surface'}`}
               >
-                <Icon name={slot} size={30} color={selected ? '#FFFFFF' : colors.primary} />
+                <Icon name={slot} size={24} color={selected ? '#FFFFFF' : colors.tint} />
                 <Txt variant="label" className={selected ? 'text-on-primary' : 'text-text'}>
                   {t.times[slot]}
                 </Txt>

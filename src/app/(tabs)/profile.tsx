@@ -29,6 +29,7 @@ import {
 } from '@/hooks/queries';
 import { formatDate, todayInMalawi } from '@/lib/dates';
 import { strings } from '@/strings/en';
+import { useTheme, type Look } from '@/theme/theme';
 
 const t = strings.profile;
 
@@ -134,7 +135,7 @@ function ComingUp({ request, day }: { request: MaloRequest; day: string }) {
           transition={220}
         />
         <View className="flex-1 gap-[2px]">
-          <Txt variant="label" className="text-primary">
+          <Txt variant="label" className="text-tint">
             {`${request.kind === 'booking' ? strings.requests.booking : strings.requests.viewing} · ${formatDate(day)}`}
           </Txt>
           <Txt variant="strong" numberOfLines={1}>
@@ -165,6 +166,25 @@ function ContactChoice({ profile }: { profile: Profile }) {
         ]}
       />
       {save.isError && <Txt variant="error">{strings.common.errorBody}</Txt>}
+    </View>
+  );
+}
+
+/** System follows the phone, which may change by itself in the evening. */
+function LookChoice() {
+  const { look, setLook } = useTheme();
+  return (
+    <View className="gap-[12px]">
+      <Txt variant="subtitle">{t.look}</Txt>
+      <Segmented<Look>
+        value={look}
+        onChange={setLook}
+        options={[
+          { value: 'light', icon: 'light', label: t.looks.light },
+          { value: 'dark', icon: 'dark', label: t.looks.dark },
+          { value: 'system', icon: 'system', label: t.looks.system },
+        ]}
+      />
     </View>
   );
 }
@@ -222,6 +242,9 @@ function Account({ profile }: { profile: Profile }) {
         <ContactChoice profile={profile} />
       </Rise>
       <Rise order={4}>
+        <LookChoice />
+      </Rise>
+      <Rise order={5}>
         <Menu
           title={t.account}
           items={[
@@ -246,7 +269,10 @@ export default function ProfileScreen() {
   return (
     <Screen title={t.title}>
       {!userId ? (
-        <SignedOut title={t.signedOutTitle} body={t.signedOut} />
+        <View className="gap-xl">
+          <SignedOut title={t.signedOutTitle} body={t.signedOut} />
+          <LookChoice />
+        </View>
       ) : isPending ? (
         <Loading />
       ) : data ? (

@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { Alert } from 'react-native';
+import { Alert, Appearance } from 'react-native';
 import { act, fireEvent, renderRouter, screen, waitFor, within } from 'expo-router/testing-library';
 
 import { api } from '@/data/api';
@@ -224,4 +224,21 @@ test('profile saves a contact choice at once, a new name, and a new password', a
   await press(t.changePassword);
   await waitFor(() => expect(screen).toHavePathname('/profile'));
   await act(() => api.signIn('+265991234567', 'second-password'));
+});
+
+test('the look can be light, dark or the same as the phone, and is remembered', async () => {
+  const phone = jest.spyOn(Appearance, 'setColorScheme').mockImplementation(() => {});
+  await renderRouter('./src/app', { initialUrl: '/profile' });
+  const { looks } = strings.profile;
+  const selected = (name: string) => screen.findByRole('button', { name, selected: true });
+  expect(await selected(looks.system)).toBeOnTheScreen();
+
+  await fireEvent.press(await screen.findByRole('button', { name: looks.dark }));
+  expect(await selected(looks.dark)).toBeOnTheScreen();
+  expect(localStorage.getItem('malo.look')).toBe('dark');
+  expect(phone).toHaveBeenLastCalledWith('dark');
+
+  await fireEvent.press(await screen.findByRole('button', { name: looks.system }));
+  expect(await selected(looks.system)).toBeOnTheScreen();
+  expect(phone).toHaveBeenLastCalledWith('auto');
 });

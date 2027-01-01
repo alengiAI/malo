@@ -11,7 +11,7 @@ import Animated, {
 import { scheduleOnRN } from 'react-native-worklets';
 
 import { strings } from '@/strings/en';
-import { colors } from '@/theme/tokens';
+import { useTheme } from '@/theme/theme';
 
 import { Icon } from './icon';
 import { Txt } from './ui';
@@ -46,6 +46,7 @@ export function PhotoCarousel({
   onIndexChange,
   dots = true,
 }: Props) {
+  const { colors } = useTheme();
   const [index, setIndex] = useState(0);
   const page = useSharedValue(0);
 

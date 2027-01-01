@@ -7,7 +7,8 @@ import { areaName } from '@/data/reference';
 import type { Listing, SearchMode } from '@/data/types';
 import { formatMoney, headlinePrice, moveInTotal } from '@/lib/pricing';
 import { strings } from '@/strings/en';
-import { colors, layout, radii, shadows, statusColors } from '@/theme/tokens';
+import { useTheme } from '@/theme/theme';
+import { layout, radii } from '@/theme/tokens';
 
 import { Icon, type IconName } from './icon';
 import { PhotoCarousel } from './photo-carousel';
@@ -19,13 +20,14 @@ export const listingHref = (listing: Listing, mode: SearchMode) =>
   ({ pathname: '/listing/[id]', params: { id: listing.id, mode } }) as const;
 
 export function VerificationBadge({ level }: { level: number }) {
+  const { colors, statusColors } = useTheme();
   const checked = level >= 2;
   return (
     <View className="h-[32px] flex-row items-center gap-[5px] rounded-full bg-background pl-[9px] pr-[12px]">
       <Icon
         name="verified"
         size={18}
-        color={checked ? '#FFFFFF' : statusColors.neutral.text}
+        color={checked ? colors.background : statusColors.neutral.text}
         fill={checked ? statusColors.success.text : 'none'}
       />
       <Txt variant="caption" className="text-text">
@@ -55,6 +57,7 @@ type Props = { listing: Listing; mode: SearchMode };
 const EDGE = 8;
 
 function Fact({ icon, label }: { icon: IconName; label: string }) {
+  const { colors } = useTheme();
   return (
     <View className="flex-row items-center gap-[6px]">
       <Icon name={icon} size={18} color={colors['text-muted']} />
@@ -65,6 +68,7 @@ function Fact({ icon, label }: { icon: IconName; label: string }) {
 
 /** Main result card: swipeable photos and the details together. The photo grows into the page. */
 export function ListingCard({ listing, mode }: Props) {
+  const { shadows } = useTheme();
   const screen = useWindowDimensions();
   const width = Math.min(screen.width, layout.maxContentWidth) - 40 - EDGE * 2;
 
@@ -74,7 +78,7 @@ export function ListingCard({ listing, mode }: Props) {
         <PressableScale
           accessibilityLabel={listing.title}
           scaleTo={0.98}
-          className="rounded-lg bg-background"
+          className="rounded-lg bg-card"
           style={{ padding: EDGE, boxShadow: shadows.card }}
         >
           <Link.AppleZoom>
@@ -185,13 +189,14 @@ export function TileCard({
   width,
   ratio = 1.15,
 }: Props & { width: number; ratio?: number }) {
+  const { shadows } = useTheme();
   const photo = width - EDGE * 2;
   return (
     <View style={{ width }}>
       <Link href={listingHref(listing, mode)} asChild>
         <PressableScale
           accessibilityLabel={listing.title}
-          className="rounded-lg bg-background"
+          className="rounded-lg bg-card"
           style={{ padding: EDGE, boxShadow: shadows.card }}
         >
           <Link.AppleZoom>
@@ -222,13 +227,14 @@ export function TileCard({
 
 /** Horizontal card that floats over the map. */
 export function MapCard({ listing, mode, width }: Props & { width: number }) {
+  const { shadows } = useTheme();
   return (
     <Link href={listingHref(listing, mode)} asChild>
       <PressableScale
         accessibilityLabel={listing.title}
         scaleTo={0.98}
         style={{ width, boxShadow: shadows.floating }}
-        className="flex-row overflow-hidden rounded-lg bg-background"
+        className="flex-row overflow-hidden rounded-lg bg-card"
       >
         <Link.AppleZoom>
           <Image

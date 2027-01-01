@@ -17,7 +17,7 @@ import { haptics } from '@/lib/haptics';
 import { approximatePoint } from '@/lib/location';
 import { headlinePrice, shortMoney } from '@/lib/pricing';
 import { strings } from '@/strings/en';
-import { shadows } from '@/theme/tokens';
+import { useTheme } from '@/theme/theme';
 
 const GAP = 12;
 const WHOLE_CITY = {
@@ -28,11 +28,12 @@ const WHOLE_CITY = {
 };
 
 function PricePin({ label, selected }: { label: string; selected: boolean }) {
+  const { shadows } = useTheme();
   return (
     <View className="p-[6px]">
       <View
         style={{ boxShadow: shadows.card }}
-        className={`h-[36px] justify-center rounded-full px-[13px] ${selected ? 'bg-primary' : 'bg-background'}`}
+        className={`h-[36px] justify-center rounded-full px-[13px] ${selected ? 'bg-primary' : 'bg-card'}`}
       >
         <Txt variant="label" className={selected ? 'text-on-primary' : 'text-text'}>
           {label}
@@ -43,6 +44,8 @@ function PricePin({ label, selected }: { label: string; selected: boolean }) {
 }
 
 export default function MapScreen() {
+  const { scheme } = useTheme();
+  const { shadows } = useTheme();
   const { filters } = useFilters();
   const { data = [] } = useListings(filters);
   const insets = useSafeAreaInsets();
@@ -77,6 +80,7 @@ export default function MapScreen() {
   return (
     <View className="flex-1 bg-surface">
       <MapView
+        userInterfaceStyle={scheme}
         ref={map}
         style={{ flex: 1 }}
         initialRegion={
@@ -129,7 +133,7 @@ export default function MapScreen() {
           accessibilityLabel={strings.home.search}
           onPress={() => router.push('/filters')}
           style={{ boxShadow: shadows.card }}
-          className="h-[48px] flex-1 flex-row items-center gap-sm rounded-full bg-background px-md"
+          className="h-[48px] flex-1 flex-row items-center gap-sm rounded-full bg-card px-md"
         >
           <Icon name="search" size={19} />
           <Txt variant="label" numberOfLines={1} className="flex-1">
@@ -144,7 +148,7 @@ export default function MapScreen() {
         className="absolute w-full gap-[12px]"
       >
         <View
-          className="self-center rounded-full bg-background px-[14px] py-[6px]"
+          className="self-center rounded-full bg-card px-[14px] py-[6px]"
           style={{ boxShadow: shadows.card }}
         >
           <Txt variant="caption">{places.length > 0 ? strings.map.note : strings.map.empty}</Txt>

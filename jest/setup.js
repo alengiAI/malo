@@ -1,5 +1,13 @@
-// The device database is not available in tests.
-jest.mock('expo-sqlite/localStorage/install', () => ({}));
+// The device database is not available in tests, so settings are kept in memory.
+jest.mock('expo-sqlite/localStorage/install', () => {
+  const kept = new Map();
+  globalThis.localStorage = {
+    getItem: (key) => kept.get(key) ?? null,
+    setItem: (key, value) => kept.set(key, String(value)),
+    removeItem: (key) => kept.delete(key),
+  };
+  return {};
+});
 
 // Maps are drawn by the phone, so tests only need something in their place.
 jest.mock('react-native-maps', () => {

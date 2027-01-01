@@ -17,7 +17,7 @@ import { useAction, useRequests } from '@/hooks/queries';
 import { formatDate } from '@/lib/dates';
 import { formatMoney } from '@/lib/pricing';
 import { strings } from '@/strings/en';
-import { colors, shadows } from '@/theme/tokens';
+import { useTheme } from '@/theme/theme';
 
 const t = strings.requests;
 const OPEN: RequestStatus[] = ['pending', 'accepted', 'rescheduled'];
@@ -49,6 +49,7 @@ function Progress({ status }: { status: RequestStatus }) {
 }
 
 function RequestCard({ request }: { request: MaloRequest }) {
+  const { colors, shadows } = useTheme();
   const cancel = useAction(async () => {
     await api.cancelRequest(request.id);
     toast(t.cancelled);
@@ -64,7 +65,7 @@ function RequestCard({ request }: { request: MaloRequest }) {
     ]);
 
   return (
-    <View style={{ boxShadow: shadows.card }} className="rounded-lg bg-background">
+    <View style={{ boxShadow: shadows.card }} className="rounded-lg bg-card">
       <PressableScale
         accessibilityRole="button"
         accessibilityLabel={request.listingTitle}

@@ -1,4 +1,4 @@
-import { colors, statusColors } from '@/theme/tokens';
+import { themes } from '@/theme/tokens';
 
 function luminance(hex: string) {
   const [r, g, b] = [1, 3, 5].map((i) => {
@@ -13,17 +13,31 @@ function contrast(a: string, b: string) {
   return (light + 0.05) / (dark + 0.05);
 }
 
-const pairs: [string, string, string][] = [
-  ['text', colors.text, colors.background],
-  ['text-muted', colors['text-muted'], colors.surface],
-  ['on-primary', colors['on-primary'], colors.primary],
-  ...Object.entries(statusColors).map(([name, c]): [string, string, string] => [
-    name,
-    c.text,
-    c.background,
-  ]),
-];
+const pairs = Object.entries(themes).flatMap(([look, { colors, statusColors }]) => {
+  const words: [string, string, string][] = [
+    ['text on a page', colors.text, colors.background],
+    ['text on a card', colors.text, colors.card],
+    ['text on a surface', colors.text, colors.surface],
+    ['text on a thumb', colors.text, colors.thumb],
+    ['muted text on a page', colors['text-muted'], colors.background],
+    ['muted text on a card', colors['text-muted'], colors.card],
+    ['muted text on a surface', colors['text-muted'], colors.surface],
+    ['blue text on a page', colors.tint, colors.background],
+    ['blue text on a surface', colors.tint, colors.surface],
+    ['blue text on soft blue', colors.tint, colors['primary-soft']],
+    ['muted text on soft blue', colors['text-muted'], colors['primary-soft']],
+    ['white on blue', colors['on-primary'], colors.primary],
+    ['words on the accent', colors['on-accent'], colors.accent],
+    ['a check on green', colors.background, statusColors.success.text],
+    ...Object.entries(statusColors).map(([name, pair]): [string, string, string] => [
+      name,
+      pair.text,
+      pair.background,
+    ]),
+  ];
+  return words.map((row) => [look, ...row] as const);
+});
 
-test.each(pairs)('%s is readable on its background (WCAG AA)', (_name, text, background) => {
+test.each(pairs)('%s look: %s is readable (WCAG AA)', (_look, _name, text, background) => {
   expect(contrast(text, background)).toBeGreaterThanOrEqual(4.5);
 });

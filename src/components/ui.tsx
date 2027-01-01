@@ -19,7 +19,8 @@ import Animated, {
 
 import { haptics } from '@/lib/haptics';
 import { strings } from '@/strings/en';
-import { colors, shadows, statusColors } from '@/theme/tokens';
+import { useTheme } from '@/theme/theme';
+import { colorNames } from '@/theme/tokens';
 
 import { Icon, type IconName } from './icon';
 import { PressableScale } from './pressable-scale';
@@ -37,9 +38,7 @@ const variants = {
 };
 
 /** When two color classes are present, the order in the stylesheet decides, so only send one. */
-const COLOR_CLASS = new RegExp(
-  `(^|\\s)text-(${[...Object.keys(colors), ...Object.keys(statusColors)].join('|')})(\\s|$)`,
-);
+const COLOR_CLASS = new RegExp(`(^|\\s)text-(${colorNames.join('|')})(\\s|$)`);
 
 type TxtProps = TextProps & { variant?: keyof typeof variants };
 
@@ -58,10 +57,10 @@ export function Txt({ variant = 'body', className = '', ...props }: TxtProps) {
 }
 
 const buttons = {
-  primary: { box: 'bg-primary', text: 'text-on-primary', tint: colors['on-primary'] },
-  outline: { box: 'bg-surface', text: 'text-text', tint: colors.text },
-  plain: { box: '', text: 'text-text-muted', tint: colors['text-muted'] },
-  danger: { box: '', text: 'text-danger', tint: statusColors.danger.text },
+  primary: { box: 'bg-primary', text: 'text-on-primary' },
+  outline: { box: 'bg-surface', text: 'text-text' },
+  plain: { box: '', text: 'text-text-muted' },
+  danger: { box: '', text: 'text-danger' },
 };
 
 type ButtonProps = {
@@ -83,7 +82,14 @@ export function Button({
   disabled = false,
   className = '',
 }: ButtonProps) {
-  const { box, text, tint } = buttons[kind];
+  const { colors, statusColors } = useTheme();
+  const { box, text } = buttons[kind];
+  const tint = {
+    primary: colors['on-primary'],
+    outline: colors.text,
+    plain: colors['text-muted'],
+    danger: statusColors.danger.text,
+  }[kind];
   return (
     <PressableScale
       accessibilityRole="button"
@@ -155,11 +161,12 @@ export function IconButton({
   icon,
   label,
   onPress,
-  color = colors.text,
+  color,
   filled = false,
   disabled = false,
   look = 'flat',
 }: IconButtonProps) {
+  const { colors, shadows, scheme } = useTheme();
   const glyph = <Icon name={icon} size={21} color={color} fill={filled ? color : 'none'} />;
   return (
     <PressableScale
@@ -176,7 +183,12 @@ export function IconButton({
       style={disabled ? { opacity: 0.35 } : undefined}
     >
       {look === 'glass' && hasGlass ? (
-        <GlassView style={circle} glassEffectStyle="regular" tintColor="rgba(255,255,255,0.55)">
+        <GlassView
+          style={circle}
+          glassEffectStyle="regular"
+          colorScheme={scheme}
+          tintColor={colors.glass}
+        >
           {glyph}
         </GlassView>
       ) : (
@@ -184,7 +196,7 @@ export function IconButton({
           style={[
             circle,
             look === 'glass'
-              ? { backgroundColor: colors.background, boxShadow: shadows.card }
+              ? { backgroundColor: colors.card, boxShadow: shadows.card }
               : { backgroundColor: colors.surface },
           ]}
         >
@@ -210,6 +222,7 @@ export function Segmented<T extends string | number>({
   onChange,
   compact = false,
 }: SegmentedProps<T>) {
+  const { colors, shadows } = useTheme();
   const [width, setWidth] = useState(0);
   const step = width / options.length;
   const index = Math.max(
@@ -233,7 +246,7 @@ export function Segmented<T extends string | number>({
                 width: step,
                 height: '100%',
                 borderRadius: 999,
-                backgroundColor: colors.background,
+                backgroundColor: colors.thumb,
                 boxShadow: shadows.card,
               },
               thumb,
@@ -259,7 +272,7 @@ export function Segmented<T extends string | number>({
                 <Icon
                   name={option.icon}
                   size={compact ? 16 : 19}
-                  color={selected ? colors.primary : colors['text-muted']}
+                  color={selected ? colors.tint : colors['text-muted']}
                 />
               )}
               <Txt variant="label" className={selected ? 'text-text' : 'text-text-muted'}>
@@ -313,6 +326,7 @@ export function Stepper({ label, note, value, min, max, onChange, fewer, more }:
 }
 
 export function Field({ label, ...props }: TextInputProps & { label: string }) {
+  const { colors } = useTheme();
   return (
     <View className="gap-sm">
       <Txt variant="label">{label}</Txt>
@@ -321,7 +335,7 @@ export function Field({ label, ...props }: TextInputProps & { label: string }) {
         placeholderTextColor={colors['text-muted']}
         selectionColor={colors.primary}
         textAlignVertical={props.multiline ? 'top' : 'center'}
-        className={`rounded-md border-2 border-surface bg-surface px-md font-medium text-text focus:border-primary focus:bg-background ${props.multiline ? 'h-[132px] py-[14px] text-body' : 'h-[60px] text-[18px]'}`}
+        className={`rounded-md border-2 border-surface bg-surface px-md font-medium text-text focus:border-tint focus:bg-background ${props.multiline ? 'h-[132px] py-[14px] text-body' : 'h-[60px] text-[18px]'}`}
         {...props}
       />
     </View>
@@ -364,6 +378,7 @@ export function PasswordField({ isNew, ...props }: PasswordProps) {
 
 /** Grey shape that breathes while the real content loads. */
 export function Skeleton({ style }: { style: ViewStyle }) {
+  const { colors } = useTheme();
   const opacity = useSharedValue(1);
   useEffect(() => {
     opacity.set(withRepeat(withTiming(0.45, { duration: 750 }), -1, true));
@@ -388,9 +403,10 @@ type MessageProps = { icon: IconName; title: string; body?: string; children?: R
 
 /** Errors and empty results. Aligned left, like the rest of the page. */
 export function Message({ icon, title, body, children }: MessageProps) {
+  const { colors } = useTheme();
   return (
     <View className="gap-sm py-xl">
-      <Icon name={icon} size={44} color={colors.primary} />
+      <Icon name={icon} size={32} color={colors.tint} />
       <Txt variant="subtitle" className="mt-sm">
         {title}
       </Txt>

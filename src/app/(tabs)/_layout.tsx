@@ -2,7 +2,8 @@ import { NativeTabs } from 'expo-router/native-tabs';
 
 import { useSwapProposals } from '@/hooks/queries';
 import { strings } from '@/strings/en';
-import { colors, fonts } from '@/theme/tokens';
+import { useTheme } from '@/theme/theme';
+import { fonts } from '@/theme/tokens';
 
 /** The Lucide icons of the app as images, because the phone draws this bar itself. */
 const icons = {
@@ -15,6 +16,7 @@ const icons = {
 
 /** The phone's own tab bar: Liquid Glass on iOS 26, Material on Android. */
 export default function TabLayout() {
+  const { colors } = useTheme();
   const { data: proposals = [] } = useSwapProposals();
   const waiting = proposals.filter(
     (item) => item.direction === 'received' && item.status === 'pending',
@@ -22,7 +24,7 @@ export default function TabLayout() {
   return (
     <NativeTabs
       minimizeBehavior="onScrollDown"
-      tintColor={colors.primary}
+      tintColor={colors.tint}
       labelStyle={{ fontFamily: fonts.semibold, fontSize: 11 }}
     >
       <NativeTabs.Trigger name="index">

@@ -10,13 +10,14 @@ import Animated, {
 import Svg, { Path } from 'react-native-svg';
 
 import { haptics } from '@/lib/haptics';
-import { colors } from '@/theme/tokens';
+import { useTheme } from '@/theme/theme';
 
 const AnimatedPath = Animated.createAnimatedComponent(Path);
 const LENGTH = 60;
 
 /** A disc that springs in, then a tick that draws itself. */
 export function SuccessCheck() {
+  const { colors } = useTheme();
   const disc = useSharedValue(0);
   const tick = useSharedValue(0);
   useEffect(() => {

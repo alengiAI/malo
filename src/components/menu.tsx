@@ -1,7 +1,7 @@
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { haptics } from '@/lib/haptics';
-import { colors } from '@/theme/tokens';
+import { useTheme } from '@/theme/theme';
 
 import { Icon, type IconName } from './icon';
 import { Txt } from './ui';
@@ -20,6 +20,7 @@ export type MenuItem = {
 
 /** Rows that belong together, in one rounded group. */
 export function Menu({ title, items }: { title?: string; items: MenuItem[] }) {
+  const { colors } = useTheme();
   return (
     <View className="gap-[12px]">
       {title && <Txt variant="subtitle">{title}</Txt>}
@@ -38,15 +39,15 @@ export function Menu({ title, items }: { title?: string; items: MenuItem[] }) {
               backgroundColor: pressed ? colors['primary-soft'] : 'transparent',
             })}
           >
-            <View className="min-h-[64px] flex-row items-center gap-md px-[18px] py-[12px]">
-              <Icon name={icon} size={27} color={colors.primary} />
+            <View className="min-h-[56px] flex-row items-center gap-[14px] px-[18px] py-[12px]">
+              <Icon name={icon} size={20} color={colors.tint} />
               <View className="flex-1">
                 <Txt variant="strong">{label}</Txt>
                 {detail && <Txt variant="muted">{detail}</Txt>}
               </View>
               {count > 0 && (
                 <View className="h-[26px] min-w-[26px] items-center justify-center rounded-full bg-accent px-[8px]">
-                  <Txt variant="caption" className="text-text">
+                  <Txt variant="caption" className="text-on-accent">
                     {count}
                   </Txt>
                 </View>
@@ -55,8 +56,8 @@ export function Menu({ title, items }: { title?: string; items: MenuItem[] }) {
             </View>
             {i < items.length - 1 && (
               <View
-                style={{ height: StyleSheet.hairlineWidth, backgroundColor: '#D3D7E1' }}
-                className="ml-[61px]"
+                style={{ height: StyleSheet.hairlineWidth, backgroundColor: colors.line }}
+                className="ml-[52px]"
               />
             )}
           </Pressable>

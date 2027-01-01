@@ -27,7 +27,7 @@ import type { SwapHome, SwapHomeInput } from '@/data/types';
 import { useAction, useMySwapHome } from '@/hooks/queries';
 import { pickPhotos } from '@/lib/photos';
 import { strings } from '@/strings/en';
-import { colors } from '@/theme/tokens';
+import { useTheme } from '@/theme/theme';
 
 const t = strings.swap.form;
 const MAX_PHOTOS = 8;
@@ -191,6 +191,7 @@ function WishStep({ draft, change }: StepProps) {
 }
 
 function PhotosStep({ draft, change, photoPicker }: StepProps) {
+  const { colors } = useTheme();
   const { photos } = draft;
 
   return (
@@ -231,7 +232,7 @@ function PhotosStep({ draft, change, photoPicker }: StepProps) {
               {photoPicker.busy ? (
                 <ActivityIndicator color={colors.text} />
               ) : (
-                <Icon name="camera" size={32} color={colors.primary} />
+                <Icon name="camera" size={26} color={colors.tint} />
               )}
               <Txt variant="caption" className="text-text">
                 {t.addPhotos}
