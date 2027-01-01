@@ -19,7 +19,6 @@ import { Checks, Fact, Section, Where } from '@/components/place-details';
 import { SaveButton } from '@/components/save-button';
 import { goBack } from '@/components/sheet';
 import { Button, ErrorMessage, IconButton, Loading, Message, Txt } from '@/components/ui';
-import { useAuth } from '@/context/auth';
 import { api } from '@/data/api';
 import { defaultFilters } from '@/data/filter-listings';
 import type { Listing, SearchMode } from '@/data/types';
@@ -151,15 +150,11 @@ function Amenities({ ids }: { ids: string[] }) {
 }
 
 function Contact({ listing }: { listing: Listing }) {
-  const { userId } = useAuth();
-
   const contact = (method: 'whatsapp' | 'call') =>
-    userId
-      ? openContact(method, () => api.getContact(listing.id), {
-          message: t.whatsappMessage(listing.title, listing.reference),
-          missing: api.isSample ? t.contactSample : t.contactUnavailable,
-        })
-      : router.push('/sign-in');
+    openContact(method, () => api.getContact(listing.id), {
+      message: t.whatsappMessage(listing.title, listing.reference),
+      missing: api.isSample ? t.contactSample : t.contactUnavailable,
+    });
 
   return (
     <Section title={t.contact}>
@@ -213,13 +208,7 @@ function Similar({ listing, mode }: { listing: Listing; mode: SearchMode }) {
 }
 
 function ReportButton({ listing }: { listing: Listing }) {
-  const { userId } = useAuth();
-
-  const report = () =>
-    userId
-      ? askReport((category) => api.reportListing(listing.id, category))
-      : router.push('/sign-in');
-
+  const report = () => askReport((category) => api.reportListing(listing.id, category));
   return <Button title={t.report} icon="flag" kind="plain" onPress={report} />;
 }
 

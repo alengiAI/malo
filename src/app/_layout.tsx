@@ -15,7 +15,7 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { Toaster } from 'sonner-native';
 
 import { Icon } from '@/components/icon';
-import { AuthProvider } from '@/context/auth';
+import { AuthProvider, useAuth } from '@/context/auth';
 import { FiltersProvider } from '@/context/filters';
 import { LookProvider, useTheme } from '@/theme/theme';
 import { fonts } from '@/theme/tokens';
@@ -24,11 +24,18 @@ SplashScreen.preventAutoHideAsync();
 
 const queryClient = new QueryClient({ defaultOptions: { queries: { staleTime: 60_000 } } });
 
-export const unstable_settings = { anchor: '(tabs)' };
-
 /** Everything that is drawn in the look the person chose. */
 function App() {
   const { colors, scheme } = useTheme();
+  const { ready, signedIn } = useAuth();
+
+  useEffect(() => {
+    if (ready) SplashScreen.hide();
+  }, [ready]);
+
+  // The splash screen is still up, so nobody sees the login page for a moment and then the app.
+  if (!ready) return null;
+
   const base = scheme === 'dark' ? DarkTheme : DefaultTheme;
   const theme = {
     ...base,
@@ -45,23 +52,13 @@ function App() {
     <ThemeProvider value={theme}>
       <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
       <Stack screenOptions={{ headerShown: false }}>
-        <Stack.Screen name="(tabs)" />
-        <Stack.Screen name="listing/[id]" />
-        <Stack.Screen name="map" options={{ animation: 'fade' }} />
-        <Stack.Screen
-          name="photos/[id]"
-          options={{ presentation: 'fullScreenModal', animation: 'fade' }}
-        />
-        <Stack.Screen name="filters" options={{ presentation: 'modal' }} />
-        <Stack.Screen name="request/[id]" options={{ presentation: 'modal' }} />
-        <Stack.Screen name="swap/[id]" />
-        <Stack.Screen name="swap/edit" options={{ presentation: 'modal' }} />
-        <Stack.Screen name="swap/propose/[id]" options={{ presentation: 'modal' }} />
-        <Stack.Screen name="account/details" options={{ presentation: 'modal' }} />
-        <Stack.Screen name="account/password" options={{ presentation: 'modal' }} />
-        <Stack.Screen name="admin/index" options={{ presentation: 'modal' }} />
-        <Stack.Screen name="admin/swap/[id]" options={{ presentation: 'modal' }} />
-        <Stack.Screen name="sign-in" options={{ presentation: 'modal' }} />
+        {/* Signing out closes every page of the app at once and leaves only the login page. */}
+        <Stack.Protected guard={signedIn} redirectTo="sign-in">
+          <Stack.Screen name="(app)" options={{ animation: 'fade' }} />
+        </Stack.Protected>
+        <Stack.Protected guard={!signedIn} redirectTo="(app)">
+          <Stack.Screen name="sign-in" options={{ animation: 'fade' }} />
+        </Stack.Protected>
       </Stack>
       <Toaster
         position="top-center"
@@ -85,13 +82,7 @@ export default function RootLayout() {
     Figtree_700Bold,
   });
   // If the fonts fail, the app still opens with the system font.
-  const ready = fontsLoaded || fontError !== null;
-
-  useEffect(() => {
-    if (ready) SplashScreen.hide();
-  }, [ready]);
-
-  if (!ready) return null;
+  if (!fontsLoaded && !fontError) return null;
 
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>

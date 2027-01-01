@@ -14,6 +14,9 @@ const press = async (name: string | RegExp) =>
 const type = async (label: string, text: string) =>
   fireEvent.changeText(await screen.findByLabelText(label), text);
 
+/** Everything in the app is for people who are signed in. */
+const signIn = () => act(() => api.verifyCode('+265991234567', SAMPLE_CODE));
+
 async function createAccount() {
   await press(strings.signIn.toCreate);
   await type(strings.signIn.phone, '0991234567');
@@ -30,7 +33,39 @@ const sayYes = () =>
 
 afterEach(() => act(() => api.signOut()));
 
+test('people see nothing but the login page until they sign in, and again after they sign out', async () => {
+  sayYes();
+  await renderRouter('./src/app', { initialUrl: '/listing/sample-2?mode=rent' });
+  expect(await screen.findByText(strings.signIn.titles.signIn)).toBeOnTheScreen();
+  expect(screen).toHavePathname('/sign-in');
+  expect(screen.queryByText(strings.profile.look)).toBeNull();
+
+  await createAccount();
+  expect(await screen.findByText(strings.home.featured)).toBeOnTheScreen();
+  expect(screen).toHavePathname('/');
+
+  await act(() => router.navigate('/profile'));
+  await act(() => router.push('/listing/sample-2?mode=rent'));
+  await act(() => router.push('/account/details'));
+  await act(() => router.dismissTo('/profile'));
+  await press(strings.profile.signOut);
+  expect(await screen.findByText(strings.signIn.titles.signIn)).toBeOnTheScreen();
+  expect(screen).toHavePathname('/sign-in');
+  // There is no way back in, by going back or by a link.
+  expect(router.canGoBack()).toBe(false);
+  for (const page of ['/', '/saved', '/listing/sample-2', '/account/password'] as const) {
+    await act(() => router.navigate(page));
+    expect(screen).toHavePathname('/sign-in');
+  }
+
+  // Signing in again starts on Explore, not on the page the last person left open.
+  await signIn();
+  expect(await screen.findByText(strings.home.featured)).toBeOnTheScreen();
+  expect(screen).toHavePathname('/');
+});
+
 test('opens on Explore and switches between Stay and Rent', async () => {
+  await signIn();
   await renderRouter('./src/app');
   // A featured place is shown in the top row and again in the full list.
   expect(await screen.findAllByText('Studio for work trips, fast Wi-Fi')).not.toHaveLength(0);
@@ -41,11 +76,12 @@ test('opens on Explore and switches between Stay and Rent', async () => {
 
   // The phone draws the tab bar itself, so there is no button to press here.
   await act(() => router.navigate('/requests'));
-  expect(await screen.findByText(strings.requests.signedOut)).toBeOnTheScreen();
+  expect(await screen.findByText(strings.requests.emptyTitle)).toBeOnTheScreen();
   expect(screen).toHavePathname('/requests');
 });
 
-test('a renter signs in, requests a viewing and cancels it', async () => {
+test('a renter requests a viewing', async () => {
+  await signIn();
   await renderRouter('./src/app', { initialUrl: '/request/sample-4?mode=rent' });
   await screen.findByText('Affordable two-bedroom house');
   const day = (
@@ -53,11 +89,6 @@ test('a renter signs in, requests a viewing and cancels it', async () => {
   )[0];
   await fireEvent.press(day);
   await press(strings.request.times.morning);
-  await press(strings.request.send);
-
-  // Not signed in yet, so the request waits while they do.
-  await createAccount();
-
   await press(strings.request.send);
   expect(await screen.findByText(strings.request.sentTitle)).toBeOnTheScreen();
   await press(strings.request.seeRequests);
@@ -68,6 +99,7 @@ test('a renter signs in, requests a viewing and cancels it', async () => {
 });
 
 test('a listing shows the full cost of moving in', async () => {
+  await signIn();
   await renderRouter('./src/app', { initialUrl: '/listing/sample-2?mode=rent' });
   expect(await screen.findByText(strings.listing.rentCosts)).toBeOnTheScreen();
   expect(within(screen.root!).getByText('MK 9,920,000')).toBeOnTheScreen();
@@ -76,18 +108,16 @@ test('a listing shows the full cost of moving in', async () => {
 test('a resident lists a home, gets a matching proposal and agrees to swap', async () => {
   const t = strings.swap;
   sayYes();
+  await signIn();
   await renderRouter('./src/app', { initialUrl: '/swap' });
-  await press(t.list);
+  // Profile, a later tab, has the same button.
+  await fireEvent.press((await screen.findAllByRole('button', { name: t.list }))[0]);
   await press(`${places.area}, ${places.chooseArea}`);
   await type(places.search, 'chimutu');
   await press(/^Area 18/);
   await press(strings.propertyTypes.house);
   await press(t.form.next);
 
-  await createAccount();
-
-  // The area and type chosen before signing in are still there.
-  await press(t.form.next);
   await press(t.form.moreOf(t.form.bedrooms));
   await press(t.form.next);
   await press(`${places.areas}, ${places.chosen(0)}`);
@@ -110,8 +140,6 @@ test('a resident lists a home, gets a matching proposal and agrees to swap', asy
   expect(await screen.findByText(t.completed)).toBeOnTheScreen();
   expect(await api.getMySwapHome()).toMatchObject({ status: 'swapped' });
 });
-
-const signIn = () => act(() => api.verifyCode('+265991234567', SAMPLE_CODE));
 
 test('an admin turns a home down with a reason and closes a report', async () => {
   const t = strings.admin;
@@ -157,18 +185,18 @@ test('codes are for new accounts and forgotten passwords, a password is for sign
   const t = strings.signIn;
   sayYes();
   const sendCode = jest.spyOn(api, 'sendCode');
-  // The page behind the sheet has a button with the same name.
-  const submitSignIn = async () =>
-    await fireEvent.press(
-      (await screen.findAllByRole('button', { name: t.submit.signIn })).at(-1)!,
-    );
-  await renderRouter('./src/app', { initialUrl: '/profile' });
-  await act(() => router.push('/sign-in'));
+  const signOut = async () => {
+    // Signing in leads to Explore.
+    expect(await screen.findByText(strings.home.featured)).toBeOnTheScreen();
+    await act(() => router.navigate('/profile'));
+    await press(strings.profile.signOut);
+  };
+  await renderRouter('./src/app');
 
   // A number nobody has used cannot sign in or reset a password.
   await type(t.phone, '0888000111');
   await type(t.password, 'whatever');
-  await submitSignIn();
+  await press(t.submit.signIn);
   expect(await screen.findByText(t.errors.invalid_credentials)).toBeOnTheScreen();
   await press(t.forgot);
   await type(t.newPassword, 'short');
@@ -180,28 +208,28 @@ test('codes are for new accounts and forgotten passwords, a password is for sign
 
   await press(t.toSignIn);
   await createAccount();
-  await press(strings.profile.signOut);
+  await signOut();
 
   // Signing in again needs no code.
   sendCode.mockClear();
-  await act(() => router.push('/sign-in'));
   await type(t.phone, '0991234567');
   await type(t.password, 'first-password');
-  await submitSignIn();
-  await press(strings.profile.signOut);
+  await press(t.submit.signIn);
+  await signOut();
   expect(sendCode).not.toHaveBeenCalled();
 
   // When the new password cannot be saved, it can be tried again without another code.
   jest.spyOn(api, 'setPassword').mockRejectedValueOnce(new Error('offline'));
-  await act(() => router.push('/sign-in'));
   await press(t.forgot);
   await type(t.phone, '0991234567');
   await type(t.newPassword, 'second-password');
   await press(t.submit.reset);
   await type(t.code, SAMPLE_CODE);
   expect(await screen.findByText(t.saveFailed)).toBeOnTheScreen();
+  // The code already signed them in, but they stay here until the password is saved.
+  expect(screen).toHavePathname('/sign-in');
   await press(t.savePassword);
-  await press(strings.profile.signOut);
+  await signOut();
   await expect(api.signIn('+265991234567', 'first-password')).rejects.toThrow();
   await act(() => api.signIn('+265991234567', 'second-password'));
 });
@@ -230,10 +258,21 @@ test('profile saves a contact choice at once, a new name, and a new password', a
   await press(t.changePassword);
   await waitFor(() => expect(screen).toHavePathname('/profile'));
   await act(() => api.signIn('+265991234567', 'second-password'));
+
+  // Someone who forgot it gets a code on their own number, and is not signed out for it.
+  await press(t.password);
+  await press(t.noPassword);
+  expect(screen.queryByLabelText(strings.signIn.phone)).toBeNull();
+  await type(strings.signIn.newPassword, 'third-password');
+  await press(strings.signIn.submit.reset);
+  await type(strings.signIn.code, SAMPLE_CODE);
+  await waitFor(() => expect(screen).toHavePathname('/profile'));
+  await act(() => api.signIn('+265991234567', 'third-password'));
 });
 
 test('the look can be light, dark or the same as the phone, and is remembered', async () => {
   const phone = jest.spyOn(Appearance, 'setColorScheme').mockImplementation(() => {});
+  await signIn();
   await renderRouter('./src/app', { initialUrl: '/profile' });
   const { looks } = strings.profile;
   const selected = (name: string) => screen.findByRole('button', { name, selected: true });
@@ -250,6 +289,7 @@ test('the look can be light, dark or the same as the phone, and is remembered', 
 });
 
 test('someone new in town picks the city, then an area, and sees where it is', async () => {
+  await signIn();
   await renderRouter('./src/app', { initialUrl: '/filters' });
   await press(`${places.city}, Lilongwe`);
   // Choosing the city leads straight to its areas.

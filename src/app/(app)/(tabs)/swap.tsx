@@ -11,7 +11,6 @@ import { SwapCard, swapTitle } from '@/components/swap-card';
 import { SwapPair } from '@/components/swap-pair';
 import { SwapProposalCard } from '@/components/swap-proposal';
 import { Button, ErrorMessage, Loading, Txt } from '@/components/ui';
-import { useAuth } from '@/context/auth';
 import { api } from '@/data/api';
 import type { SwapHome } from '@/data/types';
 import {
@@ -210,10 +209,9 @@ function Matches({ mine, homes }: { mine: SwapHome; homes: SwapHome[] }) {
 }
 
 export default function SwapScreen() {
-  const { userId } = useAuth();
   const homes = useSwapHomes();
   const mine = useMySwapHome();
-  const pending = homes.isPending || (userId !== null && mine.isPending);
+  const pending = homes.isPending || mine.isPending;
 
   return (
     <Screen title={t.title}>
@@ -223,10 +221,10 @@ export default function SwapScreen() {
         <ErrorMessage
           onRetry={() => {
             homes.refetch();
-            if (userId) mine.refetch();
+            mine.refetch();
           }}
         />
-      ) : userId && mine.data ? (
+      ) : mine.data ? (
         <Matches mine={mine.data} homes={homes.data} />
       ) : (
         <Intro homes={homes.data} />

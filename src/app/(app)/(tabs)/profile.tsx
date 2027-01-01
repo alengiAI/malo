@@ -11,10 +11,8 @@ import { Menu } from '@/components/menu';
 import { PressableScale } from '@/components/pressable-scale';
 import { ResidentCard } from '@/components/resident-card';
 import { Screen } from '@/components/screen';
-import { SignedOut } from '@/components/signed-out';
 import { swapTitle } from '@/components/swap-card';
 import { ErrorMessage, Loading, Segmented, Txt } from '@/components/ui';
-import { useAuth } from '@/context/auth';
 import { api } from '@/data/api';
 import type { ContactMethod, MaloRequest, Profile, SwapHome } from '@/data/types';
 import {
@@ -264,17 +262,11 @@ function Account({ profile }: { profile: Profile }) {
 }
 
 export default function ProfileScreen() {
-  const { userId } = useAuth();
   const { data, isPending, refetch } = useProfile();
 
   return (
     <Screen title={t.title}>
-      {!userId ? (
-        <View className="gap-xl">
-          <SignedOut title={t.signedOutTitle} body={t.signedOut} />
-          <LookChoice />
-        </View>
-      ) : isPending ? (
+      {isPending ? (
         <Loading />
       ) : data ? (
         <Account profile={data} />

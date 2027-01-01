@@ -66,11 +66,7 @@ export default function PasswordScreen() {
             : (s.errors[code ?? ''] ?? strings.common.errorBody)}
         </Txt>
       )}
-      <Button
-        title={t.noPassword}
-        kind="plain"
-        onPress={() => router.replace({ pathname: '/sign-in', params: { mode: 'reset' } })}
-      />
+      <Button title={t.noPassword} kind="plain" onPress={() => router.replace('/account/reset')} />
     </Sheet>
   );
 }

@@ -184,13 +184,8 @@ function SmallPrice({ listing, mode }: Props) {
   );
 }
 
-/** Compact card for similar places and saved places. */
-export function TileCard({
-  listing,
-  mode,
-  width,
-  ratio = 1.15,
-}: Props & { width: number; ratio?: number }) {
+/** Compact card for the row of similar places. */
+export function TileCard({ listing, mode, width }: Props & { width: number }) {
   const { areaName } = usePlaces();
   const { shadows } = useTheme();
   const photo = width - EDGE * 2;
@@ -205,7 +200,7 @@ export function TileCard({
           <Link.AppleZoom>
             <Image
               source={listing.photos[0]}
-              style={{ width: photo, height: photo * ratio, borderRadius: radii.md }}
+              style={{ width: photo, height: photo * 1.15, borderRadius: radii.md }}
               contentFit="cover"
               transition={220}
             />

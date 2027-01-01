@@ -20,8 +20,9 @@ export function Sheet({ title, children, footer }: SheetProps) {
     >
       <KeyboardAvoidingView
         style={{ flex: 1 }}
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-        keyboardVerticalOffset={60}
+        // Android draws the app behind the keyboard too, so it needs this as much as iOS.
+        behavior="padding"
+        keyboardVerticalOffset={Platform.OS === 'ios' ? 60 : 0}
       >
         <View className="flex-row items-center justify-between px-[20px] pb-sm pt-[20px]">
           <Txt variant="title" className="flex-1">

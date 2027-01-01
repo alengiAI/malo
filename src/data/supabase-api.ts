@@ -4,6 +4,7 @@ import { headlinePrice } from '@/lib/pricing';
 
 import { VERIFIED_LEVEL } from './filter-listings';
 import { codedError } from '@/lib/errors';
+import { storedUserId } from '@/lib/supabase';
 import type {
   HomeToCheck,
   Listing,
@@ -482,9 +483,12 @@ export function createSupabaseApi(db: SupabaseClient): MaloApi {
     },
 
     onAuthChange(callback) {
-      const { data } = db.auth.onAuthStateChange((_event, session) =>
-        callback(session?.user.id ?? null),
-      );
+      callback(storedUserId());
+      const { data } = db.auth.onAuthStateChange((event, session) => {
+        // Without internet an old login cannot be renewed yet. That is not signing out.
+        const kept = event === 'INITIAL_SESSION' ? storedUserId() : null;
+        callback(session?.user.id ?? kept);
+      });
       return () => data.subscription.unsubscribe();
     },
 

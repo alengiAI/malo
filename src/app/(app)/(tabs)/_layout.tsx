@@ -7,11 +7,11 @@ import { fonts } from '@/theme/tokens';
 
 /** The Lucide icons of the app as images, because the phone draws this bar itself. */
 const icons = {
-  explore: require('../../../assets/images/tabs/explore.png'),
-  swap: require('../../../assets/images/tabs/swap.png'),
-  saved: require('../../../assets/images/tabs/saved.png'),
-  requests: require('../../../assets/images/tabs/requests.png'),
-  profile: require('../../../assets/images/tabs/profile.png'),
+  explore: require('../../../../assets/images/tabs/explore.png'),
+  swap: require('../../../../assets/images/tabs/swap.png'),
+  saved: require('../../../../assets/images/tabs/saved.png'),
+  requests: require('../../../../assets/images/tabs/requests.png'),
+  profile: require('../../../../assets/images/tabs/profile.png'),
 };
 
 /** The phone's own tab bar: Liquid Glass on iOS 26, Material on Android. */

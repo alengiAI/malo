@@ -10,7 +10,6 @@ import { PressableScale } from '@/components/pressable-scale';
 import { Sheet } from '@/components/sheet';
 import { SuccessCheck } from '@/components/success-check';
 import { Button, ErrorMessage, Loading, Stepper, Txt } from '@/components/ui';
-import { useAuth } from '@/context/auth';
 import { api } from '@/data/api';
 import type { Listing, SearchMode, TimeSlot } from '@/data/types';
 import { useAction, useListing, usePlaces } from '@/hooks/queries';
@@ -66,12 +65,10 @@ function Sent({ listing, reference, when }: SentProps) {
   );
 }
 
-/** Sends the request, or asks the person to sign in first and keeps what they entered. */
 function useSend(action: () => Promise<string>) {
-  const { userId } = useAuth();
   const { mutate, data, error, isPending } = useAction(action);
   return {
-    send: () => (userId ? mutate(undefined) : router.push('/sign-in')),
+    send: () => mutate(undefined),
     reference: data,
     error: error?.message,
     isPending,

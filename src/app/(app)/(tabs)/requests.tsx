@@ -8,9 +8,7 @@ import { toast } from 'sonner-native';
 import { PressableScale } from '@/components/pressable-scale';
 import { Screen } from '@/components/screen';
 import { Showcase } from '@/components/showcase';
-import { SignedOut } from '@/components/signed-out';
 import { Button, ErrorMessage, Loading, Segmented, Txt } from '@/components/ui';
-import { useAuth } from '@/context/auth';
 import { api } from '@/data/api';
 import type { MaloRequest, RequestStatus } from '@/data/types';
 import { useAction, useRequests } from '@/hooks/queries';
@@ -152,14 +150,11 @@ function RequestList({ requests }: { requests: MaloRequest[] }) {
 }
 
 export default function RequestsScreen() {
-  const { userId } = useAuth();
   const { data, isPending, isError, refetch } = useRequests();
 
   return (
     <Screen title={t.title}>
-      {!userId ? (
-        <SignedOut title={t.signedOutTitle} body={t.signedOut} />
-      ) : isPending ? (
+      {isPending ? (
         <Loading />
       ) : isError ? (
         <ErrorMessage onRetry={refetch} />

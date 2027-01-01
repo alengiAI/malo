@@ -1,5 +1,4 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { router } from 'expo-router';
 
 import { useAuth } from '@/context/auth';
 import { api } from '@/data/api';
@@ -91,8 +90,7 @@ export function useSaved() {
   const isSaved = (id: string) => data?.some((item) => item.id === id) ?? false;
   return {
     isSaved,
-    toggle: (listing: Listing) =>
-      userId ? mutate({ listing, saved: !isSaved(listing.id) }) : router.push('/sign-in'),
+    toggle: (listing: Listing) => mutate({ listing, saved: !isSaved(listing.id) }),
   };
 }
 

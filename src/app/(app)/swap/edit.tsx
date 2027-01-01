@@ -20,7 +20,6 @@ import {
   Stepper,
   Txt,
 } from '@/components/ui';
-import { useAuth } from '@/context/auth';
 import { api } from '@/data/api';
 import type { SwapHome, SwapHomeInput } from '@/data/types';
 import { useAction, useMySwapHome, usePlaces } from '@/hooks/queries';
@@ -269,8 +268,7 @@ function PhotosStep({ draft, change, photoPicker }: StepProps) {
 
 const steps = [HomeStep, DetailsStep, WishStep, PhotosStep];
 
-function HomeForm({ home, waiting }: { home: SwapHome | null; waiting: boolean }) {
-  const { userId } = useAuth();
+function HomeForm({ home }: { home: SwapHome | null }) {
   const [step, setStep] = useState(0);
   const [draft, setDraft] = useState<Draft>(home ?? empty);
   const save = useAction((input: SwapHomeInput) => api.saveSwapHome(input));
@@ -287,8 +285,6 @@ function HomeForm({ home, waiting }: { home: SwapHome | null; waiting: boolean }
   const Step = steps[step];
 
   function next() {
-    // Asked early, so nobody fills in the whole form before finding out.
-    if (!userId) return router.push('/sign-in');
     if (!last) return setStep(step + 1);
     if (!area || !propertyType) return;
     const input: SwapHomeInput = {
@@ -332,7 +328,7 @@ function HomeForm({ home, waiting }: { home: SwapHome | null; waiting: boolean }
               title={last ? (home ? t.update : t.save) : t.next}
               className="flex-1"
               disabled={!ready || pick.isPending}
-              loading={save.isPending || waiting}
+              loading={save.isPending}
               onPress={next}
             />
           </View>
@@ -365,31 +361,12 @@ function HomeForm({ home, waiting }: { home: SwapHome | null; waiting: boolean }
   );
 }
 
-function SignedInForm() {
-  const { userId } = useAuth();
-  const mine = useMySwapHome();
-  // Someone who signs in half way keeps the form open, so what they chose is not lost.
-  const [signedInFirst] = useState(userId !== null);
-  if (signedInFirst && !mine.isSuccess) {
-    return (
-      <Sheet title={t.titles[0]}>
-        {mine.isError ? <ErrorMessage onRetry={mine.refetch} /> : <Loading />}
-      </Sheet>
-    );
-  }
-  const home = mine.data ?? null;
-  return (
-    <HomeForm key={home?.id ?? 'new'} home={home} waiting={userId !== null && mine.isPending} />
-  );
-}
-
 export default function EditSwapHomeScreen() {
-  const { ready } = useAuth();
-  return ready ? (
-    <SignedInForm />
-  ) : (
+  const mine = useMySwapHome();
+  if (mine.isSuccess) return <HomeForm home={mine.data} />;
+  return (
     <Sheet title={t.titles[0]}>
-      <Loading />
+      {mine.isError ? <ErrorMessage onRetry={mine.refetch} /> : <Loading />}
     </Sheet>
   );
 }

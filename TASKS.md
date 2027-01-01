@@ -14,6 +14,7 @@ Use this list to keep the coding agent inside the agreed scope. Complete tasks i
 ## Phase 1 — authentication and roles
 
 - [x] Implement phone number and password login, with an SMS code only for new accounts and forgotten passwords.
+- [x] Show only the login page to anyone who is not signed in, and return there on signing out.
 - [ ] Create User records with renter, host, and admin roles.
 - [ ] Add protected routes for authenticated users.
 - [ ] Add role-based access checks on the server/API, not only in the UI.

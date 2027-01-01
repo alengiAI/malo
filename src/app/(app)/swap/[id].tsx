@@ -13,7 +13,6 @@ import { goBack } from '@/components/sheet';
 import { AreaTags, swapTitle } from '@/components/swap-card';
 import { SwapPair } from '@/components/swap-pair';
 import { Button, ErrorMessage, IconButton, Loading, Message, Txt } from '@/components/ui';
-import { useAuth } from '@/context/auth';
 import { api } from '@/data/api';
 import type { SwapHome } from '@/data/types';
 import { useMySwapHome, useSwapHome, useSwapProposals, usePlaces } from '@/hooks/queries';
@@ -81,7 +80,6 @@ function useNextStep(home: SwapHome): { title: string; note?: string; onPress?: 
 
 function SwapHomePage({ home }: { home: SwapHome }) {
   const { areaName } = usePlaces();
-  const { userId } = useAuth();
   const { data: mine } = useMySwapHome();
   const insets = useSafeAreaInsets();
   const { width, height } = useWindowDimensions();
@@ -173,11 +171,7 @@ function SwapHomePage({ home }: { home: SwapHome }) {
               title={t.report}
               icon="flag"
               kind="plain"
-              onPress={() =>
-                userId
-                  ? askReport((category) => api.reportSwapHome(home.id, category))
-                  : router.push('/sign-in')
-              }
+              onPress={() => askReport((category) => api.reportSwapHome(home.id, category))}
             />
           </View>
         </View>

@@ -1,5 +1,5 @@
 import { GlassView, isLiquidGlassAvailable } from 'expo-glass-effect';
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useState, type ComponentRef, type ReactNode, type Ref } from 'react';
 import {
   ActivityIndicator,
   Text,
@@ -325,7 +325,10 @@ export function Stepper({ label, note, value, min, max, onChange, fewer, more }:
   );
 }
 
-export function Field({ label, ...props }: TextInputProps & { label: string }) {
+export type Input = ComponentRef<typeof TextInput>;
+type FieldProps = TextInputProps & { label: string; ref?: Ref<Input> };
+
+export function Field({ label, ...props }: FieldProps) {
   const { colors } = useTheme();
   return (
     <View className="gap-sm">
@@ -342,7 +345,10 @@ export function Field({ label, ...props }: TextInputProps & { label: string }) {
   );
 }
 
-type PasswordProps = Pick<TextInputProps, 'value' | 'onChangeText'> & {
+type PasswordProps = Pick<
+  FieldProps,
+  'ref' | 'value' | 'onChangeText' | 'returnKeyType' | 'onSubmitEditing'
+> & {
   label: string;
   /** Lets Android offer to make up and remember a new password. */
   isNew: boolean;
