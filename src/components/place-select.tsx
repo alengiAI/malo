@@ -116,7 +116,7 @@ function SearchField({ value, onChange }: { value: string; onChange: (value: str
         onChangeText={onChange}
         autoCorrect={false}
         returnKeyType="search"
-        className="h-full flex-1 font-medium text-[16px] text-text"
+        className="h-full flex-1 text-[16px] font-medium text-text"
       />
       {value !== '' && (
         <IconButton icon="close" label={t.clearSearch} onPress={() => onChange('')} />

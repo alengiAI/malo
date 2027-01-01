@@ -37,13 +37,13 @@ export function SwapBanner() {
         haptics.tap();
         router.navigate('/swap');
       }}
-      className="min-h-[104px] flex-row items-center gap-md rounded-lg bg-primary py-[14px] pl-[20px] pr-[18px]"
+      className="min-h-[104px] flex-row items-center gap-md rounded-lg bg-panel py-[14px] pl-[20px] pr-[18px]"
     >
       <View className="flex-1 gap-[3px]">
-        <Txt variant="subtitle" accessibilityRole="text" className="text-on-primary">
+        <Txt variant="subtitle" accessibilityRole="text" className="text-on-dark">
           {t.swapTitle}
         </Txt>
-        <Txt variant="caption" className="text-on-primary opacity-80">
+        <Txt variant="caption" className="text-on-dark opacity-80">
           {body}
         </Txt>
       </View>
@@ -51,14 +51,14 @@ export function SwapBanner() {
         <View className="flex-row items-center">
           <Image
             source={photos[0]}
-            style={[PHOTO, { borderColor: colors.primary, transform: [{ rotate: '-7deg' }] }]}
+            style={[PHOTO, { borderColor: colors.panel, transform: [{ rotate: '-7deg' }] }]}
             contentFit="cover"
           />
           <Image
             source={photos[1]}
             style={[
               PHOTO,
-              { borderColor: colors.primary, marginLeft: -8, transform: [{ rotate: '7deg' }] },
+              { borderColor: colors.panel, marginLeft: -8, transform: [{ rotate: '7deg' }] },
             ]}
             contentFit="cover"
           />

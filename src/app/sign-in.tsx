@@ -9,7 +9,7 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AuthForm } from '@/components/auth-form';
-import { SKY, Street } from '@/components/street';
+import { PANEL, Street } from '@/components/street';
 import { Txt } from '@/components/ui';
 import { strings } from '@/strings/en';
 
@@ -24,7 +24,7 @@ export default function SignInScreen() {
     <View className="flex-1 bg-background">
       <StatusBar style="light" />
       {/* Stays behind the clock while the page scrolls. */}
-      <View style={{ height: insets.top, backgroundColor: SKY }} />
+      <View style={{ height: insets.top, backgroundColor: PANEL }} />
       <KeyboardAvoidingView
         style={{ flex: 1 }}
         behavior="padding"
@@ -39,12 +39,12 @@ export default function SignInScreen() {
           showsVerticalScrollIndicator={false}
           contentContainerStyle={{ paddingBottom: insets.bottom + 24 }}
         >
-          <View style={{ backgroundColor: SKY }} className="pt-[20px]">
+          <View style={{ backgroundColor: PANEL }} className="pt-[20px]">
             <View className="w-full max-w-content gap-[2px] self-center px-[20px]">
-              <Txt variant="display" accessibilityRole="text" className="text-on-primary">
+              <Txt variant="display" accessibilityRole="text" className="text-on-dark">
                 {strings.signIn.brand}
               </Txt>
-              <Txt className="text-on-primary">{strings.signIn.promise}</Txt>
+              <Txt className="text-on-dark">{strings.signIn.promise}</Txt>
             </View>
             <View className="mt-[12px]">
               <Street lit={HOMES} height={Math.min(width, 720) * 0.3} />

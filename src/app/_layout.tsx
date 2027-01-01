@@ -1,10 +1,6 @@
 import '@/global.css';
 
-import { BricolageGrotesque_700Bold } from '@expo-google-fonts/bricolage-grotesque/700Bold';
-import { Figtree_400Regular } from '@expo-google-fonts/figtree/400Regular';
-import { Figtree_500Medium } from '@expo-google-fonts/figtree/500Medium';
-import { Figtree_600SemiBold } from '@expo-google-fonts/figtree/600SemiBold';
-import { Figtree_700Bold } from '@expo-google-fonts/figtree/700Bold';
+import { LibreBaskerville_400Regular } from '@expo-google-fonts/libre-baskerville/400Regular';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { useFonts } from 'expo-font';
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
@@ -18,7 +14,6 @@ import { Icon } from '@/components/icon';
 import { AuthProvider, useAuth } from '@/context/auth';
 import { FiltersProvider } from '@/context/filters';
 import { LookProvider, useTheme } from '@/theme/theme';
-import { fonts } from '@/theme/tokens';
 
 SplashScreen.preventAutoHideAsync();
 
@@ -66,7 +61,7 @@ function App() {
         icons={{ info: <Icon name="check" size={18} color={colors['on-primary']} /> }}
         toastOptions={{
           style: { backgroundColor: colors.primary, borderRadius: 999 },
-          titleStyle: { color: colors['on-primary'], fontFamily: fonts.semibold },
+          titleStyle: { color: colors['on-primary'], fontWeight: '600' },
         }}
       />
     </ThemeProvider>
@@ -74,14 +69,8 @@ function App() {
 }
 
 export default function RootLayout() {
-  const [fontsLoaded, fontError] = useFonts({
-    BricolageGrotesque_700Bold,
-    Figtree_400Regular,
-    Figtree_500Medium,
-    Figtree_600SemiBold,
-    Figtree_700Bold,
-  });
-  // If the fonts fail, the app still opens with the system font.
+  const [fontsLoaded, fontError] = useFonts({ LibreBaskerville_400Regular });
+  // If the font fails, the app still opens with the system font.
   if (!fontsLoaded && !fontError) return null;
 
   return (

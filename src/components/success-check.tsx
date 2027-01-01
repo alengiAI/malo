@@ -45,7 +45,7 @@ export function SuccessCheck() {
         <AnimatedPath
           d="M12 27 L22 37 L41 16"
           fill="none"
-          stroke="#FFFFFF"
+          stroke={colors['on-primary']}
           strokeWidth={6}
           strokeLinecap="round"
           strokeLinejoin="round"

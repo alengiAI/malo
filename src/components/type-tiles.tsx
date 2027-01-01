@@ -38,7 +38,7 @@ export function TypeTiles({ value, onPress, counts }: Props) {
               <Icon
                 name={isIcon(type) ? type : 'home'}
                 size={24}
-                color={selected ? '#FFFFFF' : colors.tint}
+                color={selected ? colors['on-primary'] : colors.tint}
               />
               {counts && (
                 <Txt variant="caption" className={selected ? 'text-on-primary' : 'text-text-muted'}>

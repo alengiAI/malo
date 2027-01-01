@@ -15,7 +15,7 @@ import { haptics } from '@/lib/haptics';
 import { strings } from '@/strings/en';
 
 const t = strings.listing;
-const BLACK = '#07080D';
+const BLACK = '#0A0A0A';
 
 /** Pinch to look closer; the photo springs back when released. */
 function ZoomPhoto({ url, label }: { url: string; label: string }) {
@@ -95,7 +95,7 @@ export default function PhotosScreen() {
         className="absolute w-full flex-row items-center justify-between px-[16px]"
       >
         <IconButton icon="close" label={strings.common.close} onPress={goBack} />
-        <Txt variant="label" className="text-on-primary">
+        <Txt variant="label" className="text-on-dark">
           {t.counter(current + 1, photos.length)}
         </Txt>
         <View className="w-[44px]" />

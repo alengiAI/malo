@@ -67,7 +67,7 @@ export function SaveButton({ listing, look = 'photo' }: Props) {
           name="heart"
           size={30}
           color="#FFFFFF"
-          fill={saved ? colors.heart : 'rgba(14,18,32,0.4)'}
+          fill={saved ? colors.heart : 'rgba(0,0,0,0.4)'}
         />
       </Animated.View>
     </PressableScale>

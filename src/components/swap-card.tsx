@@ -18,7 +18,7 @@ const t = strings.swap;
 export const swapTitle = (home: SwapHome, areaName: (id: string) => string) =>
   t.homeTitle(home.bedrooms, strings.propertyTypes[home.propertyType], areaName(home.area));
 
-/** Areas as small tags. The one that matters to the reader comes first, in blue. */
+/** Areas as small tags. The one that matters to the reader comes first, filled in. */
 export function AreaTags({
   areas,
   highlight,
@@ -29,6 +29,7 @@ export function AreaTags({
   max?: number;
 }) {
   const { areaName } = usePlaces();
+  const { colors } = useTheme();
   const sorted = [...areas].sort((a, b) => Number(b === highlight) - Number(a === highlight));
   return (
     <View className="flex-1 flex-row flex-wrap gap-[6px]">
@@ -39,7 +40,7 @@ export function AreaTags({
             key={area}
             className={`flex-row items-center gap-[4px] rounded-full px-[11px] py-[5px] ${mine ? 'bg-primary' : 'bg-surface'}`}
           >
-            {mine && <Icon name="check" size={13} color="#FFFFFF" />}
+            {mine && <Icon name="check" size={13} color={colors['on-primary']} />}
             <Txt variant="caption" className={mine ? 'text-on-primary' : 'text-text'}>
               {areaName(area)}
             </Txt>
@@ -60,7 +61,7 @@ type Props = { home: SwapHome; myArea?: string; match?: boolean };
 /** One card: where the home is on the photo, where the resident wants to go under it. */
 export function SwapCard({ home, myArea, match = false }: Props) {
   const { areaName } = usePlaces();
-  const { shadows } = useTheme();
+  const { colors, shadows } = useTheme();
   return (
     <Link href={{ pathname: '/swap/[id]', params: { id: home.id } }} asChild>
       <PressableScale
@@ -78,14 +79,14 @@ export function SwapCard({ home, myArea, match = false }: Props) {
               transition={220}
             />
             <LinearGradient
-              colors={['transparent', 'rgba(8,10,20,0.82)']}
+              colors={['transparent', 'rgba(0,0,0,0.82)']}
               locations={[0.4, 1]}
               style={{ position: 'absolute', inset: 0 }}
             />
             <View className="absolute left-[14px] top-[14px]">
               {match ? (
                 <View className="h-[32px] flex-row items-center gap-[6px] rounded-full bg-primary pl-[11px] pr-[13px]">
-                  <Icon name="swap" size={16} color="#FFFFFF" />
+                  <Icon name="swap" size={16} color={colors['on-primary']} />
                   <Txt variant="caption" className="text-on-primary">
                     {t.match}
                   </Txt>
@@ -95,10 +96,10 @@ export function SwapCard({ home, myArea, match = false }: Props) {
               )}
             </View>
             <View className="absolute bottom-[16px] left-[18px] right-[18px]">
-              <Txt variant="title" accessibilityRole="text" className="text-on-primary">
+              <Txt variant="title" accessibilityRole="text" className="text-on-dark">
                 {areaName(home.area)}
               </Txt>
-              <Txt variant="label" className="text-on-primary">
+              <Txt variant="label" className="text-on-dark">
                 {[
                   strings.propertyTypes[home.propertyType],
                   strings.listing.bedrooms(home.bedrooms),

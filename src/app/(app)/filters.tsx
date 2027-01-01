@@ -47,7 +47,7 @@ function AreaTile({ area, photo, count, onPress }: AreaTileProps) {
         haptics.select();
         onPress();
       }}
-      className="h-[150px] w-[126px] overflow-hidden rounded-md bg-primary"
+      className="h-[150px] w-[126px] overflow-hidden rounded-md bg-panel"
     >
       <Image
         source={photo}
@@ -56,20 +56,20 @@ function AreaTile({ area, photo, count, onPress }: AreaTileProps) {
         transition={220}
       />
       <LinearGradient
-        colors={['transparent', 'rgba(8,10,20,0.82)']}
+        colors={['transparent', 'rgba(0,0,0,0.82)']}
         locations={[0.35, 1]}
         style={{ position: 'absolute', inset: 0 }}
       />
       <View className="absolute inset-x-[12px] bottom-[10px]">
-        <Txt variant="label" className="text-on-primary">
+        <Txt variant="label" className="text-on-dark">
           {area.name}
         </Txt>
         {area.knownAs !== '' && (
-          <Txt variant="caption" numberOfLines={2} className="text-on-primary">
+          <Txt variant="caption" numberOfLines={2} className="text-on-dark">
             {area.knownAs}
           </Txt>
         )}
-        <Txt variant="caption" className="text-on-primary">
+        <Txt variant="caption" className="text-on-dark">
           {strings.home.results(count)}
         </Txt>
       </View>
@@ -228,7 +228,7 @@ export default function FiltersScreen() {
           value={draft.verifiedOnly}
           onValueChange={(verifiedOnly) => setDraft({ ...draft, verifiedOnly })}
           trackColor={{ true: colors.primary, false: colors.border }}
-          thumbColor="#FFFFFF"
+          thumbColor={draft.verifiedOnly ? colors['on-primary'] : '#FFFFFF'}
         />
       </View>
       <Button

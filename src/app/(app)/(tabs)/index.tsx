@@ -46,7 +46,7 @@ function searchSummary(filters: Filters) {
 
 function SearchBar({ filters }: { filters: Filters }) {
   const { areaName } = usePlaces();
-  const { shadows } = useTheme();
+  const { colors, shadows } = useTheme();
   const count = countFilters(filters);
   return (
     <PressableScale
@@ -72,7 +72,7 @@ function SearchBar({ filters }: { filters: Filters }) {
             {count}
           </Txt>
         ) : (
-          <Icon name="filters" size={21} color="#FFF" />
+          <Icon name="filters" size={21} color={colors['on-primary']} />
         )}
       </View>
     </PressableScale>
@@ -202,15 +202,15 @@ function Areas({ listings, onPick }: { listings: Listing[]; onPick: (area: strin
               transition={220}
             />
             <LinearGradient
-              colors={['transparent', 'rgba(8,10,20,0.78)']}
+              colors={['transparent', 'rgba(0,0,0,0.78)']}
               locations={[0.4, 1]}
               style={{ position: 'absolute', inset: 0 }}
             />
             <View className="absolute bottom-[14px] left-[14px]">
-              <Txt variant="subtitle" accessibilityRole="text" className="text-on-primary">
+              <Txt variant="subtitle" accessibilityRole="text" className="text-on-dark">
                 {areaName(area)}
               </Txt>
-              <Txt variant="caption" className="text-on-primary">
+              <Txt variant="caption" className="text-on-dark">
                 {t.results(items.length)}
               </Txt>
             </View>

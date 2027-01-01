@@ -3,7 +3,6 @@ import { NativeTabs } from 'expo-router/native-tabs';
 import { useSwapProposals } from '@/hooks/queries';
 import { strings } from '@/strings/en';
 import { useTheme } from '@/theme/theme';
-import { fonts } from '@/theme/tokens';
 
 /** The Lucide icons of the app as images, because the phone draws this bar itself. */
 const icons = {
@@ -25,7 +24,7 @@ export default function TabLayout() {
     <NativeTabs
       minimizeBehavior="onScrollDown"
       tintColor={colors.tint}
-      labelStyle={{ fontFamily: fonts.semibold, fontSize: 11 }}
+      labelStyle={{ fontWeight: '600', fontSize: 11 }}
     >
       <NativeTabs.Trigger name="index">
         <NativeTabs.Trigger.Label>{strings.tabs.home}</NativeTabs.Trigger.Label>

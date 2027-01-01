@@ -141,15 +141,15 @@ export function FeatureCard({ listing, mode, width }: Props & { width: number })
                 transition={220}
               />
               <LinearGradient
-                colors={['transparent', 'rgba(8,10,20,0.28)', 'rgba(8,10,20,0.86)']}
+                colors={['transparent', 'rgba(0,0,0,0.28)', 'rgba(0,0,0,0.86)']}
                 locations={[0.4, 0.62, 1]}
                 style={{ position: 'absolute', inset: 0 }}
               />
               <View className="absolute bottom-[20px] left-[20px] right-[20px] gap-[6px]">
-                <Txt variant="title" numberOfLines={2} className="text-on-primary">
+                <Txt variant="title" numberOfLines={2} className="text-on-dark">
                   {listing.title}
                 </Txt>
-                <Txt variant="label" className="text-on-primary">
+                <Txt variant="label" className="text-on-dark">
                   {areaName(listing.area)} · {priceLine(listing, mode)}
                 </Txt>
               </View>

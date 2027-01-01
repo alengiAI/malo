@@ -25,7 +25,7 @@ export function CircleMap({ point, height, radius, zoom }: Props) {
           radius={radius}
           strokeWidth={2}
           strokeColor={colors.tint}
-          fillColor="rgba(35,71,217,0.16)"
+          fillColor={`${colors.tint}26`}
         />
       </MapView>
     </View>

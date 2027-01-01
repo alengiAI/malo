@@ -211,7 +211,7 @@ function PhotosStep({ draft, change, photoPicker }: StepProps) {
                   pointerEvents="none"
                   className="absolute bottom-[8px] left-[8px] rounded-full bg-scrim/70 px-[10px] py-[3px]"
                 >
-                  <Txt variant="caption" className="text-on-primary">
+                  <Txt variant="caption" className="text-on-dark">
                     {t.cover}
                   </Txt>
                 </View>

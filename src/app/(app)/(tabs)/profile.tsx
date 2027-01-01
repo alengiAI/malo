@@ -50,7 +50,7 @@ function MyHome({ home }: { home: SwapHome }) {
       accessibilityLabel={`${swapTitle(home, areaName)}. ${state}`}
       scaleTo={0.98}
       onPress={() => router.navigate('/swap')}
-      className="h-[196px] overflow-hidden rounded-lg bg-primary"
+      className="h-[196px] overflow-hidden rounded-lg bg-panel"
     >
       {home.photos[0] && (
         <Image
@@ -61,7 +61,7 @@ function MyHome({ home }: { home: SwapHome }) {
         />
       )}
       <LinearGradient
-        colors={['transparent', 'rgba(8,10,20,0.78)']}
+        colors={['transparent', 'rgba(0,0,0,0.78)']}
         locations={[0.35, 1]}
         style={{ position: 'absolute', inset: 0 }}
       />
@@ -74,10 +74,10 @@ function MyHome({ home }: { home: SwapHome }) {
         </Txt>
       </View>
       <View className="absolute bottom-[16px] left-[18px] right-[18px]">
-        <Txt variant="title" accessibilityRole="text" className="text-on-primary">
+        <Txt variant="title" accessibilityRole="text" className="text-on-dark">
           {areaName(home.area)}
         </Txt>
-        <Txt variant="label" numberOfLines={1} className="text-on-primary">
+        <Txt variant="label" numberOfLines={1} className="text-on-dark">
           {strings.swap.lookingIn(home.wantedAreas.map(areaName).join(', '))}
         </Txt>
       </View>
@@ -85,25 +85,28 @@ function MyHome({ home }: { home: SwapHome }) {
   );
 }
 
-const AddHome = () => (
-  <PressableScale
-    accessibilityRole="button"
-    accessibilityLabel={strings.swap.list}
-    scaleTo={0.98}
-    onPress={() => router.push('/swap/edit')}
-    className="flex-row items-center gap-md rounded-lg bg-primary-soft p-[20px]"
-  >
-    <View className="flex-1 gap-[3px]">
-      <Txt variant="subtitle" accessibilityRole="text">
-        {t.addHome}
-      </Txt>
-      <Txt variant="muted">{t.addHomeBody}</Txt>
-    </View>
-    <View className="h-[48px] w-[48px] items-center justify-center rounded-full bg-primary">
-      <Icon name="plus" size={22} color="#FFFFFF" />
-    </View>
-  </PressableScale>
-);
+function AddHome() {
+  const { colors } = useTheme();
+  return (
+    <PressableScale
+      accessibilityRole="button"
+      accessibilityLabel={strings.swap.list}
+      scaleTo={0.98}
+      onPress={() => router.push('/swap/edit')}
+      className="flex-row items-center gap-md rounded-lg bg-primary-soft p-[20px]"
+    >
+      <View className="flex-1 gap-[3px]">
+        <Txt variant="subtitle" accessibilityRole="text">
+          {t.addHome}
+        </Txt>
+        <Txt variant="muted">{t.addHomeBody}</Txt>
+      </View>
+      <View className="h-[48px] w-[48px] items-center justify-center rounded-full bg-primary">
+        <Icon name="plus" size={22} color={colors['on-primary']} />
+      </View>
+    </PressableScale>
+  );
+}
 
 /** The next stay or visit the person has coming, if any. */
 function nextRequest(requests: MaloRequest[]) {

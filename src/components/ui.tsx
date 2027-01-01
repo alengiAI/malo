@@ -28,10 +28,10 @@ import { PressableScale } from './pressable-scale';
 const variants = {
   display: { type: 'font-heading text-display', color: 'text-text' },
   title: { type: 'font-heading text-title', color: 'text-text' },
-  subtitle: { type: 'font-heading text-subtitle', color: 'text-text' },
+  subtitle: { type: 'font-semibold text-subtitle', color: 'text-text' },
   strong: { type: 'font-semibold text-body', color: 'text-text' },
-  body: { type: 'font-regular text-body', color: 'text-text' },
-  muted: { type: 'font-regular text-label', color: 'text-text-muted' },
+  body: { type: 'font-normal text-body', color: 'text-text' },
+  muted: { type: 'font-normal text-label', color: 'text-text-muted' },
   label: { type: 'font-semibold text-label', color: 'text-text' },
   caption: { type: 'font-medium text-caption', color: 'text-text-muted' },
   error: { type: 'font-medium text-label', color: 'text-danger' },

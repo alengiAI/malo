@@ -23,7 +23,7 @@ type Side = Pick<SwapHome, 'area' | 'photos'>;
 function Half({ home, label, height }: { home: Side; label: string; height: number }) {
   const { areaName } = usePlaces();
   return (
-    <View style={{ height }} className="flex-1 overflow-hidden rounded-lg bg-primary">
+    <View style={{ height }} className="flex-1 overflow-hidden rounded-lg bg-panel">
       {home.photos[0] ? (
         <Image
           source={home.photos[0]}
@@ -37,20 +37,15 @@ function Half({ home, label, height }: { home: Side; label: string; height: numb
         </View>
       )}
       <LinearGradient
-        colors={['transparent', 'rgba(8,10,20,0.8)']}
+        colors={['transparent', 'rgba(0,0,0,0.8)']}
         locations={[0.35, 1]}
         style={{ position: 'absolute', inset: 0 }}
       />
       <View className="absolute bottom-[12px] left-[14px] right-[8px]">
-        <Txt variant="caption" className="text-on-primary">
+        <Txt variant="caption" className="text-on-dark">
           {label}
         </Txt>
-        <Txt
-          variant="subtitle"
-          accessibilityRole="text"
-          numberOfLines={1}
-          className="text-on-primary"
-        >
+        <Txt variant="subtitle" accessibilityRole="text" numberOfLines={1} className="text-on-dark">
           {areaName(home.area)}
         </Txt>
       </View>

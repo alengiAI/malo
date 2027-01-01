@@ -11,11 +11,11 @@ import { themes } from '@/theme/tokens';
 
 const AnimatedRect = Animated.createAnimatedComponent(Rect);
 
-/** The street is the same blue in both looks. */
-export const SKY = themes.light.colors.primary;
-const FAR = '#3F61E6';
-const NEAR = '#1A36A8';
-const DIM = '#4A69E0';
+/** The street is a night scene in both looks, so these do not follow the theme. */
+export const PANEL = themes.light.colors.panel;
+const FAR = '#363634';
+const NEAR = '#0B0B0B';
+const DIM = '#3A3A37';
 /** Windows of the near houses, from left to right. */
 const WINDOWS = [
   [34, 78],

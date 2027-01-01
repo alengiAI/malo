@@ -77,7 +77,7 @@ function StayPrices({ listing }: { listing: Listing }) {
 
 /** One bar split into what the money is for, then the same parts as a list. */
 function MoveInCosts({ listing }: { listing: Listing }) {
-  const { colors } = useTheme();
+  const { parts: shades } = useTheme();
   const p = listing.pricing;
   const months = p.rent ? p.advanceRent / p.rent : 0;
   const parts = [
@@ -89,12 +89,12 @@ function MoveInCosts({ listing }: { listing: Listing }) {
             ? t.advanceMonths(months)
             : t.advance,
       amount: p.advanceRent || p.rent || 0,
-      color: colors.primary,
+      color: shades[0],
     },
-    { label: t.deposit, amount: p.deposit, color: '#8FA6FF' },
-    { label: t.agentFee, amount: p.agentFee, color: colors.accent },
-    { label: t.viewingFee, amount: p.viewingFee, color: '#CBD6FF' },
-    { label: t.otherFees, amount: p.otherFees, color: '#B9BECC' },
+    { label: t.deposit, amount: p.deposit, color: shades[1] },
+    { label: t.agentFee, amount: p.agentFee, color: shades[2] },
+    { label: t.viewingFee, amount: p.viewingFee, color: shades[3] },
+    { label: t.otherFees, amount: p.otherFees, color: shades[4] },
   ].filter((part) => part.amount > 0);
   return (
     <Section title={t.rentCosts}>
@@ -257,7 +257,7 @@ function ListingPage({ listing, mode }: { listing: Listing; mode: SearchMode }) 
               pointerEvents="none"
               className="absolute bottom-[48px] right-[20px] rounded-full bg-scrim/70 px-[12px] py-[6px]"
             >
-              <Txt variant="caption" className="text-on-primary">
+              <Txt variant="caption" className="text-on-dark">
                 {t.counter(photo + 1, listing.photos.length)}
               </Txt>
             </View>
